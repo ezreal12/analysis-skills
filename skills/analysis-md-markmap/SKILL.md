@@ -10,9 +10,11 @@ description: analysis-md-writer 형식(파일별 "핵심 — 꼭 알아야 할 �
 ## 전제 조건
 
 - `markmap-dev` MCP 서버가 연결되어 있어야 한다. 도구가 지연 로드 상태(이름만 보이고 스키마가 없음)이면 먼저 ToolSearch로 한 번에 로드한다.
-  `select:mcp__markmap-dev__markdown_to_mindmap,mcp__markmap-dev__list_mindmaps,mcp__markmap-dev__get_mindmap`
+  도구 이름은 서버 등록 이름에 따라 `mcp__markmap__*` 또는 `mcp__markmap-dev__*`이다. 예: `select:mcp__markmap__markdown_to_mindmap,mcp__markmap__list_mindmaps,mcp__markmap__get_mindmap`
 - 서버가 없으면 HTML을 직접 만들지 말고 연결이 필요하다고 알린다.
 - 입력 md는 analysis-md-writer 형식이어야 한다: `### 파일: \`경로\``, `#### 항목`, `**핵심 — ...**`, `<details>` 블록. 형식이 다르면 변환을 멈추고 사용자에게 알린다.
+- **입력 md의 대상을 확인한다.** md의 `### 파일:` 절에 적힌 절대 경로가 모두 실존하는지, 그리고 하나의 공통 루트 아래에 있는지 본다. 없는 경로가 있거나 여러 프로젝트가 섞여 있으면 변환을 멈추고 알린다. 잘못된 대상의 md를 변환하면 마인드맵도 틀린 채 확정된다.
+- **스크립트는 스킬 폴더 기준으로 찾는다.** 이 스킬의 스크립트 경로는 `<스킬 폴더>/scripts/...`로 쓴다. `<스킬 폴더>`는 이 `SKILL.md`가 들어 있는 폴더다. `~/.claude/skills/...` 같은 고정 경로를 쓰지 않는다. 스킬은 복사·정션·프로젝트 설치 중 어디에 있든 같은 파일을 쓴다. 실행 전에 스크립트 파일이 존재하는지 확인한다.
 
 ## 노드 규칙 (사용자 요구사항 — 반드시 지킨다)
 
@@ -26,15 +28,20 @@ description: analysis-md-writer 형식(파일별 "핵심 — 꼭 알아야 할 �
 ## 절차
 
 ### 1. 입력 확인
-- 입력 md를 읽고 형식이 맞는지 확인한다. 필요하면 `analysis-md-writer/scripts/check_analysis_md.py`로 구조를 먼저 검사한다.
+- 입력 md를 읽고 형식이 맞는지 확인한다. 필요하면 analysis-md-writer 스킬의 `scripts/check_analysis_md.py`로 구조를 먼저 검사한다. 그 스킬이 설치되어 있지 않으면 이 검사는 건너뛴다.
 - 원본 md는 수정하지 않는다.
+- md의 `### 파일:` 절에 적힌 절대 경로가 실제로 존재하는지 확인한다. 없는 경로가 있으면 멈추고 알린다.
+- **경로 접두사를 임의로 잘라 비교하지 않는다.** 변환본에는 경로가 파일 이름만 남으므로, 원본 md의 `### 파일:` 절과 변환본의 `> - **경로**:` 상세가 같은 경로를 가리키는지 문자열 그대로 대조한다.
+- 같은 파일 이름이 두 번 나오면 대조가 섞인다. 그런 파일이 있으면 변환본에서 어느 경로에 대응하는지 직접 확인한다.
 
 ### 2. 변환
 ```
-python ~/.claude/skills/analysis-md-markmap/scripts/prepare_mindmap_md.py <입력.md> <임시경로>/<이름>-mindmap.md
+python <스킬 폴더>/scripts/prepare_mindmap_md.py <입력.md> <임시경로>/<이름>-mindmap.md
 ```
-- 임시 파일은 프로젝트 폴더 밖(시스템 임시 폴더 또는 세션 scratch 폴더)에 둔다.
+- 스크립트 경로는 `<스킬 폴더>` 기준 상대 경로로 정하고, 실행 전에 파일이 존재하는지 확인한다. 절대 경로로 하드코딩하지 않는다.
+- 임시 파일은 대상 프로젝트 폴더 밖(시스템 임시 폴더 또는 세션 scratch 폴더)에 둔다.
 - 스크립트는 파일 헤더, 핵심 항목, 문단, 세부 항목을 노드 구조로 바꾸고, 문장 단위 상세 설명을 만든다.
+- 스크립트 출력이 비었거나 파일 수가 0이면 오류로 본다. 원인부터 찾고 고친 뒤 다시 실행한다. 빈 결과를 "변환 대상이 없었다"로 넘기지 않는다.
 
 ### 3. 라벨 다듬기
 - 자동 라벨은 문단의 첫 문장을 40자에서 자른 것이다. 어색하면 **짧은 명사구**로 직접 고친다 (예: "설치와 서버 연결은 다르다").
@@ -59,10 +66,11 @@ python ~/.claude/skills/analysis-md-markmap/scripts/prepare_mindmap_md.py <입�
 
 ### 7. 개수 검증 (필수)
 ```
-python ~/.claude/skills/analysis-md-markmap/scripts/verify_mindmap_counts.py <원본 분석.md> <변환된 md>
+python <스킬 폴더>/scripts/verify_mindmap_counts.py <원본 분석.md> <변환된 md>
 ```
 - 파일별로 핵심 항목, 문단, 세부 항목의 개수가 원본과 같아야 `OK`가 나온다.
 - 불일치가 나오면 원인을 찾아 고친 뒤 다시 변환하고 호출한다. 보고 전에 반드시 `OK`를 확인한다.
+- 이 검사는 파일 이름으로 개수를 센다. 같은 파일 이름이 두 번 있으면 어느 쪽인지 구분되지 않는다. 그런 프로젝트는 검증 뒤에 항목 위치를 직접 확인한다.
 - 개수만 비교하므로, 문단을 다른 내용으로 바꿔 넣어도 통과할 수 있다. 라벨을 손댄 곳은 원문과 대조해 본다.
 
 ### 8. 보고
@@ -74,4 +82,5 @@ python ~/.claude/skills/analysis-md-markmap/scripts/verify_mindmap_counts.py <�
 - `- 핵심 — 꼭 알아야 할 내용`과 `- 세부 내용 (중요도 낮음)` 래퍼 텍스트는 검증 스크립트가 찾는 표지이므로 바꾸지 않는다.
 - 결과 파일은 MCP 서버의 출력 디렉터리에 저장된다 (기본: `C:\Users\SiuSiu\.markmap-mcp\`). 목록은 `list_mindmaps`로 확인할 수 있다.
 - 툴의 `hints`에 체크박스 힌트가 나와도 이 분석 문서에는 실행 항목이 없으므로 무시해도 된다. 단, 원문에 실제 체크리스트가 있으면 `- [ ]`/`- [x]`로 바꾸는 것을 검토한다.
+- 이 변환과 검증은 원본 md가 올바른 프로젝트의 분석인지 확인하지 않는다. 대상이 잘못된 md이면 개수가 맞아도 마인드맵 내용이 틀린다. 입력 단계의 경로 확인을 생략하지 않는다.
 - 마크맵 HTML은 d3와 markmap을 CDN에서 불러오므로 보려면 네트워크가 필요하다.
