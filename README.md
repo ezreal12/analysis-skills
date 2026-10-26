@@ -99,6 +99,23 @@ opencode는 다음 경로에서 스킬을 찾습니다.
 | 전역 | `~/.config/opencode/skills/<스킬 이름>/SKILL.md` |
 | 전역 (Claude 호환) | `~/.claude/skills/<스킬 이름>/SKILL.md` |
 
+**로컬 스코프(이 저장소에서만).** 프로젝트 뿌리에 `opencode.json`을 두고 `skills.paths`로 `skills/`를 가리킨다. 복사와 링크가 필요 없다. 원본은 이 저장소의 `skills/` 한 곳에만 있다.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": { "paths": ["./skills"] }
+}
+```
+
+확인은 프로젝트 폴더에서 한다.
+
+```bash
+opencode debug skill
+```
+
+`location`이 이 저장소의 `skills/...`이면 로컬 스코프다. 다른 폴더에서 같은 명령을 실행해 세 스킬이 보이지 않아야 전역 설치가 없다. 전역 정션이 남아 있으면 `cmd /c rmdir "%USERPROFILE%\.claude\skills\<스킬 이름>"`로 지운다. 정션을 지워도 원본은 남는다. `opencode.json`은 시작할 때 한 번만 읽는다. 바꾸면 TUI를 다시 시작한다.
+
 **Claude Code에 이미 설치했다면 추가 작업이 없습니다.** opencode는 `~/.claude/skills/`를 그대로 읽습니다. 이 호환 경로가 꺼져 있지 않은지만 확인하세요 (`opencode.jsonc`에 `claude_code` 관련 스킬 로딩 설정이 있는 경우).
 
 opencode 전용 전역 경로에 따로 두고 싶다면:

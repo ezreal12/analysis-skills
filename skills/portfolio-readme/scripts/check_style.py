@@ -36,18 +36,20 @@ Errors (exit 1), README and maps:
       예외: 「방 모델」은 허용. 「요청」은 패턴이 없어 검사하지 않는다(HTTP·RPC 기술어 문맥 허용).
 Errors, maps only:
   - a node with exactly one child bullet (a 1:1 link). Move the child's content into the node's detail
-  - a node whose detail (`>` block) has fewer than 2 concrete items (top-level list items and table
-    data rows; prose lines and the table header do not count)
-  - a leaf bullet (a bullet with no child bullet) with no `>` quote directly under it (the quote must
+  - a node (leaf or internal) with no `>` quote of its own directly under the bullet (the quote must
     be indented deeper than the bullet and follow it, blank lines allowed)
+  - a leaf detail with fewer than 3 concrete items, or an internal-node detail with fewer than 2
+    (top-level list items and table data rows; prose lines and the table header do not count)
   - a 1:1 link inside a detail (a list item in a `>` block with exactly one child item)
+  - a leaf detail with fewer than 40 letters or digits (Hangul, Latin, digits; markup and spaces not
+    counted). Such a leaf carries too little information to answer a follow-up question
+  - a leaf detail with no reference phrase: a 「...」 citation, a "... 절" section reference, or a
+    link. The reference says where the content comes from and lets a reader re-check it
 Warnings (printed with counts, to be judged one by one):
   - authorship claims (직접 확인해, 모두 직접 만들), repeated disclaimers, repeated parenthesis tags
   - negation pairs, "the key is" sentences, closing formulas, promotional adjectives
   - four or more sentences in a row with the same ending, three paragraphs in a row opening with the same connective
   - em dashes beyond one per paragraph, three-item lists, bold-label blocks in map details
-  - map files only: a leaf quote with fewer than 40 letters or digits (Hangul, Latin, digits; markup and spaces not counted).
-    Such a leaf carries too little information to answer a follow-up question
   - map files only: a node label longer than 60 characters
 Depth is not checked. Bullet level (indent divided by two, plus one; a top-level bullet under ## is level 1)
 is printed as a count only (최대 불릿 깊이). It is a result, not a pass or fail condition.
@@ -119,7 +121,21 @@ MODE = "showcase"
 MODE_PUBLIC_SKIP = {"파일 이름과 확장자", "파일 경로"}
 ALLOW_RX = re.compile("|".join(f"(?:{p})" for p in PUBLIC_ALLOWED))
 MIN_LEAF_CHARS = 40
-MIN_DETAIL_ITEMS = 2  # 상세(`>` 블록)의 구체 항목 최소 개수
+MIN_DETAIL_ITEMS = 2  # 내부 노드 상세(`>` 블록)의 구체 항목 최소 개수
+MIN_LEAF_ITEMS = 3    # 잎 상세의 구체 항목 최소 개수
+# 잎 상세 근거 문구: 「...」 인용, "... 절" 절 참조, 또는 링크 중 하나 이상
+REF_RX = re.compile(r"「[^」]+」|https?://\S+|\S+ 절(?![차대반정실망친])")
+# 규칙 A: 자식 이름 나열 금지
+CHILD_LIST_RX = re.compile(r"^\s*-\s*아래\s*[:：]")
+# 규칙 B: 자기 위치 안내 금지
+NAV_REF_RX = re.compile(r"지도 위치\s*[:：]|같은 절 안의|「[^」]+」\s*절 안의")
+# 규칙 C: 구체 값 신호(숫자, 코드, 인용 값, 링크) 또는 확인 안 됨
+CONCRETE_RX = re.compile(r"[0-9]|`[^`\n]+`|\"[^\"]{2,}\"|'[^']{2,}'|https?://")
+UNVERIFIED_RX = re.compile(r"확인 안 됨")
+# 규칙 D: 「...」 인용 제목
+TITLE_RX = re.compile(r"「([^」]+)」")
+# 규칙 E: 묶음/핵심에서 자식 나열을 위장하는 표현 금지
+MIXED_RX = re.compile(r"아래 항목|갈래로 묶는다|부터 .{1,40}까지 .{0,12}갈래")
 
 
 def bullet_level(indent):
@@ -185,15 +201,18 @@ def check_map_structure(raw, errors, warns, counts):
     lines = masked_lines(raw)
     nodes = []  # dicts: line index, indent, section no, text, detail lines (index, body)
     sec = -1
+    sec_title = ""
     cur = None
     for i, ln in enumerate(lines):
         if H2_LINE.match(ln):
             sec += 1
+            sec_title = ln.strip()[3:].strip()
             cur = None
             continue
         m = BULLET_LINE.match(ln)
         if m and sec >= 0:
-            cur = {"line": i, "ind": len(m.group(1).expandtabs(2)), "sec": sec, "text": ln.strip(), "quote": []}
+            cur = {"line": i, "ind": len(m.group(1).expandtabs(2)), "sec": sec,
+                   "sec_title": sec_title, "text": ln.strip(), "quote": []}
             nodes.append(cur)
             continue
         qm = QUOTE_LINE.match(ln)
@@ -203,49 +222,86 @@ def check_map_structure(raw, errors, warns, counts):
     by_sec = {}
     for n in nodes:
         by_sec.setdefault(n["sec"], []).append(n)
-    max_level = leaves = missing = thin = single = short = chain = 0
+    max_level = leaves = missing = thin = single = chain = 0
+    leaf_short = int_short = no_ref = 0
+    child_list = nav_refs = no_concrete = unverified = mix = 0
     for group in by_sec.values():
         kids = child_counts([n["ind"] for n in group])
         for n, k in zip(group, kids):
             max_level = max(max_level, bullet_level(n["ind"]))
             where = f"line {n['line'] + 1}: {n['text'][:50]}"
+            leaf = k == 0
+            if leaf:
+                leaves += 1
             if k == 1:
                 single += 1
                 errors.append(f"node with exactly one child at {where}. "
                               f"Move the child's content into this node's detail")
-            if n["quote"]:
-                bodies = [b for _, b in n["quote"]]
-                items = concrete_items(bodies)
-                if items < MIN_DETAIL_ITEMS:
-                    short += 1
-                    errors.append(f"detail with {items} concrete item(s), needs {MIN_DETAIL_ITEMS} "
-                                  f"(list items or table rows) at line {n['quote'][0][0] + 1}: {n['text'][:50]}")
-                for line_no, text in detail_chains(n["quote"]):
-                    chain += 1
-                    errors.append(f"1:1 link inside a detail at line {line_no}: '{text}' has exactly one child item. "
-                                  f"Merge the child into this item as '- **A**: B'")
-            if k != 0:
-                continue
-            leaves += 1
-            j = n["line"] + 1
-            while j < len(lines) and not lines[j].strip():
-                j += 1
-            qm = QUOTE_LINE.match(lines[j]) if j < len(lines) else None
-            if not qm or len(qm.group(1).expandtabs(2)) <= n["ind"]:
+            if not n["quote"]:
                 missing += 1
-                errors.append(f"leaf bullet without a > quote under it at {where}")
+                kind = "leaf bullet" if leaf else "internal node"
+                errors.append(f"{kind} without a > quote directly under it at {where}. "
+                              f"Write the node's own detail: what it groups and what is under it")
                 continue
-            n_chars = len(re.findall(r"[가-힣A-Za-z0-9]", " ".join(b for _, b in n["quote"])))
-            if n_chars < MIN_LEAF_CHARS:
-                thin += 1
-                warns.append(f"thin leaf quote ({n_chars} chars, under {MIN_LEAF_CHARS}) at {where}")
+            bodies = [b for _, b in n["quote"]]
+            joined = " ".join(b for _, b in n["quote"])
+            if any(CHILD_LIST_RX.match(b) for b in bodies):
+                child_list += 1
+                errors.append(f"child-name listing ('> - 아래: ...') at {where}. "
+                              f"Write '묶음:' (the question this branch answers) and '핵심:' (the key fact)")
+            if NAV_REF_RX.search(joined):
+                nav_refs += 1
+                errors.append(f"navigation-only reference at {where}. Cite a README section or table, "
+                              f"or a different map section that states the fact")
+            for b in bodies:
+                if re.match(r"^\s*-\s*(묶음|핵심)\s*:", b) and MIXED_RX.search(b):
+                    mix += 1
+                    errors.append(f"disguised child listing in 묶음/핵심 at {where}. "
+                                  f"State the question this branch answers, or one real fact of it")
+                    break
+            items = concrete_items(bodies)
+            need = MIN_LEAF_ITEMS if leaf else MIN_DETAIL_ITEMS
+            if items < need:
+                if leaf:
+                    leaf_short += 1
+                else:
+                    int_short += 1
+                errors.append(f"detail with {items} concrete item(s), needs {need} "
+                              f"(list items or table rows) at line {n['quote'][0][0] + 1}: {n['text'][:50]}")
+            for line_no, text in detail_chains(n["quote"]):
+                chain += 1
+                errors.append(f"1:1 link inside a detail at line {line_no}: '{text}' has exactly one child item. "
+                              f"Merge the child into this item: keep the label line, then list its content items")
+            if leaf:
+                n_chars = len(re.findall(r"[가-힣A-Za-z0-9]", " ".join(b for _, b in n["quote"])))
+                if n_chars < MIN_LEAF_CHARS:
+                    thin += 1
+                    errors.append(f"thin leaf quote ({n_chars} chars, under {MIN_LEAF_CHARS}) at {where}. "
+                                  f"Add what it means, a value, an example, or where it comes from")
+                if not REF_RX.search(joined):
+                    no_ref += 1
+                    errors.append(f"leaf detail without a reference phrase (「...」 citation, '... 절' reference, or a link) at {where}. ")
+                if not CONCRETE_RX.search(joined):
+                    if UNVERIFIED_RX.search(joined):
+                        unverified += 1
+                    else:
+                        no_concrete += 1
+                        errors.append(f"leaf detail without a concrete value (digit, code, quoted value, or link) at {where}. "
+                                      f"Add one, or write 확인 안 됨 when the fact is genuinely unknown")
 
     counts["최대 불릿 깊이"] = max_level
     counts["잎 불릿"] = leaves
-    counts["잎 인용 없음"] = missing
+    counts["상세 없는 노드"] = missing
     counts["얇은 잎 인용"] = thin
+    counts["근거 문구 없는 잎"] = no_ref
+    counts["자식 나열 줄"] = child_list
+    counts["자기 위치 안내"] = nav_refs
+    counts["구체 값 없는 잎"] = no_concrete
+    counts["확인 안 됨 잎"] = unverified
+    counts["위장 나열 줄"] = mix
     counts["자식 1개 노드"] = single
-    counts["상세 항목 2개 미만"] = short
+    counts["잎 상세 3개 미만"] = leaf_short
+    counts["내부 상세 2개 미만"] = int_short
     counts["상세 안 1:1 연결"] = chain
 
 

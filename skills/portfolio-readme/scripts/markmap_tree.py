@@ -17,8 +17,9 @@ Input model (writing-guide J절):
 
 Commands:
   stats     Print one JSON object: nodes (bullets only), one_child_nodes, leaves,
-            leaves_without_detail, nodes_detail_under_2_items (concrete items: top-level list
-            items and table data rows), detail_one_child_links (1:1 chains inside details), max_depth.
+            nodes_without_detail (leaves and internal nodes), nodes_detail_under_2_items
+            (concrete items: top-level list items and table data rows),
+            detail_one_child_links (1:1 chains inside details), max_depth.
             A section (H2) is depth 1, so a top-level node is depth 2. Depth is a result, not a target.
   unwrap    A node with exactly one child moves the child into its own detail: the label goes on a
             "- **label**" line and the child's detail is indented under it. The child's children become
@@ -201,11 +202,10 @@ def stats(sections):
             one += 1
         if not n.children:
             leaves += 1
-            if not n.detail:
-                no_detail += 1
-        if n.detail:
-            if concrete_items(n.detail) < MIN_DETAIL_ITEMS:
-                thin += 1
+        if not n.detail:
+            no_detail += 1
+        elif concrete_items(n.detail) < MIN_DETAIL_ITEMS:
+            thin += 1
     for node in _all_nodes(sections):
         if node.detail:
             links += single_links(node.detail)
@@ -213,7 +213,7 @@ def stats(sections):
         "nodes": nodes,
         "one_child_nodes": one,
         "leaves": leaves,
-        "leaves_without_detail": no_detail,
+        "nodes_without_detail": no_detail,
         "nodes_detail_under_2_items": thin,
         "detail_one_child_links": links,
         "max_depth": max_depth,
