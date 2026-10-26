@@ -1,49 +1,59 @@
 #!/usr/bin/env python3
-"""Count the style patterns that make a portfolio README or markmap read as machine-written.
+r"""Count the style patterns that make a portfolio README or markmap read as machine-written,
+and fail on the hard rules.
 
 Usage:
   python check_style.py <file.md> [<file.md> ...] [--json counts.json]
 
 Files named README*.md are checked as READMEs, every other .md as a markmap source.
-The patterns come from references/writing-guide.md (rules 30-41). A single hit proves nothing:
-the script prints counts so that a before/after table can be kept, and fails only on
-patterns that are never acceptable.
+The style patterns come from references/writing-guide.md. Warnings are only counted and judged one
+by one, so a before/after table can be kept. Errors exit 1, and each one names its line.
 
-Node-shape rules for markmap sources (writing-guide J절). They are not depth targets:
-  - depth is a result, not a goal. Depth follows from two rules: a node never has exactly one
-    child (a single child's content moves into the parent's detail), and every node that has
-    a detail (`>` block) gives two or more concrete items (top-level list items or table data
-    rows). The script does not measure depth and prints the deepest level only as a count.
-
-Errors (exit 1):
+Errors (exit 1), README and maps:
   - emoji or checkmark symbols outside code
   - a banned heading: 내가 한 일, 개요, 핵심, 주요 기능, 기대 효과, 마치며, 결론, 요약
   - a heading with a colon subtitle ("X: Y") in a README
   - a reader persona in a title or link text (면접관 관점, 신규 합류 개발자 관점, 면접관용)
   - more than 5 bold-label bullets ("- **label**: text") in one README
   - an unfinished-work word in visible text (작성 예정, TODO: 인터뷰)
-  - map files only: a node with exactly one child bullet (a 1:1 link)
-  - map files only: a node whose detail (`>` block) has fewer than 2 concrete items
-    (top-level list items and table data rows; prose lines and the table header do not count)
-  - map files only: a leaf bullet (a bullet with no child bullet) with no `>` quote directly under it
-    (the quote must be indented deeper than the bullet and must follow it, blank lines allowed)
-  - map files only: an internal source citation in the public text (분석 기록, 재실행 기록,
-    작업 일지, 학습 기록, 교훈 N, 커밋 메시지). These belong only in the verification copy outside the repo
-  - map files only: a file name or extension (.json, .npk, .apk, .obb, .pyc, .py, .md)
+  - a public-text pattern (PUBLIC_RULES below), one error per match, read on the whole file:
+      내부 자료 인용: 분석 기록, 재실행 기록, 작업 일지, 학습 기록, 교훈 + 숫자, 커밋 메시지,
+                      커밋 기록, 메모 (「메모리」는 허용), 원장
+      파일 이름과 확장자: .json .npk .apk .obb .pyc .py .md .cpp .so .db .sqlite
+      도구 버전 숫자: CPython 3.N, Python 2.7, Python 3.N, Ghidra N, HAR 1.N, API NN, vN.N.N
+                      (「Android N」는 허용)
+      명령과 도구 호출: adb , am force-stop, git (commit|push|log|rev-list), curl , ssh
+      AI 관련 서술: AI (영문 단어 경계), LLM, Claude, Codex, MCP, 에이전트, 모델이 답,
+                    가짜 (증거|근거) ID, 증거 등급, 증거 게이트, Evidence ID, rea-agents
+      운영 어휘: 작업 일지, 학습 기록, 교훈 N, 반복 규칙 승격
+      우회 서술: 우회, 검사를? 건너뛰, 서명을? (피|우회), 변조, 치트
+      9월: 9월
+      이력 수치: 커밋 N개, N번째 커밋, 커밋 제목, 커밋 해시, 7자리 이상 16진수 해시
+      에러 식별자: EINVAL, TypeError, [A-Z][a-z]+Error
+      설정 키: Enable[A-Z]\w+
+      주소: N.N.N.N, localhost, 127.0.0.1
+      파일 경로: [A-Za-z]:\, /home/, Android/data
+      예외: 「방 모델」은 허용. 「요청」은 패턴이 없어 검사하지 않는다(HTTP·RPC 기술어 문맥 허용).
+Errors, maps only:
+  - a node with exactly one child bullet (a 1:1 link). Move the child's content into the node's detail
+  - a node whose detail (`>` block) has fewer than 2 concrete items (top-level list items and table
+    data rows; prose lines and the table header do not count)
+  - a leaf bullet (a bullet with no child bullet) with no `>` quote directly under it (the quote must
+    be indented deeper than the bullet and follow it, blank lines allowed)
+  - a 1:1 link inside a detail (a list item in a `>` block with exactly one child item)
 Warnings (printed with counts, to be judged one by one):
   - authorship claims (직접 확인해, 모두 직접 만들), repeated disclaimers, repeated parenthesis tags
   - negation pairs, "the key is" sentences, closing formulas, promotional adjectives
   - four or more sentences in a row with the same ending, three paragraphs in a row opening with the same connective
   - em dashes beyond one per paragraph, three-item lists, bold-label blocks in map details
-  - map files only: a 1:1 link inside a detail (a list item in a `>` block with exactly one child item)
   - map files only: a leaf quote with fewer than 40 letters or digits (Hangul, Latin, digits; markup and spaces not counted).
     Such a leaf carries too little information to answer a follow-up question
-Bullet level: a bullet's level is its indent divided by two, plus one (two spaces of indent = one level;
-a top-level bullet under a ## is level 1). The ## heading itself is not counted. The level is printed
-as a count only (최대 불릿 깊이); it is not a pass or fail condition.
+  - map files only: a node label longer than 60 characters
+Depth is not checked. Bullet level (indent divided by two, plus one; a top-level bullet under ## is level 1)
+is printed as a count only (최대 불릿 깊이). It is a result, not a pass or fail condition.
 Node-shape and leaf rules are checked on the lines as written. Front matter, <!-- --> comments and fenced
-code are blanked out first, so line numbers in messages match the file. The citation and file-name
-checks read the whole file, comments included, because nothing internal may reach the public text.
+code are blanked out first, so line numbers in messages match the file. The public-text rules read the
+whole file, comments included, because nothing internal may reach the public text.
 """
 import argparse
 import json
@@ -78,8 +88,36 @@ BULLET_LINE = re.compile(r"^(\s*)[-*]\s+\S")
 QUOTE_LINE = re.compile(r"^(\s*)>")
 ITEM = re.compile(r"^(\s*)(?:[-*]|\d+[.)])\s+\S")  # 목록 항목(불릿 또는 번호)
 TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{2,}[\s:|-]*$")  # 표의 구분 행
-CITE = re.compile(r"분석 기록|재실행 기록|작업 일지|학습 기록|교훈\s*\d+|커밋 메시지")  # 내부 자료 인용
-EXT = re.compile(r"\.(json|npk|apk|obb|pyc|py|md)(?![A-Za-z0-9_])")  # 파일 이름과 확장자
+# 공개 텍스트 금지 패턴(README와 맵 모두). 범주마다 패턴 목록이 있고, 범주 순서가 겹침 판정의 우선순위다.
+PUBLIC_RULES = (
+    ("내부 자료 인용", (r"분석 기록", r"재실행 기록", r"작업 일지", r"학습 기록", r"교훈\s*\d+",
+                    r"커밋 메시지", r"커밋 기록", r"메모(?!리)", r"원장")),
+    ("파일 이름과 확장자", (r"\.(?:json|npk|apk|obb|pyc|py|md|cpp|so|db|sqlite)(?![A-Za-z0-9_])",)),
+    ("도구 버전 숫자", (r"CPython 3\.\d+", r"Python 2\.7", r"Python 3\.\d+", r"Ghidra \d", r"HAR 1\.\d",
+                    r"API \d{2}", r"v\d+\.\d+\.\d+")),
+    ("명령과 도구 호출", (r"(?<![A-Za-z0-9_])adb ", r"am force-stop",
+                      r"(?<![A-Za-z0-9_])git (?:commit|push|log|rev-list)", r"(?<![A-Za-z0-9_])curl ",
+                      r"(?<![A-Za-z0-9_])ssh ")),
+    ("AI 관련 서술", (r"(?<![A-Za-z])AI(?![A-Za-z])", r"(?<![A-Za-z])LLM(?![A-Za-z])", r"Claude", r"Codex",
+                    r"(?<![A-Za-z])MCP(?![A-Za-z])", r"에이전트", r"모델이 답", r"가짜 (?:증거|근거) ID",
+                    r"증거 등급", r"증거 게이트", r"Evidence ID", r"rea-agents")),
+    ("운영 어휘", (r"작업 일지", r"학습 기록", r"교훈\s*\d+", r"반복 규칙 승격")),
+    ("우회 서술", (r"우회", r"검사를? 건너뛰", r"서명을? (?:피|우회)", r"변조", r"치트")),
+    ("9월", (r"9월",)),
+    ("이력 수치", (r"커밋 \d+개", r"\d+번째 커밋", r"커밋 제목", r"커밋 해시",
+                r"(?<![0-9a-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}(?![0-9A-Za-z])")),
+    ("에러 식별자", (r"EINVAL", r"TypeError", r"[A-Z][a-z]+Error(?![A-Za-z0-9_])")),
+    ("설정 키", (r"Enable[A-Z]\w+",)),
+    ("주소", (r"(?<!\d)(?<!\d\.)\d{1,3}(?:\.\d{1,3}){3}(?!\d)(?!\.\d)", r"localhost", r"127\.0\.0\.1")),
+    ("파일 경로", (r"[A-Za-z]:\\", r"/home/", r"Android/data")),
+)
+PUBLIC_ALLOWED = (r"방 모델", r"메모리", r"Android \d+")  # 허용 예외: 검사 전에 공백으로 가린다
+PUBLIC_RX = [(cat, re.compile("|".join(f"(?:{p})" for p in pats))) for cat, pats in PUBLIC_RULES]
+
+# --mode public: the source is public, so file names and paths are allowed (blob links). showcase (default): banned.
+MODE = "showcase"
+MODE_PUBLIC_SKIP = {"파일 이름과 확장자", "파일 경로"}
+ALLOW_RX = re.compile("|".join(f"(?:{p})" for p in PUBLIC_ALLOWED))
 MIN_LEAF_CHARS = 40
 MIN_DETAIL_ITEMS = 2  # 상세(`>` 블록)의 구체 항목 최소 개수
 
@@ -134,10 +172,12 @@ def concrete_items(bodies):
     return top + table
 
 
-def detail_chains(bodies):
-    """Number of list items inside one detail that have exactly one child item (a 1:1 link in a detail)."""
-    items = [len(m.group(1)) for m in (ITEM.match(b) for b in bodies) if m]
-    return sum(1 for c in child_counts(items) if c == 1)
+def detail_chains(quotes):
+    """(line number, text) of each list item inside one detail that has exactly one child item (a 1:1 link).
+    `quotes` is the node's list of (line index, body) pairs."""
+    items = [(i, b) for i, b in quotes if ITEM.match(b)]
+    counts = child_counts([len(ITEM.match(b).group(1)) for _, b in items])
+    return [(i + 1, b.strip()[:40]) for (i, b), c in zip(items, counts) if c == 1]
 
 
 def check_map_structure(raw, errors, warns, counts):
@@ -180,11 +220,10 @@ def check_map_structure(raw, errors, warns, counts):
                     short += 1
                     errors.append(f"detail with {items} concrete item(s), needs {MIN_DETAIL_ITEMS} "
                                   f"(list items or table rows) at line {n['quote'][0][0] + 1}: {n['text'][:50]}")
-                c = detail_chains(bodies)
-                if c:
-                    chain += c
-                    warns.append(f"{c} one-child link(s) inside the detail at line {n['quote'][0][0] + 1}: "
-                                 f"{n['text'][:50]}")
+                for line_no, text in detail_chains(n["quote"]):
+                    chain += 1
+                    errors.append(f"1:1 link inside a detail at line {line_no}: '{text}' has exactly one child item. "
+                                  f"Merge the child into this item as '- **A**: B'")
             if k != 0:
                 continue
             leaves += 1
@@ -211,17 +250,27 @@ def check_map_structure(raw, errors, warns, counts):
 
 
 def check_public_text(raw, errors, counts):
-    """Internal citations and file names must not appear in a public map (the whole file is read)."""
-    cites = exts = 0
+    """PUBLIC_RULES on the whole file (README and maps, comments included). One error per match.
+    On one line, a match that overlaps an earlier-reported match is the same content and is not reported again."""
+    skip = MODE_PUBLIC_SKIP if MODE == "public" else set()
+    for cat, _ in PUBLIC_RX:
+        counts[cat] = 0
     for i, ln in enumerate(raw.lstrip("﻿").split("\n"), 1):
-        for m in CITE.finditer(ln):
-            cites += 1
-            errors.append(f"internal source citation '{m.group(0)}' at line {i}. Keep it in the verification copy only")
-        for m in EXT.finditer(ln):
-            exts += 1
-            errors.append(f"file name or extension '{m.group(0)}' at line {i}")
-    counts["내부 자료 인용"] = cites
-    counts["파일 이름과 확장자"] = exts
+        masked = ALLOW_RX.sub(lambda m: " " * len(m.group(0)), ln)
+        spans = []
+        for k, (cat, rx) in enumerate(PUBLIC_RX):
+            if cat in skip:
+                continue
+            for m in rx.finditer(masked):
+                spans.append((m.start(), m.end(), k, cat, m.group(0)))
+        spans.sort(key=lambda s: (s[0], -(s[1] - s[0]), s[2]))
+        covered = -1
+        for start, end, _, cat, text in spans:
+            if start < covered:
+                continue
+            covered = end
+            counts[cat] += 1
+            errors.append(f"{cat}: '{text}' at line {i}. Remove it from the public text")
 
 
 def visible(text):
@@ -342,8 +391,8 @@ def check(path):
         for m in re.finditer(r"^\s*[-*]\s+(.{61,})$", FRONT.sub("", raw), re.M):
             warns.append(f"node label longer than 60 chars: {m.group(1)[:50]}...")
         check_map_structure(raw, errors, warns, counts)
-        check_public_text(raw, errors, counts)
-    last = re.findall(r"^#{2,3} (.+)$", body, re.M)
+    check_public_text(raw, errors, counts)
+    last =re.findall(r"^#{2,3} (.+)$", body, re.M)
     if is_readme and last and re.search(r"요약|결론|마치며|정리", last[-1]):
         warns.append(f"last section looks like a summary: {last[-1]}")
     return errors, warns, counts
@@ -353,7 +402,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("files", nargs="+")
     ap.add_argument("--json")
+    ap.add_argument("--mode", choices=["showcase", "public"], default="showcase",
+                    help="showcase: no file names or paths (default). public: file names and paths allowed (source is public)")
     a = ap.parse_args()
+    global MODE
+    MODE = a.mode
     sys.stdout.reconfigure(encoding="utf-8")
     total_err = 0
     allc = {}
