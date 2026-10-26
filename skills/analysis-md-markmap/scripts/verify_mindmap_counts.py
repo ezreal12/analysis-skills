@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Check that a markmap source keeps every file, core item, paragraph and detail
-from the analysis Markdown it was built from.
+"""Check that a markmap source keeps every file, core item, paragraph and detail entry
+from the analysis document it was built from.
 
 Usage:
-  python verify_mindmap_counts.py <analysis.md> <mindmap-src.md>
+  python verify_mindmap_counts.py <analysis.md> <mindmap-src.md> [--json out.json]
 
-Exit code 1 if any count differs. Counts are per file section, keyed by basename.
-Counts only: a merged paragraph that is replaced by an equally-counted node will
-not be caught, so spot-check wording as well.
+Exit code 1 if any count differs or the converted file contains a file that the source
+does not. Counts are per file section, keyed by basename.
+
+Counts only: a paragraph replaced by an equally counted node will still pass, so spot-check
+the wording of the labels you edited.
 """
+import argparse
+import json
 import re
 import sys
 
@@ -18,24 +22,26 @@ def basename(path):
 
 
 def analysis_counts(path):
-    lines = open(path, encoding="utf-8").read().split("\n")
-    result = {}
-    cur = None
+    lines = open(path, encoding="utf-8").read().replace("\r\n", "\n").split("\n")
+    result, duplicates = {}, []
+    current = None
     in_details = False
-    prev_blank = True
+    previous_blank = True
     for line in lines:
-        if line.startswith("### 파일:"):
-            m = re.search(r"`([^`]+)`", line)
-            key = basename(m.group(1)) if m else basename(line.split("파일:")[1].split("(")[0])
-            cur = key
-            result[cur] = {"core": 0, "paras": 0, "details": 0}
+        if line.startswith("### File:"):
+            match = re.search(r"`([^`]+)`", line)
+            key = basename(match.group(1)) if match else basename(line.split("File:")[1].split("(")[0])
+            if key in result:
+                duplicates.append(key)
+            current = key
+            result[key] = {"core": 0, "paras": 0, "details": 0}
             in_details = False
-            prev_blank = True
+            previous_blank = True
             continue
         if line.startswith("## ") or line.startswith("# "):
-            cur = None
+            current = None
             continue
-        if cur is None:
+        if current is None:
             continue
         if line.startswith("<details>"):
             in_details = True
@@ -45,79 +51,103 @@ def analysis_counts(path):
             continue
         if in_details:
             if line.startswith("- "):
-                result[cur]["details"] += 1
+                result[current]["details"] += 1
             continue
         if line.startswith("#### "):
-            result[cur]["core"] += 1
-            prev_blank = True
+            result[current]["core"] += 1
+            previous_blank = True
             continue
         if line.startswith("---"):
-            prev_blank = True
+            previous_blank = True
             continue
         if not line.strip():
-            prev_blank = True
+            previous_blank = True
             continue
-        if line.startswith(("**핵심", "**역할")):
-            prev_blank = True
+        if line.startswith(("**Core", "**Role")):
+            previous_blank = True
             continue
-        if result[cur]["core"] > 0 and prev_blank and not line.startswith(("```", "|")):
-            result[cur]["paras"] += 1
-        prev_blank = False
-    return result
+        if result[current]["core"] > 0 and previous_blank and not line.startswith(("```", "|")):
+            result[current]["paras"] += 1
+        previous_blank = False
+    return result, duplicates
 
 
 def mindmap_counts(path):
-    lines = open(path, encoding="utf-8").read().split("\n")
+    lines = open(path, encoding="utf-8").read().replace("\r\n", "\n").split("\n")
     result = {}
-    cur = None
+    current = None
     mode = None
     for line in lines:
-        if line.startswith("### 파일:"):
-            m = re.search(r"`([^`]+)`", line)
-            key = basename(m.group(1)) if m else basename(line.split("파일:")[1].split("(")[0].strip())
-            cur = key
-            result[cur] = {"core": 0, "paras": 0, "details": 0}
+        if line.startswith("### File:"):
+            match = re.search(r"`([^`]+)`", line)
+            key = basename(match.group(1)) if match else basename(line.split("File:")[1].split("(")[0].strip())
+            current = key
+            result[key] = {"core": 0, "paras": 0, "details": 0}
             mode = None
             continue
         if line.startswith("## ") or line.startswith("# "):
-            cur = None
+            current = None
             continue
-        if cur is None:
+        if current is None:
             continue
-        if line.startswith("- 핵심"):
+        if line.startswith("- Core"):
             mode = "core"
             continue
-        if line.startswith("- 세부"):
+        if line.startswith("- Details"):
             mode = "detail"
             continue
         if line.startswith("  - ") and mode == "core":
-            result[cur]["core"] += 1
+            result[current]["core"] += 1
         elif line.startswith("  - ") and mode == "detail":
-            result[cur]["details"] += 1
+            result[current]["details"] += 1
         elif line.startswith("    - ") and mode == "core":
-            result[cur]["paras"] += 1
+            result[current]["paras"] += 1
     return result
 
 
 def main():
-    if len(sys.argv) != 3:
-        print(__doc__)
-        sys.exit(2)
-    src = analysis_counts(sys.argv[1])
-    mm = mindmap_counts(sys.argv[2])
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("source")
+    parser.add_argument("converted")
+    parser.add_argument("--json", dest="json_path")
+    args = parser.parse_args()
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    source, duplicates = analysis_counts(args.source)
+    converted = mindmap_counts(args.converted)
+
     bad = 0
     print(f"{'file':40} {'core':>12} {'paras':>14} {'details':>14}")
-    for name, s in src.items():
-        m = mm.get(name)
-        if m is None:
-            print(f"{name[:40]:40} MISSING in mindmap")
+    for name, expected in source.items():
+        actual = converted.get(name)
+        if actual is None:
+            print(f"{name[:40]:40} MISSING in the converted file")
             bad += 1
             continue
-        same = all(s[k] == m[k] for k in ("core", "paras", "details"))
+        same = all(expected[key] == actual[key] for key in ("core", "paras", "details"))
         flag = "" if same else "  <-- MISMATCH"
         if not same:
             bad += 1
-        print(f"{name[:40]:40} {s['core']:>5}/{m['core']:<6} {s['paras']:>6}/{m['paras']:<7} {s['details']:>6}/{m['details']:<7}{flag}")
+        print(
+            f"{name[:40]:40} {expected['core']:>5}/{actual['core']:<6} "
+            f"{expected['paras']:>6}/{actual['paras']:<7} "
+            f"{expected['details']:>6}/{actual['details']:<7}{flag}"
+        )
+
+    extra = sorted(set(converted) - set(source))
+    for name in extra:
+        print(f"{name[:40]:40} EXTRA in the converted file")
+        bad += 1
+    for name in sorted(set(duplicates)):
+        print(f"WARN duplicate basename in the source, counts are ambiguous: {name}")
+
+    result = {"source": source, "converted": converted, "extra": extra, "mismatches": bad}
+    if args.json_path:
+        with open(args.json_path, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(result, handle, ensure_ascii=False, indent=2)
+
     print("\nOK: all counts match." if bad == 0 else f"\n{bad} file(s) differ. Fix before reporting.")
     sys.exit(1 if bad else 0)
 

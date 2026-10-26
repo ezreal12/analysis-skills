@@ -1,264 +1,184 @@
 <!--
-작성 메모 (저장 전에 이 주석 블록을 지운다)
-이 지도는 "무엇을 알아내거나 만들려 했고, 어떤 방법으로, 무엇을 근거로 어디까지 확인했는가"에 답한다. 제목에 독자 역할(면접관 등)을 쓰지 않는다.
+AUTHORING NOTE — delete this comment block before saving.
 
-노드 규칙 (마크맵 구조 규칙)
-1. 자식이 1개인 노드를 만들지 않는다. 자식이 1개면 그 자식의 내용을 부모의 상세로 옮긴다.
-2. 가지는 자식이 2개 이상일 때만 나눈다. 깊이는 결과다. 깊이 숫자를 맞추려고 노드를 늘리지 않는다.
-3. 모든 노드(잎과 내부 노드)는 자기 상세(> 블록)를 불릿 바로 아래에 가진다. 문단형 상세는 쓰지 않는다. 내부 노드 상세는 `> - 묶음:` 한 줄과 `> - 핵심:` 한 줄, 두 줄로 쓴다.
-4. 잎 상세는 구체 항목 3개 이상이고 40자 이상이다. 잎 상세는 뜻 / 값 / 예 / 근거 네 줄 틀로 쓴다. 값이나 예 중 하나에 숫자, 백틱 코드 값, 인용 값, 링크 같은 구체 신호를 넣고, 확인할 수 없으면 `확인 안 됨`이라고 쓴다. 자식 이름을 나열하는 `아래:` 줄은 ERROR다. `같은 절 안의`나 「X」 절 안의 'Y' 항목처럼 위치만 안내하는 참조도 ERROR이고, `묶음:`/`핵심:` 에 `아래 항목`이나 `갈래로 묶는다`를 쓰면 ERROR다. 근거 없는 잎은 pending으로 보내고 뺀다.
-5. 절(##)마다 최상위 불릿을 2개 이상 둔다. 불릿이 하나뿐인 절도 1:1 연결이다. 검사 도구는 이 간격을 잡지 않으니 사람이 센다.
-6. 상세 안에서도 한 항목 아래 자식이 하나뿐인 체인을 쓰지 않는다.
-7. 라벨은 60자 이내다. 첫 화면(2단계)만 읽어도 결과와 한계가 보이게 라벨이 결론을 말한다. 범주 이름만 쓰지 않는다.
-8. 숫자와 사실은 사실 원장의 값만 쓴다. 원천이 확인되지 않은 것은 「확인 안 됨」으로 쓰고, 원천이 없는 수치는 지운다.
-9. 필터: 모든 노드는 면접관의 관심이거나 합류 개발자에게 필수다. 둘 다 아니면 뺀다.
-10. 예시 값(「사례 A」, 「대안 B」, 「자료 A」)은 모두 가짜다. 실제 내용으로 바꾸고 예시 값을 남기지 않는다.
-끝부분의 금지 어휘 목록도 저장 전에 지운다.
+Node rules: references/map-rules.md (R1 to R5). Write details as tables, lists, or steps.
+Every value in this file is fake. Replace it all.
 -->
 ---
-title: {{지도 이름 — 질문형. 예: 「자료 A」로 무엇을 확인했나}}
-description: {{무엇이 주어졌고, 어떤 방법으로, 무엇을 근거로 어디까지 확인했는지. 막힌 곳과 확인 안 됨까지}}
+title: {{Map name — a question. Example: what did "material A" establish?}}
+description: {{What was given, how, on what evidence, and how far it was verified. Include blockers and unknowns.}}
 markmap:
   initialExpandLevel: 2
 ---
 
-# {{프로젝트 가치를 줄인 명사구}}
+# {{Project value as a short noun phrase}}
 
-## 결과와 한계 한눈에
-- 질문: {{무엇을 알아내거나 만들려 했나}}
-  > 1. 질문 원문: {{한 문장}}
-  > 2. 주어진 자료: {{자료 종류와 개수. 예: 「자료 A」 3종}}
-  > 3. {{추가 항목}}
-  > 4. {{추가 항목}}
-- 되는 것: {{가장 강하게 확인한 범위를 라벨에}}
-  > | 확인한 구간 | 확인 수단과 분모 |
-  > |---|---|
-  > | {{구간 이름}} | {{위치와 수치. 예: 정답지 대비 일치 N건 중 M건}} |
-  > | {{구간 이름 둘째}} | {{위치와 수치}} |
-  > | {{항목}} | {{값}} |
-  > | 근거 | 「{{절 이름}}」 절 |
-- 없는 것: {{없는 자료를 라벨에}}
-  > 1. {{없는 자료와 수치. 예: 원본 응답 0건}}
-  > 2. {{없어서 생긴 제약과 그래서 쓴 대체 방법}}
-  > 3. {{추가 항목}}
-  > 4. 근거: 「{{절 이름}}」 절
-- 안 되는 것: {{가장 큰 한계 두세 가지를 라벨에}}
-  > 1. {{확인하지 못한 것. 구체 사실과 이유}}
-  > 2. {{구현하지 못한 범위. 비율 또는 목록}}
-  > 3. {{추가 항목}}
-  > 4. 근거: 「{{절 이름}}」 절
-- 작업량과 범위: 작업일 {{n}}일, {{맡은 부분}}
-  > | 항목 | 값 |
-  > |---|---|
-  > | 작업이 모인 기간 | {{날짜 범위와 가장 많이 한 일}} |
-  > | 만든 것과 가져다 쓴 것 | {{만든 것과 가져다 쓴 것을 나눈 한 줄}} |
-  > | {{항목}} | {{값}} |
-  > | 근거 | 「{{절 이름}}」 절 |
+## Result and limits at a glance
+- Question
+  > - Groups: what was attempted and why.
+  > - Key: {{the result in one clause}}
+  - The question
+    > - Meaning: what was to be found out or built.
+    > - Value: {{one sentence}}
+    > - Evidence: "Starting point" section
+  - Given material
+    > - Meaning: what was available before work started.
+    > - Value: {{kind and count, for example "material A", 3 kinds}}
+    > - Evidence: "Starting point" section
+- What works
+  > - Groups: the strongest verified range.
+  > - Key: {{the most concrete verified result}}
+  - Verified range
+    > - Meaning: where the result was confirmed.
+    > - Value: {{a number or a link}}
+    > - Evidence: "What was learned" section
+  - Verification method
+    > - Meaning: how it was confirmed.
+    > - Value: {{two or more methods}}
+    > - Evidence: "What was learned" section
+- What does not work
+  > - Groups: the limits a reader must know first.
+  > - Key: {{the most important limit}}
+  - Limits
+    > - Meaning: what fails or is unverified.
+    > - Value: {{two or more concrete limits}}
+    > - Evidence: "Limits and still unknown" section
+  - Not covered
+    > - Meaning: what this map does not attempt.
+    > - Value: {{two or more exclusions}}
+    > - Evidence: "Limits and still unknown" section
 
-## 출발점: {{남은 것과 없는 것을 한 줄로}}
-- 남아 있던 것: {{자료 종류 요약}}
-  > 1. {{자료 1. 쓸모와 한계. 수치 포함}}
-  > 2. {{자료 2. 쓸모와 한계. 수치 포함}}
-  > 3. {{추가 항목}}
-  > 4. 근거: 「{{절 이름}}」 절
-- 없는 것: {{자료 종류 요약}}
-  > 1. {{없는 자료 1. 그래서 어떻게 풀었나. 결정 또는 대체 방법}}
-  > 2. {{없는 자료 2. 대체 방법의 한계}}
-  > 3. {{추가 항목}}
-  > 4. 근거: 「{{절 이름}}」 절
-- 풀어야 할 문제와 이 지도의 대응
-  > | 꼬리질문 | 이 지도에서 |
-  > |---|---|
-  > | {{꼬리질문 하나}} | 「{{절 이름}}」 |
-  > | {{꼬리질문 둘}} | 「{{절 이름}}」 |
-  > | {{항목}} | {{값}} |
-  > | {{항목 셋째}} | {{값}} |
+## Starting point: {{what was left, in one line}}
+- {{Material or state 1}}
+  > - Groups: what existed before the work.
+  > - Key: {{the value that shaped the approach}}
+  - What was there
+    > - Meaning: the material available.
+    > - Value: {{a count or a concrete value}}
+    > - Evidence: "Result and limits at a glance" section
+  - What was missing
+    > - Meaning: the gap it created.
+    > - Value: {{two or more missing items}}
+    > - Evidence: "Blockers" section
+- Constraint
+  > - Groups: the constraint that decided the method.
+  > - Key: {{the constraint with a value}}
+  - The constraint
+    > - Meaning: what could not be done.
+    > - Value: {{a number, duration, or size}}
+    > - Evidence: "Result and limits at a glance" section
+  - Consequence
+    > - Meaning: what it forced.
+    > - Value: {{two or more consequences}}
+    > - Evidence: "Work timeline" section
 
-## 작업 흐름: 날짜별 결과
-- {{기간 1. 예: 「1주차」}}: {{그 기간의 결과 한 구절}}
-  > - 묶음: {{하위 항목을 묶는 한 문장}}
-  > - 핵심: {{이 가지에서 가장 중요한 사실}}
-  - 끝낸 것: {{끝낸 일 요약}}
-    > 1. {{끝낸 일. 수치 포함}}
-    > 2. {{끝낸 일 둘째}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-  - 막힌 것: {{막힌 일 요약}}
-    > 1. {{막힌 일과 관측한 값}}
-    > 2. {{그 일이 남긴 한계}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-- {{기간 2}}: {{결과 한 구절}}
-  > 1. {{이 기간에 끝낸 일. 수치 포함}}
-  > 2. {{이 기간의 한계 또는 막힌 값}}
-  > 3. {{추가 항목}}
-  > 4. 근거: 「{{절 이름}}」 절
+## Work timeline: results by date
+- {{Date range 1}}
+  > - Groups: what became true in this period.
+  > - Key: {{the result, not the activity}}
+  - Result
+    > - Meaning: what changed.
+    > - Value: {{a concrete outcome or value}}
+    > - Evidence: "What was learned" section
+  - Verified by
+    > - Meaning: how the result was checked.
+    > - Value: {{two or more checks}}
+    > - Evidence: "What was learned" section
 
-## {{문제 1}}: {{풀이의 결론을 라벨에}}
-- 결정: {{채택안을 라벨에}}
-  > - 묶음: {{하위 항목을 묶는 한 문장}}
-  > - 핵심: {{이 가지에서 가장 중요한 사실}}
-  - 채택안과 대안
-    > - 묶음: {{하위 항목을 묶는 한 문장}}
-    > - 핵심: {{이 가지에서 가장 중요한 사실}}
-    - 채택안: {{채택안}}
-      > 1. {{채택안의 내용과 값}}
-      > 2. {{채택안을 고른 조건}}
-      > 3. {{추가 항목}}
-      > 4. 근거: 「{{절 이름}}」 절
-      > 4. {{추가 항목}}
-    - 대안: {{대안 이름. 예: 「대안 B」}}
-      > 1. {{대안의 내용과 값}}
-      > 2. {{대안을 버린 이유}}
-      > 3. {{추가 항목}}
-      > 4. 근거: 「{{절 이름}}」 절
-      > 4. {{추가 항목}}
-  - 버린 이유와 감수한 단점
-    > - 묶음: {{하위 항목을 묶는 한 문장}}
-    > - 핵심: {{이 가지에서 가장 중요한 사실}}
-    - 버린 이유: {{수치 또는 조건}}
-      > 1. {{수치 또는 조건}}
-      > 2. {{그 수치가 나온 측정 방법}}
-      > 3. {{추가 항목}}
-      > 4. 근거: 「{{절 이름}}」 절
-      > 4. {{추가 항목}}
-    - 감수한 단점: {{단점}}
-      > 1. {{단점과 그것을 감수한 범위}}
-      > 2. {{단점이 드러나는 조건}}
-      > 3. {{추가 항목}}
-      > 4. 근거: 「{{절 이름}}」 절
-      > 4. {{추가 항목}}
-- 확인 수단: {{방법과 분모를 라벨에}}
-  > 1. 분모와 측정 방법: {{분모와 측정 방법}}
-  > 2. 독립 검증인지, 구현 때문에 당연한 일치인지: {{판정과 이유}}
-  > 3. {{추가 항목}}
-  > 4. 근거: 「{{절 이름}}」 절
+## {{Problem 1}}: {{conclusion in the label}}
+- {{Attempt 1}}
+  > - Groups: the hypothesis and what it produced.
+  > - Key: {{the observed value and the decision}}
+  - Hypothesis
+    > - Meaning: what was expected.
+    > - Value: {{a concrete expected value}}
+    > - Evidence: "What was learned" section
+  - Observation
+    > - Meaning: what actually happened.
+    > - Value: {{at least two measured values}}
+    > - Evidence: "What was learned" section
+- {{Attempt 2}}
+  > - Groups: the second approach and its outcome.
+  > - Key: {{why it was kept or dropped}}
+  - Hypothesis
+    > - Meaning: what was expected.
+    > - Value: {{a concrete expected value}}
+    > - Evidence: "What was learned" section
+  - Observation
+    > - Meaning: what actually happened.
+    > - Value: {{at least two measured values}}
+    > - Evidence: "What was learned" section
 
-## 알아낸 것
-- {{발견 한 문장 1}}
-  > - 묶음: {{하위 항목을 묶는 한 문장}}
-  > - 핵심: {{이 가지에서 가장 중요한 사실}}
-  - 근거: {{근거 종류 하나: 수치, 위치, 결정 중 하나}}
-    > 1. {{근거가 되는 값}}
-    > 2. {{근거가 되는 위치}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-  - 한계: {{이 발견이 맞지 않을 수 있는 조건}}
-    > 1. {{조건 또는 범위}}
-    > 2. {{확인 안 됨으로 남은 나머지}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-- {{발견 한 문장 2}}
-  > - 묶음: {{하위 항목을 묶는 한 문장}}
-  > - 핵심: {{이 가지에서 가장 중요한 사실}}
-  - 근거: {{근거 종류 하나}}
-    > 1. {{근거가 되는 값}}
-    > 2. {{근거가 되는 위치}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-  - 한계: {{이 발견이 맞지 않을 수 있는 조건}}
-    > 1. {{조건 또는 범위}}
-    > 2. {{확인 안 됨으로 남은 나머지}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
+## What was learned
+- {{Finding 1}}
+  > - Groups: what is now known and how strongly.
+  > - Key: {{the strongest claim with its basis}}
+  - Claim
+    > - Meaning: the finding.
+    > - Value: {{a number, ratio, or link}}
+    > - Evidence: "What was learned" section
+  - Basis
+    > - Meaning: why it is credible.
+    > - Value: {{two or more evidence points}}
+    > - Evidence: "Result and limits at a glance" section
+- {{Finding 2}}
+  > - Groups: what is now known and how strongly.
+  > - Key: {{the strongest claim with its basis}}
+  - Claim
+    > - Meaning: the finding.
+    > - Value: {{a number, ratio, or link}}
+    > - Evidence: "What was learned" section
+  - Basis
+    > - Meaning: why it is credible.
+    > - Value: {{two or more evidence points}}
+    > - Evidence: "Result and limits at a glance" section
 
-## 막혔던 일
-- 「사례 A」: {{증상 또는 가설}} ({{시기}})
-  > - 묶음: {{하위 항목을 묶는 한 문장}}
-  > - 핵심: {{이 가지에서 가장 중요한 사실}}
-  - 가설과 관측
-    > 1. 가설: {{가설}}
-    > 2. 관측: {{실제 값. 시간, 횟수, 오류, 크기}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-  - 원인과 재확인
-    > 1. 원인: {{원인}}
-    > 2. 수정과 재확인: {{수정과 다시 본 결과}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-- 「사례 B」: {{증상 또는 가설}} ({{시기}})
-  > - 묶음: {{하위 항목을 묶는 한 문장}}
-  > - 핵심: {{이 가지에서 가장 중요한 사실}}
-  - 가설과 관측
-    > 1. 가설: {{가설}}
-    > 2. 관측: {{실제 값}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-  - 원인과 재확인
-    > 1. 원인: {{원인}}
-    > 2. 수정과 재확인: {{수정과 다시 본 결과}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
+## Blockers
+- {{Blocker 1}}
+  > - Groups: what stopped progress and how it was removed.
+  > - Key: {{the fix and what it proved}}
+  - Symptom
+    > - Meaning: what was observed.
+    > - Value: {{a concrete error or value}}
+    > - Evidence: "Work timeline" section
+  - Cause and fix
+    > - Meaning: the cause and the change.
+    > - Value: {{two or more concrete values}}
+    > - Evidence: "What was learned" section
 
-## {{도구·외부 자료의 역할이 큰 절}}
-- {{도구 이름}}: {{정의 한 줄}}
-  > - 묶음: {{하위 항목을 묶는 한 문장}}
-  > - 핵심: {{이 가지에서 가장 중요한 사실}}
-  - 제공하는 것: {{무엇을 제공하는가}}
-    > 1. {{구체 사실. 수치와 위치}}
-    > 2. {{구체 사실 둘째}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-  - 들어온 시점과 쓰임: {{언제 들어왔나}}
-    > 1. {{들어온 시점}}
-    > 2. {{무엇에 쓰였나}}
-    > 3. {{추가 항목}}
-    > 4. 근거: 「{{절 이름}}」 절
-    > 4. {{추가 항목}}
-- 쓴 곳과 못 쓴 곳
-  > | 대상 | 결과 |
-  > |---|---|
-  > | {{쓴 곳}} | {{결과}} |
-  > | {{못 쓴 곳}} | {{이유}} |
-  > | {{항목}} | {{값}} |
-  > | 근거 | 「{{절 이름}}」 절 |
-  > | {{항목 셋째}} | {{값}} |
+## {{Section where a tool or external material matters}}
+- {{Tool or material 1}}
+  > - Groups: what it changed and what it did not.
+  > - Key: {{the verified effect}}
+  - Role
+    > - Meaning: what it was used for.
+    > - Value: {{a concrete scope or count}}
+    > - Evidence: "What was learned" section
+  - Limit
+    > - Meaning: what it could not do.
+    > - Value: {{two or more limits}}
+    > - Evidence: "Limits and still unknown" section
 
-## 한계와 아직 모르는 것
-- {{안 되는 것 1: 구체 사실을 라벨에}}
-  > 1. 범위: {{수치와 위치}}
-  > 2. 이유: {{이유 또는 범위}}
-  > 3. {{추가 항목}}
-  > 4. 근거: 「{{절 이름}}」 절
-  > 4. {{추가 항목}}
-- {{안 되는 것 2: 구체 사실을 라벨에}}
-  > 1. 범위: {{수치와 위치}}
-  > 2. 이유: {{이유}}
-  > 3. {{추가 항목}}
-  > 4. 근거: 「{{절 이름}}」 절
-  > 4. {{추가 항목}}
-- 화면·실기기·운영 환경에서 확인하지 못한 것
-  > 1. {{확인하지 못한 환경}}: {{무엇을 못 봤나. 예: 「기기 B」에서는 돌리지 않았다}}
-  > 2. 이유: {{이유}}
-  > 3. {{추가 항목}}
-- 근거 자료 (영상, 스크린샷, 로그)
-  > 1. 있는지 없는지: {{있음 또는 없음}}
-  > 2. 위치와 상태: {{위치와 상태}}
-  > 3. {{추가 항목}}
-  > 4. 근거: 「{{절 이름}}」 절
-
-<!--
-작성 메모 (끝, 저장 전에 지운다). 공개 원고 금지 어휘와 패턴
-- 내부 자료 인용: 분석 기록, 재실행 기록, 작업 일지, 학습 기록, 교훈 번호, 커밋 메시지
-- 파일 이름과 확장자, 파일 경로, 로컬 경로
-- 검증·작업 명령(git 명령, 점검 명령)과 명령 줄
-- 도구 버전 숫자
-- AI·모델·에이전트·MCP 서술
-- 운영 어휘: 사용자 요청에 따라, 인정, 병렬 작업, 시간 제한, 규칙 승격
-- 우회 서술: 제한을 피해 간 방법의 순서
-- 9월 관련 서술 (월 이름만 남긴 같은 이야기 포함)
-- 커밋 수치와 줄 수
-- 에러 식별자, 설정 키, 주소(사설 주소, 내부 호스트)
-확인 안 됨 규칙: 원천을 열어 확인하지 않은 주장은 「확인 안 됨」으로 쓴다. 원천이 없는 수치는 지운다.
--->
+## Limits and still unknown
+- {{Limit 1}}
+  > - Groups: what a reader must not conclude.
+  > - Key: {{the limit with a value}}
+  - The limit
+    > - Meaning: what is not true or not checked.
+    > - Value: {{a concrete limit or `Unverified`}}
+    > - Evidence: "What was learned" section
+  - Next check
+    > - Meaning: how it could be checked.
+    > - Value: {{two or more concrete steps}}
+    > - Evidence: "Blockers" section
+- Still unknown
+  > - Groups: open questions.
+  > - Key: {{the most important unknown}}
+  - Unknown items
+    > - Meaning: what is not known.
+    > - Value: {{two or more `Unverified` items}}
+    > - Evidence: "Limits and still unknown" section
+  - Why it matters
+    > - Meaning: what a reader cannot decide.
+    > - Value: {{two or more consequences}}
+    > - Evidence: "Result and limits at a glance" section

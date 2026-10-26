@@ -1,0 +1,69 @@
+{
+  "sections": [
+    "header",
+    "video",
+    "maps",
+    "overview",
+    "role",
+    "architecture",
+    "tech",
+    "troubleshooting",
+    "impact",
+    "quality",
+    "retrospective",
+    "background"
+  ],
+  "modes": {
+    "public": {
+      "order": [
+        "header",
+        "video",
+        "maps",
+        "overview",
+        "role",
+        "architecture",
+        "tech",
+        "troubleshooting",
+        "impact",
+        "quality",
+        "retrospective",
+        "background",
+        "run",
+        "extra"
+      ],
+      "required": [
+        "header",
+        "maps",
+        "overview",
+        "architecture",
+        "background",
+        "run"
+      ]
+    },
+    "showcase": {
+      "order": [
+        "header",
+        "video",
+        "maps",
+        "overview",
+        "role",
+        "architecture",
+        "tech",
+        "troubleshooting",
+        "impact",
+        "quality",
+        "retrospective",
+        "background",
+        "source-notice"
+      ],
+      "required": [
+        "header",
+        "maps",
+        "overview",
+        "architecture",
+        "background",
+        "source-notice"
+      ]
+    }
+  }
+}

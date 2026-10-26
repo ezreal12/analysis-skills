@@ -1,73 +1,75 @@
 ---
-title: {{문서 제목 — 분석 대상과 범위가 드러나야 함. 일부만 다뤘다면 그 범위를 제목에 명시}}
-description: {{한 줄 — 대상, 원본 파일 수, 분류 기준(핵심/세부)}}
+title: {{Document title — must reveal the target and the range. If you covered only part of it, say which part}}
+description: {{One line — target, source file count, core/detail split}}
+analysis_format: 2
+target_root: {{absolute path of the target root}}
 ---
 
-# {{분석 대상 이름}} — {{분석 목적}}
+# {{Target name}} — {{purpose}}
 
-{{인트로 1~3문단: 어떤 대상의 어떤 파일들을, 어떤 기준으로 분석했는지. 원본 경로 접두사. 핵심/세부를 어떻게 나눴는지 한 줄 안내. 독자가 이 문서를 어떻게 읽으면 되는지.}}
+{{Intro, 1–3 paragraphs: which files of which target, in which unit, with which criteria. Absolute path prefix. One line on how core and detail were split. How the reader should use the document.}}
 
 ---
 
-## {{1}}. {{단계 또는 계층 이름}} — {{이 단계가 맡는 역할 한 줄}}
+## {{1}}. {{Stage or layer name}} — {{one-line role}}
 
-{{선택: 이 단계 전체가 무엇을 통제하는지 2~3문장. 단계가 없는 대상이면 이 블록과 `## ` 단계 헤더를 생략하고 파일을 바로 `## ` 로 쓴다.}}
+{{Optional: 2–3 sentences on what this stage controls overall. If the target has no stages, drop this block and the `## ` stage headings, and start each file with `## ` instead.}}
 
-### 파일: `{{원본 파일의 절대 경로}}` ({{줄 수}}줄)
-**역할:** {{이 파일이 대상 전체에서 맡는 역할을 2~4문장으로. 짧은 파일이면 "전체가 핵심"이라고 명시}}
+### File: `{{absolute path of the source file}}` ({{line count}} lines)
+**Role:** {{What this file does in the target, in 2–4 sentences. For a short file, say "all of it is core"}}
 
-**핵심 — 꼭 알아야 할 내용**
+**Core — what you must know**
 
-#### "{{항목 제목 — 원본 식별자 또는 절 제목 그대로}}" ({{원본 줄 범위}})
+#### "{{Item heading — source identifier or section title verbatim}}" (lines {{A–B}})
 
-{{문단 1: 이 항목이 정확히 무엇을 하는지. 필요하면 5줄 이하의 짧은 원문 인용을 넣는다.}}
+{{Paragraph 1: what this item does. Include a short quotation of at most five lines when useful.}}
 
-{{문단 2: 왜 이렇게 설계했는지. 더 단순한 대안이 있다면 무엇이고 왜 그보다 나은지.}}
+{{Paragraph 2: why it is designed this way. Name a simpler alternative and say why this is better.}}
 
-{{문단 3: 이 항목이 다른 파일/단계와 어떻게 맞물리는지. 파일명과 단계명을 구체적으로 적는다.}}
+{{Paragraph 3: how it fits other files or stages. Name them concretely.}}
 
-{{문단 4: 이 규칙이 없다면 실제로 어떤 일이 벌어지는지. 짧은 시나리오 하나.}}
+{{Paragraph 4: what happens without this rule. One short scenario.}}
 
 <details>
-<summary>세부 내용 (중요도 낮음 — 펼쳐보기)</summary>
+<summary>Details (lower priority — expand)</summary>
 
-- **{{세부 항목 라벨}} ({{원본 줄 범위}}):** {{무엇인지 1~3문장. 그리고 왜 핵심이 아니라 세부인지 (내부 구현 / 반복 보일러플레이트 / 참조표 / 이미 핵심에서 다룸 등)}}
-- **{{다음 세부 항목}} ({{줄 범위}}):** {{설명}}
+- **{{Detail label}} (lines {{X–Y}}):** {{What it is in 1–3 sentences, and why it is detail (internal implementation / repeated boilerplate / reference table / already covered as core)}}
+- **{{Next detail label}} (lines {{X–Y}}):** {{Description}}
 
 </details>
 
 ---
 
-### 파일: `{{다음 원본 파일 절대 경로}}` ({{줄 수}}줄)
-**역할:** {{...}}
+### File: `{{absolute path of the next source file}}` ({{line count}} lines)
+**Role:** {{...}}
 
-**핵심 — 꼭 알아야 할 내용**
+**Core — what you must know**
 
-#### "{{다음 항목}}" ({{줄 범위}})
+#### "{{Next item}}" (lines {{A–B}})
 
-{{문단 1}}
+{{Paragraph 1}}
 
-{{문단 2}}
+{{Paragraph 2}}
 
 <details>
-<summary>세부 내용 (중요도 낮음 — 펼쳐보기)</summary>
+<summary>Details (lower priority — expand)</summary>
 
-- **{{세부 항목}} ({{줄 범위}}):** {{설명}}
+- **{{Detail label}} (lines {{X–Y}}):** {{Description}}
 
 </details>
 
 ---
 
-## {{2}}. {{다음 단계 이름}} — {{역할}}
+## {{2}}. {{Next stage name}} — {{role}}
 
-{{... 같은 구조 반복 ...}}
+{{... repeat the same structure ...}}
 
 ---
 
-## 전체를 묶는 한 줄 ({{가장 상위 원칙이 적힌 원본 위치}})
+## Closing principle ({{source location of the highest-level principle}})
 
 ```
-{{원본의 핵심 원칙 원문 인용}}
+{{Verbatim quotation of the source principle}}
 ```
 
-{{이 원칙이 앞선 단계들을 어떻게 하나로 묶는지 2~3문단}}
+{{How this principle ties the earlier stages together, in 2–3 paragraphs}}

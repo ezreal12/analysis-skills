@@ -81,7 +81,7 @@ LOCAL_PATH = re.compile(r"(?<![A-Za-z])[A-Za-z]:\\[^\s\"'<>|]+|(?<![A-Za-z])[A-Z
 EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 URL_HOST = re.compile(r"https?://([A-Za-z0-9.-]+)")
 DEFINED = re.compile(r"\b(?:class|interface|struct|enum|trait|def|func|function|fn|type|record|object)\s+([A-Za-z_][A-Za-z0-9_]{5,})")
-WORD = re.compile(r"[0-9A-Za-z_]+|[가-힣]+")
+WORD = re.compile(r"[0-9A-Za-z_]+|[^\W\d_]+")
 MD_DECOR = re.compile(r"^[\s>*\-+#|]*(\d+[.)]\s*)?")
 INLINE_CODE = re.compile(r"`([^`]+)`")
 
@@ -113,7 +113,7 @@ def walk(root):
             yield Path(dirpath) / f
 
 
-HANGUL = re.compile(r"[가-힣]")
+LETTERS = re.compile(r"[^\W\d_]")
 CODEISH = re.compile(r"[{};=]|=>|\bfunction\b|\bvar\b|\bconst\b|\breturn\b")
 
 
@@ -123,14 +123,14 @@ def decode_html(text):
     The page embeds CSS and JavaScript of d3 and markmap. Those lines are generic and match web
     pages inside a source repository, which produced over a hundred false errors. The map content
     is checked from its Markdown source (--target maps/), so style blocks, library scripts and
-    code-looking lines without Hangul are skipped here.
+    code-looking lines without letters are skipped here.
     """
     text = re.sub(r"<style\b.*?</style>", " ", text, flags=re.S | re.I)
     text = re.sub(r"<script\b[^>]*\bsrc=[^>]*>\s*</script>", " ", text, flags=re.S | re.I)
     text = text.replace("\\n", "\n").replace('\\"', '"').replace("\\/", "/")
     text = html.unescape(text)
     text = re.sub(r"<[^>]+>", " ", text)
-    keep = [ln for ln in text.splitlines() if HANGUL.search(ln) or not CODEISH.search(ln)]
+    keep = [ln for ln in text.splitlines() if LETTERS.search(ln) or not CODEISH.search(ln)]
     return "\n".join(keep)
 
 
@@ -168,7 +168,7 @@ def main():
             names.add(p.name)
         for i, ln in enumerate(text.splitlines(), 1):
             n = norm(ln)
-            if len(n) >= MIN_LINE and re.search(r"[0-9A-Za-z가-힣]", n):
+            if len(n) >= MIN_LINE and re.search(r"\w", n):
                 lines.setdefault(n, f"{rel}:{i}")
         words = [w.lower() for w in WORD.findall(text)]
         for i in range(len(words) - RUN + 1):

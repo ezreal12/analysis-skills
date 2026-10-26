@@ -9,14 +9,14 @@ Lines starting with '#' are comments. Rules are case-insensitive. Write them fro
 author's own words at the start of the run (the topics and sentences they do not want
 published) and add a rule every time a reviewer finds a new way of saying the same thing.
 Examples:
-  AI|Claude|Copilot|에이전트|프롬프트 # AI tool use is not disclosed
-  9월.{0,20}(실패|피벗|원인) # the failed September attempt is not told
-  저작권 문제 # no copyright sentence in the introduction
+  AI|Claude|Copilot|agent|prompt # AI tool use is not disclosed
+  failed attempt in (that period) # the failure story is excluded
+  copyright # no copyright sentence in the introduction
 
 A rule hits when it matches the visible text of a README or map source, or the decoded text
 of a markmap page. Every hit is an ERROR with file, line and reason. Matches are only
 candidates: a person decides whether the sentence really tells the forbidden story, but a
-hit cannot be left unresolved. Dates alone ("9월 22~29일") are not the story, so write the
+hit cannot be left unresolved. A date alone (for example "2026-09-22 to 09-29") is not the story, so write the
 rule around the story words.
 """
 import argparse

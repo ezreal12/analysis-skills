@@ -1,194 +1,189 @@
-# 적대적 검증 절차
+# Verification
 
-초안을 쓴 사람은 자기 글의 오류를 못 본다. 이 절차는 **독립된 리뷰어가 최종본을 공격하게** 하고, 나온 지적을 종결 표로 추적한다. 이 스킬이 처음 쓰인 실행에서는 이 절차가 단위 혼합, 순번 오류, 순환 근거, 허위 단정, 금지 서사 재발을 잡았다. 검증 없이 올린 첫 버전은 부족한 채로 공개되었다.
+The author cannot see their own mistakes. This procedure makes **independent reviewers attack the final text**, then tracks every finding in a closure table.
 
-## 순서
+## Order
 
-```
-(a) 구조 검사 → (b) 상세 항목 수 확인 → (c) 적대적 리뷰어 검증(최종본) → (d) 지적 수정
-→ (e) 수정본 재검증 → (f) MCP 품질 검사 → (g) HTML 복사 → (h) 유출 검사
-→ (i) 저장소 검사 → (j) 사용자 확인, 커밋과 push → (k) 배포 후 브라우저 확인
-```
+Run the gates in this order, by step slug:
 
-기본은 (c) → (d) → (e) 1회전이다. (e)에서 blocker가 남으면 해당 리뷰어만 다시 돌린다. 전체를 두 번 돌리는 것은 blocker가 구조 수준(제목, 첫 화면, 지도 구성)일 때만이다.
+`[[step:fragment-checks]]` → `[[step:assemble]]` → `[[step:review]]` → `[[step:revise]]` → `[[step:html]]` → `[[step:copy-html]]` → `[[step:leak]]` → `[[step:repo]]` → `[[step:push]]` → `[[step:pages]]`
 
-(c) 전에 사용자에게 알린다. 리뷰어 에이전트는 한 번에 8~15분이 걸리고 토큰을 많이 쓴다. 네 명을 병렬로 돌린다.
+The default is one review → fix → re-verify round. If a blocker remains after re-verification, re-run only the reviewer responsible. Run the whole set twice only when the blocker is structural (title, first screen, map shape).
 
-## (a) 구조 검사
+Tell the user before `[[step:review]]`: four reviewer agents take 8 to 15 minutes per round and consume many tokens. Start the four in parallel.
+
+## Structure and counts
 
 ```
-python check_style.py README.md maps/*.md
-python markmap_tree.py stats maps/<지도>.md        (지도마다)
-python check_ledger.py <사실 원장> README.md maps/*.md
+python <skill folder>/scripts/run_gates.py maps/process.md maps/structure.md \
+  --ledger <work folder>/facts-ledger.md \
+  --forbidden <work folder>/forbidden.txt \
+  --mode public|showcase
 ```
 
-명령의 스크립트는 이 스킬의 `scripts/` 폴더에 있다.
+`run_gates.py` runs the style gate, then the ledger and forbidden gates in a fixed order and stops at the first failure. The pass criteria are zero `ERROR` lines and `RESULT: PASS`.
 
-통과 기준은 `check_style.py`의 `Summary: 0 error(s)`와 `OK` 줄이다. 이 값은 **아래 목록에 있는 것만** 보장한다. "ERROR 0"을 공개 기준 통과로 읽지 않는다.
+`check_style.py` guarantees only the following. Do not read "zero errors" as "publication ready".
 
-- 맵 파일(ERROR): 자식 1개 노드, 상세(`>`)가 없는 노드(잎과 내부 노드 모두), 잎 상세 항목 3개 미만, 내부 노드 상세 항목 2개 미만, 잎 상세 40자 미만, 잎 상세에 근거 문구(「...」, "... 절", 링크) 없음, 자식 이름을 나열하는 `> - 아래:` 줄, 자기 위치 안내 참조(`지도 위치:`, `같은 절 안의`, 「X」 절 안의 'Y' 항목), 잎 상세에 구체 값(숫자, 백틱 코드 값, 인용 값, 링크) 없음, 묶음/핵심에 자식 나열을 위장한 줄(`아래 항목`, `갈래로 묶는다`), 상세 안 1:1 연결(상세 항목 하나 아래 자식 하나), front matter로 시작하지 않음.
-- README와 맵 공통(ERROR): 이모지와 기호(→ 포함), 금지 제목(내가 한 일, 개요, 핵심, 주요 기능, 기대 효과, 마치며, 결론, 요약), 미완성 표기(`{{ }}`, `[확인 필요`, 작성 예정, TODO: 인터뷰), 독자 역할 표현(면접관 관점 등)을 제목과 링크 글에 쓴 것, 템플릿 작성 메모 남음.
-- README와 맵 공통, 파일 전체(주석 포함)(ERROR): 공개 금지 패턴. 내부 자료 인용, 파일 이름과 확장자, 도구 버전 숫자, 명령과 도구 호출, AI 관련 서술, 운영 어휘, 우회 서술, 9월, 이력 수치(커밋 개수와 해시), 에러 식별자, 설정 키, 주소, 파일 경로. 패턴 목록은 `check_style.py`의 `PUBLIC_RULES`를 본다.
-- README만(ERROR): 제목의 콜론 부제, 굵은 라벨 불릿 6개 이상.
-- 경고(WARN, 하나씩 판단하고 수정 전후 수치를 작업 기록에 남긴다): 60자 넘는 라벨, 저작 단정, 닫는 문장, 홍보 형용사, 부정 대구, 같은 종결 연속, 같은 접속어 연속, 대시 두 개 이상 문단, 면책 반복, 괄호 꼬리표 반복.
+- **Map files (ERROR):** one-child node, a node with no `>` detail (leaf or internal), leaf detail under three items, internal detail under two items, leaf detail under 40 letters or digits, leaf with no reference phrase, `Below:` child listing, location-only reference, leaf with no concrete value and no `Unverified`, disguised child listing in `Groups:`/`Key:`, one-child chain inside a detail, missing front matter. Inside a `generated-start`/`generated-end` region, node-shape rules are skipped; public-text rules still apply.
+- **README and maps (ERROR):** emoji and symbols (including arrows), banned headings (What I did, Overview, Key features, Expected impact, Conclusion, Summary, Wrap-up), unfinished wording (`{{ }}`, "[needs verification]", "to be written", "TODO: interview"), a reader role in a heading, title, or link text, leftover authoring notes.
+- **README and maps, whole file including comments (ERROR):** public-text patterns. Internal citations, file names and extensions, tool versions, commands, AI-related wording, operational vocabulary, bypass wording, history numbers, error identifiers, configuration keys, addresses, local paths.
+- **README only (ERROR):** a colon subtitle in a heading, more than five bold-label bullets.
+- **Warnings (judge each; record counts before and after):** labels over 60 characters, authorship claims, closing formulas, promotional adjectives, negation pairs, repeated sentence endings, repeated connectives, two or more em dashes in a paragraph, repeated disclaimers, repeated parenthetical tags.
 
-도구가 **보지 않는 것**(사람이 본다):
+What the tools **do not** check:
 
-- 도구 목록에 없는 공개 기준. 예를 들어 「확인 안 됨」 표기 누락, 원천 없는 수치, 쓰지 않기로 한 주제(`forbidden.txt` 규칙으로 막는다. 적중 0이 기준이다).
-- 독자에게 노출되지 않는 짧은 절. 절(##)에 최상위 불릿이 하나뿐인 경우는 자식 1개 노드와 같다. `check_style.py`는 이것을 잡지 않으므로 (b)에서 센다.
-- README의 파일 이름, 내부 자료 인용은 `check_style.py`가 검사하지 않는다(맵만 검사한다). 이 간격은 (h)의 금지 검사와 리뷰어 D가 메운다.
+- Public-standards items not in the pattern list, such as a missing `Unverified` or a number with no source.
+- A section with only one top-level bullet. That is the same defect as a one-child node, but `check_style.py` does not catch it; count it by hand.
+- Meaning-level leaks. String matching cannot see a paragraph that describes the source structure.
+- Whether the facts are true. Only reviewers and source checks can establish that.
 
-## (b) 상세 항목 수 확인
+## Detail counts
 
-- `check_style.py`의 `counts:` 줄에서 `자식 1개 노드=0`, `상세 없는 노드=0`, `잎 상세 3개 미만=0`, `내부 상세 2개 미만=0`, `얇은 잎 인용=0`, `근거 문구 없는 잎=0`, `상세 안 1:1 연결=0`, `자식 나열 줄=0`, `자기 위치 안내=0`, `구체 값 없는 잎=0`, `위장 나열 줄=0`을 확인한다. `확인 안 됨 잎`은 0이 아니어도 되고, 값을 그대로 기록한다.
-- `markmap_tree.py stats`의 `one_child_nodes`, `nodes_detail_under_2_items`, `detail_one_child_links`, `nodes_without_detail`이 모두 0인지 확인한다.
-- 절(##)마다 최상위 불릿이 2개 이상인지 사람이 센다(도구가 보지 않는 간격).
-- 깊이(`max_depth`)는 게이트 조건이 아니다. 결과로만 본다.
-- **로컬 노드 수**를 적는다(배포 확인에 쓴다): `stats`의 `nodes`(불릿 수) + 제목 줄 수(`#`, `##`). 상세(`>`)와 표 행은 노드가 아니다.
+- `check_style.py` prints the count keys defined in `references/map-rules.md`. Confirm the structural keys are zero: `one_child_nodes`, `nodes_without_detail`, `leaf_detail_under_3`, `internal_detail_under_2`, `thin_leaf_detail`, `leaves_without_reference`, `leaves_without_concrete_value`, `detail_one_child_links`, `child_list_lines`, `navigation_only_refs`, `disguised_child_listing`. `unverified_leaves` need not be zero; record the value.
+- `markmap_tree.py stats` must show `one_child_nodes`, `nodes_detail_under_2_items`, `detail_one_child_links`, `nodes_without_detail` at zero.
+- Count top-level bullets per `##` section by hand; every section needs two or more.
+- Depth (`max_depth`) is a reported result, not a gate.
+- Record the **local node count** for the browser check: `stats.nodes` plus heading lines (`#`, `##`). Detail lines and table rows are not nodes.
 
-## (c) 적대적 리뷰어 검증 (최종본 대상)
+## Adversarial reviewers (final text)
 
-- 대상은 **배포 직전의 최종본**이다. README와 맵 원고에서 템플릿 주석 블록을 지운 뒤의 파일이다. HTML 사본이나 배포된 페이지는 검증 대상이 아니다. 공개본을 만든 뒤 바뀐 것은 (g)(k)에서 따로 확인한다.
-- 리뷰어 네 명을 병렬로 띄운다. 프롬프트는 `references/review-prompts.md`를 쓴다. 리뷰어에게 작성자의 결론과 이미 고친 것을 알리지 않는다.
+- The target is the **final text**: README and map sources with template comments removed. HTML copies and deployed pages are not review targets; changes after the copy are checked separately.
+- Start four reviewers in parallel with the prompts in `references/review-prompts.md`. Never tell them the author's conclusions or what was already fixed.
+- Each finding states a quote, the problem, and one replacement sentence.
 
-| 리뷰어 | 보는 것 | 읽을 수 있는 것 | 산출 |
+| Reviewer | Looks at | May read | Output |
 |---|---|---|---|
-| A. 외부 독자 | README와 과정 지도. 1분 읽기와 5분 읽기에서 무엇이 남는가 | 두 문서뿐. 분석 문서와 소스는 보지 않는다 | `review/A-outside-reader.md` |
-| B. 처음 합류한 개발자 | 구조 지도. 독자 시나리오 30개를 실행 | 구조 지도와 README뿐 | `review/B-newcomer.md` |
-| C. 사실 대조 | README와 두 지도의 모든 사실 주장 | 분석 문서, 원본 repo(읽기 전용), 사실 원장 | `review/C-facts.md` |
-| D. 공개 범위와 문체 | 금지 주제, 공개 기준, 저작 단정, 문체 계수 | 세 문서, 금지 주제 목록, 공개 기준 | `review/D-disclosure.md` |
+| A. Outside reader | README and process map: what survives a 1-minute and a 5-minute read | Only those two documents | `review/A-outside-reader.md` |
+| B. New teammate | Structure map: run 30 reader scenarios | Structure map and README only | `review/B-newcomer.md` |
+| C. Fact check | Every factual claim in all three documents | Analysis document, source repository (read-only), facts ledger | `review/C-facts.md` |
+| D. Disclosure and style | Forbidden topics, public bar, authorship claims, style counts | Three documents, forbidden list, disclosure rules | `review/D-disclosure.md` |
 
-**지적의 중대도**
+**Severity**
 
-| 중대도 | 정의 |
+| Severity | Definition |
 |---|---|
-| blocker | 독자가 틀린 모델을 갖게 되는 오류, 거짓 또는 근거 없는 단정, 사용자가 금지한 내용, 유출, 첫 화면이 한계를 숨김 |
-| major | 독자가 막히거나 오독할 수 있음, 순환 근거, 정의 없는 핵심 용어, 단위가 섞인 숫자, 자식 1개 노드 |
-| minor | 문체, 중복, 표현 |
+| blocker | A reader gets the wrong model; a false or unsupported assertion; content the user excluded; a leak; the first screen hides a limit |
+| major | The reader is blocked or can misread; circular evidence; an undefined key term; mixed units; a one-child node |
+| minor | Style, duplication, wording |
 
-지적마다 인용, 문제, 고침 문구를 쓴다.
+## Reader scenarios (reviewer B)
 
-## 독자 시나리오 30개 (리뷰어 B)
+The structure map's bar is reader scenarios, not node count. The reviewer writes 30 questions a new teammate would ask (where to start, tracing one request, adding a feature, what a change breaks, state and crash behavior, causes of common symptoms, how to run tests and what they cover, log types, environment reproduction, what not to touch, terminology, known traps) and judges whether the map alone answers them.
 
-구조 지도의 완성 기준은 노드 수가 아니라 이것이다. 리뷰어가 프로젝트에 합류한 개발자가 던질 질문 30개를 스스로 만들고(처음 어디서 읽나, 요청 하나를 따라가기, 새 기능 추가, 변경이 무엇을 깨뜨리나, 상태 저장과 크래시, 흔한 증상의 원인, 테스트 실행과 범위, 로그 종류, 환경 재현, 건드리면 안 되는 것, 용어, 알려진 함정), 지도만으로 답이 되는지 판정한다.
+- YES: the map answers, or a clear direction is given. "Weak" means the core exists with a caveat.
+- PARTIAL: the core answer exists but one missing piece blocks the reader.
+- NO: no answer.
 
-- YES: 지도만으로 답하거나 행동 방향이 정해진다. "약함"은 핵심은 있으나 단서가 붙는 경우.
-- PARTIAL: 핵심 답은 있으나 빠진 한 조각 때문에 막힌다.
-- NO: 답이 없다.
+Pass: 15 or more YES (weak counted) and at most 3 NO. In showcase mode, missing file names or commands are not penalized; a missing statement that something was withheld is penalized.
 
-통과 기준은 YES(약함 포함)가 15개 이상이고 NO가 3개 이하다. 비공개 모드에서 파일 이름이나 명령이 없는 것은 감점하지 않는다. 다만 **쓰지 않았다는 표시가 없는 것**은 감점한다.
+## Fixes
 
-## (d) 지적 수정
+- Fix blockers and majors. If a major is not fixed, say why in the report. Judge minors individually.
+- When fixing facts, re-count the value, update the ledger first, then the documents.
+- Items that need a user decision move to the decision list.
 
-- blocker와 major를 고친다. major를 고치지 않으면 보고에 이유를 쓴다. minor는 판단하여 고치거나 남긴다.
-- 사실을 고칠 때는 값을 다시 센다. 고친 값은 사실 원장에 먼저 반영한 뒤 문서에 옮긴다.
-- 판정이 OPEN인 항목은 판단 목록에 옮기거나 다음 회전에서 고친다.
+## Re-verification
 
-## (e) 수정본 재검증
+If anything changed, **re-verify the revised text**.
 
-수정했다면 **수정본을 다시 검증한다.**
+1. Re-run structure and count checks on the revised text.
+2. Run reviewer E (regression): judge every previous blocker and major in the closure table, and search for violations introduced by the fixes.
+3. If you did not re-verify, write "revised text not re-verified" and the reason in the report.
 
-1. (a)와 (b)를 수정본에 다시 돌린다.
-2. 리뷰어 E(회귀 검수)를 수정본 최종본에 돌린다. 이전 보고서의 blocker와 major를 종결 표로 판정하고, 수정으로 새로 생긴 위반을 찾는다.
-3. 재검증을 하지 않았다면 보고에 "수정본 재검증 안 함"과 이유를 쓴다. 측정하지 않은 항목을 검증한 것처럼 쓰지 않는다.
+**Gate before `[[step:html]]`:**
 
-**게이트.** (f)로 넘어가기 전에 다음이 모두 참이어야 한다.
+- Structure and count checks pass.
+- Zero blockers. Items that need a user decision are not blockers; they go on the decision list.
+- Majors are fixed, or the reason is in the report.
+- Zero forbidden-topic hits.
+- Zero content-filter violations (reviewers A and B).
+- Reader scenarios: 15 or more YES and at most 3 NO.
 
-- (a)와 (b)가 통과한다.
-- blocker가 0개다. 사용자 결정이 필요해서 닫을 수 없는 항목(예: 저작 표기, 근거 영상 없음)은 blocker로 두지 않고 **판단 목록**에 올린다.
-- major는 고쳤거나, 고치지 않은 이유를 보고에 쓴다.
-- 금지 주제 적중이 0개다.
-- 필터 위반이 0개다. 리뷰어 A, B의 필터 질문(두 조건 중 하나도 만족하지 않는 노드)이 낸 목록이 비어 있어야 한다.
-- 독자 시나리오 YES가 15개 이상이고 NO가 3개 이하다.
+Show the decision list and remaining weaknesses when asking for confirmation. The decision list includes: interview questions created by excluded content, missing evidence (video, screenshots), and descriptions shortened for legal risk.
 
-사용자에게 확인을 받을 때 판단 목록과 남은 약점을 함께 보여 준다. 판단 목록에는 최소한 다음을 쓴다: 쓰지 않기로 한 내용 때문에 생기는 면접 질문, 증거 자료(영상·스크린샷)의 유무, 법적 위험이 있을 수 있어 깊이를 줄인 서술.
+## Markmap quality
 
-## (f) MCP 품질 검사
+- Convert each map with the MCP and confirm the quality check passes. Never use `skipQualityCheck`.
+- If the MCP rejects a prose detail, rewrite it as a list or table. Shorten labels over 60 characters.
+- If you change anything, go back to `[[step:fragment-checks]]`.
 
-- 맵마다 markmap MCP로 변환하고 품질 검사 결과가 통과인지 확인한다. `skipQualityCheck`를 쓰지 않는다.
-- MCP가 문단형 상세를 거부하면 목록이나 표로 고친다. 라벨이 60자를 넘으면 줄인다.
-- 고쳤으면 (a)부터 다시 한다.
+## HTML copy
 
-## (g) HTML 복사
+- Copy the MCP HTML to the two files under `docs/markmap/`. The names must match what `check_portfolio_repo.py` expects.
+- Do not compare bytes after copying; line-ending conversion changes them. Compare structure in `[[step:pages]]`.
 
-- MCP가 준 HTML을 저장소의 `docs/markmap/` 아래 두 파일(과정 지도, 구조 지도)로 복사한다. 이름은 `check_portfolio_repo.py`가 요구하는 것과 맞춘다.
-- 복사 뒤 바이트를 비교하지 않는다. 줄바꿈 변환 때문에 바이트가 다르다. 구조는 (k)에서 비교한다.
-
-## (h) 유출 검사
+## Leak check
 
 ```
-check_forbidden.py <금지 주제 목록> README.md maps docs/markmap        → 적중 0
-check_public_leak.py --source <원본> --target <저장소 폴더> --target <maps 폴더> --deny <금지어 목록>   → 오류 0
+python <skill folder>/scripts/check_forbidden.py <forbidden list> README.md maps docs/markmap
+python <skill folder>/scripts/check_public_leak.py --source <source> --target <repo folder> --target <maps folder> --deny <denylist>
 ```
 
-- `check_public_leak.py`의 경고는 하나씩 판단한다. `--allow`에는 사용자와 합의한 것만 넣는다.
-- `check_style.py`가 잡지 않는 공개 금지 어휘를 최종본에서 찾는다. 결과의 판정은 사람이 한다.
+- Zero hits and zero errors.
+- Judge leak warnings one by one. Add an allowance only with user agreement.
+- `check_style.py` does not catch every public-text category. Search the final text again and judge the hits yourself.
+
+## Repository check
 
 ```
-grep -nE "AI|에이전트|MCP|모델|요청|인정|병렬 작업|시간 제한|우회|9월|커밋|확인 안 됨" README.md maps/*.md
+python <skill folder>/scripts/check_portfolio_repo.py <repo folder> --mode public|showcase \
+  --pages-url <Pages URL> --local-root <work folder> [--forbid <source URL>]
 ```
 
-- 「요청」은 시스템의 요청 흐름처럼 정당한 용법이 많다. 적중은 모두 판정하고, 운영 어휘로 읽히면 고친다.
+- Zero errors. Template placeholders (`{{ }}`) and unfinished wording fail.
+- A Mermaid block or a map copy (image or Markdown) fails.
 
-## (i) 저장소 검사
+## Confirmation and push
 
-```
-check_portfolio_repo.py <저장소 폴더> --mode public|showcase --pages-url <Pages 주소> --local-root <작업 폴더> --forbid <원본 주소>
-```
+1. Show the decision list and remaining weaknesses; get confirmation. Do not commit or push before that.
+2. Confirm the active account with `gh auth status`. A different account than the repository owner causes a 403.
+3. Switch to the owner, push, and switch back: `gh auth switch --user <owner>` → push → `gh auth switch --user <original>`.
+4. Report the switch.
 
-- 오류 0. 템플릿 자리표시(`{{ }}`)와 미완성 표기가 남아 있으면 실패한다.
-- 저장소에 Mermaid 블록이나 맵 사본(이미지나 마크다운 파일)이 있으면 실패한다.
+## Browser check after deployment
 
-## (j) 사용자 확인, 커밋과 push
+For each map:
 
-1. 판단 목록과 남은 약점을 함께 보여 주고 사용자 확인을 받는다. 확인 전에는 커밋과 push를 하지 않는다.
-2. 활성 계정을 확인한다: `gh auth status`. 저장소 소유자와 다른 계정이면 push가 403으로 실패한다.
-3. 그 경우 소유자 계정으로 바꿔 push하고, 끝나면 원래 계정으로 되돌린다: `gh auth switch --user <소유자>` → push → `gh auth switch --user <원래 계정>`.
-4. 계정을 바꾼 사실을 보고에 쓴다.
+1. Open the deployed URL.
+2. Press expand-all.
+3. Count collapsed nodes on screen; they must be 0.
+4. Find the deepest label in the local source and confirm it is visible on the deployed page.
+5. Count the deployed nodes (developer tools console; record the selector) and compare with the local node count from the detail-count section.
+6. Do not compare bytes. Compare collapsed count, node count, and the deepest label.
+7. Record date, URL, collapsed count after expanding, local and deployed node counts, and whether the deepest label was visible. State anything you could not check.
 
-## (k) 배포 후 브라우저 확인
+## Reporting
 
-과정 지도와 구조 지도 각각에 대해 다음을 확인하고 결과를 기록한다.
+- Never present an unmeasured value as measured. Separate tool output, hand counts, and estimates.
+- Name what you did not check: physical device, deployed browser, unjudged reader scenarios.
+- Re-verification: after fixing, re-verify the revised text, or say that you did not.
+- `Unverified`: a claim whose source you did not open. Remove numbers with no source.
 
-1. 배포 URL을 연다.
-2. 전체 펼치기를 누른다.
-3. 접힌 노드 수가 0인지 화면에서 센다. 접힌 노드를 나타내는 표시가 남아 있으면 0이 아니다.
-4. 로컬 원고에서 들여쓰기가 가장 깊은 라벨을 찾아, 배포 페이지에서 그 글자가 보이는지 확인한다.
-5. 배포 페이지의 노드 수를 센다. 개발자 도구 콘솔에서 노드 요소를 세는 방법을 쓰고, 셀렉터는 배포된 마크맵의 노드 요소로 확인하여 기록한다. 값이 (b)의 로컬 노드 수와 같아야 한다.
-6. 바이트를 비교하지 않는다. 구조(접힌 수, 노드 수, 가장 깊은 라벨)를 비교한다.
-7. 기록에는 날짜, URL, 펼친 뒤 접힌 수, 로컬 노드 수와 배포 노드 수, 가장 깊은 라벨 확인 여부를 쓴다. 확인하지 못한 항목은 확인하지 못했다고 쓴다.
+## Establishing facts
 
-## 보고 규칙
+- **Re-count numbers and indices with commands.** Do not copy them from a document. Example: `git rev-list --count <sha>`. Record the command in the ledger.
+- Treat an analysis document sentence as its author's claim. Classify against source code, commits, and logs as CONFIRMED, CONTRADICTED, or UNSUPPORTED. Open the cited line; a partial match is CONTRADICTED.
+- When a value appears in several documents, define it once in the ledger and reconcile with `check_ledger.py`.
 
-- 측정하지 않은 값을 측정한 것처럼 쓰지 않는다. 도구가 낸 값, 직접 센 값, 추정을 구분해서 쓴다.
-- 확인하지 않은 항목을 명시한다. 예: 실기기, 배포 브라우저의 종류, 독자 시나리오 중 판정하지 않은 것.
-- 재검증 규칙: 적대적 검증 후 수정했다면 수정본을 다시 검증한다. 재검증을 하지 않았다면 보고에 그 사실을 쓴다.
-- 확인 안 됨: 원천을 열어 확인하지 않은 주장은 「확인 안 됨」으로 표시한다. 원천이 없는 수치는 지운다.
+## Test re-run
 
-## 사실을 정하는 방법
+Never write "tests were not re-run" when they can be run.
 
-- 숫자와 순번은 명령으로 **다시 센다.** 문서에서 옮겨 적지 않는다. 예: 도입 시점은 `git rev-list --count <sha>`로, 커밋 수는 기준 브랜치에서. 근거 명령을 사실 원장의 근거 열에 적는다.
-- 분석 문서의 문장은 그 문서 작성자가 쓴 주장이다. 원본 코드·커밋·로그와 대조해 CONFIRMED / CONTRADICTED / UNSUPPORTED로 분류한다. 인용 줄을 열어 주장의 전부가 맞는지 확인하고, 일부만 맞으면 CONTRADICTED로 판정한다.
-- 한 값이 여러 문서에 있으면 사실 원장에 한 번 정의하고 `check_ledger.py`로 맞춘다.
+1. The source repository is read-only. Run in a work copy (read-only worktree in showcase mode, or a temporary worktree).
+2. Use a copy with line-ending conversion disabled: `git -c core.autocrlf=false worktree add --detach <temp path> <sha>`. A converted Windows checkout breaks byte-comparison tests.
+3. Install dependencies only in a temporary virtual environment outside the work folder. Never install into the system Python or the source repository. Limit packages to the project's requirements and report what was installed.
+4. Keep caches and bytecode out of the copy (`PYTHONDONTWRITEBYTECODE=1`, `-p no:cacheprovider` where applicable). Set a timeout.
+5. Record date, environment (OS, interpreter), pass/fail/error/skip counts, and duration. Split failures into environment and code causes, and write only what you confirmed.
+6. If the environment differs from production, say so.
+7. Remove temporary worktrees (`git worktree remove --force`) and tell the user where the temporary virtual environment was.
+8. If tests cannot run, write the reason once in the report and do not repeat it elsewhere.
 
-## 테스트 재실행
+## Closure table
 
-테스트가 있는 프로젝트는 README에 "다시 실행하지 않았습니다"를 쓰지 않는다. 돌릴 수 있으면 돌리고 결과를 쓴다.
+Keep reviewer reports in `review/` and one closure table with these columns:
 
-1. 원본 repo는 읽기만 한다. 작업 사본에서 돌린다(비공개 모드의 읽기 전용 worktree, 또는 임시 worktree).
-2. **줄바꿈 변환을 끈 사본**을 쓴다(`git -c core.autocrlf=false worktree add --detach <임시 경로> <sha>`). Windows에서 변환된 체크아웃은 바이트 비교 테스트를 깨뜨린다.
-3. 의존성은 작업 폴더 밖의 **임시 가상환경**에만 설치한다. 시스템 Python과 원본 repo에 설치하지 않는다. 설치할 패키지는 프로젝트의 requirements에 있는 것으로 제한하고, 설치했다는 사실을 보고한다.
-4. 캐시와 바이트코드가 사본에 쌓이지 않게 한다(`PYTHONDONTWRITEBYTECODE=1`, `-p no:cacheprovider` 같은 도구별 옵션). 시간 제한을 둔다.
-5. 결과는 날짜, 환경(OS, 인터프리터), 통과/실패/오류/건너뜀, 걸린 시간을 쓴다. 실패는 원인을 환경 문제와 코드 문제로 나눠서 **확인한 만큼만** 쓴다. 확인하지 못한 원인은 추정이라고 쓴다.
-6. 운영 환경과 다른 환경에서 돌렸으면 그렇다고 쓴다.
-7. 임시 worktree는 끝나고 지운다(`git worktree remove --force`). 임시 가상환경 위치를 사용자에게 알린다.
-8. 못 돌리면 이유를 「테스트와 증거 규칙」에 한 번만 쓰고 다른 곳에서 반복하지 않는다.
-
-## 종결 표 형식
-
-작업 폴더의 `review/`에 리뷰어별 보고서를 두고, 종결 표는 다음 열을 쓴다.
-
-| ID | 중대도 | 지적(인용) | 판정 | 새 텍스트 또는 사유 |
+| ID | Severity | Finding (quote) | Verdict | New text or reason |
 |---|---|---|---|---|
 
-판정은 FIXED(사라짐), PARTIAL(일부만 고쳤거나 다른 결함이 생김), OPEN(그대로), 삭제(주장 자체가 없어짐) 중 하나다.
+Verdict is FIXED, PARTIAL, OPEN, or REMOVED (the claim no longer exists).

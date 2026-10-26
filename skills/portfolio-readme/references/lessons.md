@@ -1,107 +1,77 @@
-# 교훈 목록
+# Lessons
 
-마크맵 지도와 포트폴리오 README를 만들면서 얻은 교훈이다. 특정 프로젝트, 제품, 수치, 파일 이름은 담지 않는다. 예시 값은 모두 가짜다. 항목 번호는 `SKILL.md`와 `writing-guide.md`에서 가리킬 때 쓴다. 제작을 시작하기 전에 전부 읽고, 검증 단계에서는 해당 번호를 하나씩 확인한다.
+Lessons learned while building map-based portfolios. No project names, product names, or real numbers appear here. Every example value is fake. The normative form of the node rules lives in `references/map-rules.md`; this file explains why they exist.
 
-## 깊이와 구조 (1–8)
+Read this file before starting and check the relevant number during each gate.
 
-1. **깊이는 보고 전에 잰다.** "깊이를 늘려 달라"는 요청에 기존 깊이를 확대했다고 보고했는데, 실제 최대 깊이는 그대로였다. 렌더링된 트리에서 최대 깊이를 세고, 고치기 전과 고친 뒤의 값을 보고한다. 말로 확대했다고 쓰지 않는다.
+## Depth and structure (1–8)
 
-2. **펼침 상한은 뷰어가 정한다.** 마크맵 뷰어는 `initialExpandLevel` 값보다 깊은 노드를 접힌 상태로 연다. 메뉴의 1~4단계는 바로가기일 뿐 상한이 아니다. 깊은 노드가 실제로 보이는지는 배포 후 브라우저에서 전체 펼치기를 눌러야 확인된다.
+1. **Measure depth before reporting.** A request to "go deeper" was answered with "expanded", but the measured maximum depth had not changed. Count the maximum depth in the rendered tree and report the before and after values.
+2. **The viewer sets the expansion limit.** A markmap viewer opens nodes deeper than `initialExpandLevel` collapsed. The 1–4 level menu is a shortcut, not a cap. Confirm deep nodes are visible by pressing expand-all on the deployed page.
+3. **Never create a one-child node.** Split a parent only when it has two or more children. If a child is alone, move its label and detail into the parent and promote its children. Re-check recursively. Normative: R1 in `map-rules.md`.
+4. **Never create a one-to-one chain inside a detail.** `- **A**: **B**: text` is the typical mistake. Write one label line, then the content items. Normative: R2.
+5. **A detail with content needs concrete items.** Two or more for an internal node, three or more for a leaf. Items are list items, table rows, or numbered steps. A one-line detail fails. A heading node with children may have no detail only when it is part of a generated branch. Normative: R3.
+6. **Every leaf has a detail.** A leaf with no evidence is removed and recorded as unverified elsewhere. Normative: R4.
+7. **Depth is a result, not a target.** Depth appears only where a branch has two or more evidence-backed children. Removing one-child nodes reduces depth; that is normal. Never invent children to restore a number.
+8. **The markmap MCP quality check rejects prose details.** Use lists, tables, label lines, or steps. Labels are short noun phrases under 60 characters. If rejected, rewrite the detail by hand; do not auto-split sentences.
 
-3. **자식이 1개인 노드를 만들지 않는다.** 부모는 자식이 2개 이상일 때만 자식을 나눈다. 자식이 1개면 자식의 라벨과 상세를 부모의 상세로 옮기고, 자식의 자식은 부모의 자식으로 올린다. 올린 뒤에도 같은 검사를 재귀로 끝까지 적용한다.
+## Map size and fixed values (9–11)
 
-4. **상세 안에서도 1:1 체인을 만들지 않는다.** `- **A**: **B**: 내용`처럼 라벨이 한 줄에 이어지는 형태가 대표 예다. 라벨 한 줄 뒤에 내용 항목 목록을 쓴다. 검사 도구가 이 경우를 경고로만 표시하더라도 규칙은 금지다. 남은 경고는 고친다.
+9. **Report the reading load of a large map.** Above 1,000 nodes, expand-all is heavy to read. Report the count and ask the user whether to split the map or lower detail density. Never shrink it unilaterally.
+10. **Keep one facts ledger.** Write each number and its measurement conditions (denominator, unit, environment) once, and have every document use only those values. If the same measurement yields different values under different conditions, state the condition in the sentence.
+11. **Never promote an intermediate number to a final one.** Re-count from the final artifact or the final log and record the source in the ledger.
 
-5. **상세가 있는 노드는 구체 항목을 2개 이상 쓴다.** 항목은 목록 항목, 표 데이터 행, 번호 단계 중 하나다. 자식이 1개든 n개든 같은 규칙이다. 한 줄짜리 상세는 실패다. 자식이 있는 제목 노드는 상세가 없어도 된다.
+## Review verdicts and citations (12–15)
 
-6. **잎 노드는 모두 상세를 가진다.** 상세가 없는 잎을 만들지 않는다. 근거가 없어 상세를 쓸 수 없으면 그 잎을 만들지 않고, 확인하지 못한 내용으로 따로 적는다.
+12. **Do not trust a reviewer verdict.** Open the cited line before deleting a "no evidence" finding. Open it for "evidence present" too. A verdict is something to check, not evidence.
+13. **Check that a cited line number matches the content.** Partial matches are common. Partial match counts as a mismatch. Pin line numbers to the analysed commit.
+14. **Check date, event, and state together at the source.** Do not carry a snapshot from one point in time into a different baseline.
+15. **Internal citations stay in the marked-up copy only.** Analysis note numbers, re-run logs, work logs, learning notes, lesson numbers, and commit-message quotations are removed from public text.
 
-7. **깊이는 목표가 아니라 결과다.** 깊이는 자식이 2개 이상인 분기에서만 생긴다. 1:1을 없애면 최대 깊이가 줄어드는 것이 정상이다. 줄어든 깊이를 맞추려고 근거 없는 자식 노드를 만들지 않는다. 필요한 깊이는 실제 분류 기준(단계, 원인, 종류)이 자식 2개 이상을 가질 때 자연히 생긴다.
+## Writing public text (16–22)
 
-8. **마크맵 MCP 품질 검사는 문단형 상세를 거부한다.** 상세는 목록, 표, 라벨 줄, 번호 단계 중 내용에 맞는 구조로 쓴다. 라벨은 60자 이내 명사구다. 거부되면 문장을 자동으로 쪼개 넣지 말고, 해당 상세를 직접 표나 목록으로 다시 쓴다.
+16. **No development identifiers in public text.** File names and extensions, paths, function names, commands, error identifiers, configuration keys, domain fragments, addresses, test account identifiers, secrets, tool and library version numbers, package names, and cheat-related terms. Describe the behavior and the decision instead.
+17. **No AI-related wording or internal systems.** AI, LLM, model (in the AI sense), agent, MCP, tool-call descriptions, fake evidence IDs, and evidence grades. A non-AI "model" (for example a game's room model) is allowed. Disclosure of AI tool use is the user's decision (see rule 27 in `writing-guide.md`).
+18. **No operational vocabulary.** "request", "acknowledged", "rule promotion", and work-log tone. Technical uses such as an HTTP request are allowed. Translate internal wording into the reader's language, or remove it.
+19. **No bypass descriptions.** Do not write the steps for skipping a check, avoiding a signature, or changing DNS, host names, or ports to connect. State a limitation in one sentence, without the method.
+20. **Do not describe client modification as a method.** If the modification is out of scope, write "this map does not cover the modification" in one sentence.
+21. **Follow the user's forbidden topics.** Typical examples: AI collaboration disclosure, bypassing encryption through client configuration, a failure story from a specific period, a copyright sentence. Never mention the period. Do not even write "the period this map does not cover".
+22. **No history numbers in public text.** Commit counts, hashes, commit titles, and "the Nth commit". Describe the work as one line per date: what became true.
 
-## 지도 규모와 확정 값 (9–11)
+## Numbers and unverified facts (23–24)
 
-9. **큰 지도는 읽기 부담을 보고한다.** 노드가 1,000개 이상이면 전체 펼치기에서 읽기 부담이 크다. 노드 수를 보고하고, 분량이 과하면 두 지도로 나누거나 상세 밀도를 낮추는 방향을 사용자에게 묻는다. 임의로 줄이지 않는다.
+23. **Give every number a unit and a measurement method.** Different units get different names (install size vs transfer size; script entries vs restored sources). Match rounding to the source.
+24. **Write `Unverified` or remove an unconfirmed claim.** Never invent. Many `Unverified` marks are acceptable; hiding them is worse.
 
-10. **확정 사실 원장을 한 곳에 둔다.** 숫자와 기준(분모, 단위, 측정 조건)을 원장에 한 번 적고, 모든 문서가 그 값만 쓴다. 측정 조건(줄바꿈 방식, 실행 환경, 집계 범위)도 함께 적는다. 같은 측정이 조건에 따라 다른 값을 내면 조건을 명시하고, 어느 조건의 값인지 문장에서 읽히게 한다.
+## Filter and repository (25–26)
 
-11. **중간 결과의 숫자를 최종 값처럼 쓰지 않는다.** 어떤 처리가 들어가기 전의 값을 최종 값으로 쓰면 틀린다. 최종 값은 최종 산출물을 다시 세거나 최종 로그에서 확인하고, 그 출처를 원장에 적는다.
+25. **Apply the content filter.** Every node and sentence must interest an interviewer or be necessary for a new teammate. Otherwise remove it. A node added to raise a count violates the filter.
+26. **Keep public Pages links stable, and refer to maps by link text.** For example "research process map". Renaming a published file breaks shared links; ask first.
 
-## 검증 판정과 인용 (12–15)
+## Parallel work and gate order (27–32)
 
-12. **검증자의 판정을 그대로 믿지 않는다.** 검증자가 「근거 없음」이라고 판정해도 근거 줄을 직접 열어 확인한 뒤에 삭제한다. 반대로 「근거 있음」이라는 판정도 줄을 열어 본다. 판정은 확인할 대상이지 증거가 아니다.
+27. **Split parallel work by fragment file.** One file per section, one writer per file, first line `## `.
+28. **Check each fragment before assembling.** Match sections by body when titles changed.
+29. **Run the gates in this order.** `[[step:fragment-checks]]` → `[[step:assemble]]` → `[[step:review]]` → `[[step:revise]]` → `[[step:html]]` → `[[step:copy-html]]` → `[[step:leak]]` → `[[step:repo]]` → `[[step:push]]` → `[[step:pages]]`. Changing the order changes what is verified (for example, the leak check must include the copied HTML).
+30. **Re-verify after fixing.** A revised text goes through review again. Machine checks alone are not completion. If you did not re-verify, say so.
+31. **Check in a browser after deployment.** Press expand-all, confirm zero collapsed items, confirm the deepest label is visible, and compare node counts with the local map.
+32. **Never compare deployed and local files byte by byte.** Line-ending conversion changes bytes. Compare structure: collapsed count, node count, depth.
 
-13. **인용 줄 번호가 실제 내용과 맞는지 확인한다.** 주장의 일부만 맞는 인용이 많다. 부분 일치는 불일치로 본다. 줄 번호는 분석한 커밋 기준으로 고정해 적는다.
+## Publishing and updates (33–36)
 
-14. **같은 사건의 날짜와 시점을 원천에서 함께 확인한다.** 한 시점의 상태를 다른 시점의 기준선으로 옮기는 실수가 있었다. 날짜, 사건, 상태는 한 묶음으로 원천에서 확인하고, 옮기기 전에 시점이 맞는지 본다.
+33. **Get confirmation before publishing.** Stay inside the approved scope. When the scope is ambiguous, ask instead of pushing.
+34. **A different account than the repository owner causes a 403.** Switch to the owner, push, switch back, and report it.
+35. **Follow the commit rules.** Co-author trailers follow the user's instruction. Never commit private folders or session logs. Add files by path; never `git add -A` and never add a folder.
+36. **Keep work records local.** Anything private stays in the work folder outside the repository.
 
-15. **내부 자료 인용은 검증용 주석본에만 둔다.** 분석 기록 번호와 줄, 재실행 기록, 작업 일지, 학습 기록, 교훈 번호, 커밋 메시지 인용은 공개 원고에서 지운다. 검증용 주석본은 공개 저장소 밖에 둔다.
+## Reporting and judgment (37–40)
 
-## 공개 원고 쓰기 (16–22)
+37. **Never report an unmeasured value as measured.** Name what you did not check: final re-verification, production run, browser check.
+38. **The docs must not be stronger than the tools.** If a document calls something an error, the checker must emit an error for it. When the tool only warns, say in the document that a person must judge the remaining warning.
+39. **The user's selection criteria outrank reviewer findings.** If they conflict, ask the user.
+40. **When sources disagree, choose the more direct source.** If two analysis documents report different day counts for the same period, prefer the one closer to the raw record and mark the other `Unverified`.
 
-16. **공개 원고에 개발 환경 식별자를 쓰지 않는다.** 파일 이름과 확장자, 경로, 함수 이름, 명령(기기 조작 명령, 버전 관리 명령), 에러 식별자, 설정 키 이름, 도메인 조각, 주소, 테스트 계정 식별자, 비밀값, 도구와 라이브러리 버전 숫자, 패키지 이름, 치트 계열 용어가 해당한다. 기능은 개념과 판단 기준으로 설명한다.
+## Node detail and evidence (41–42)
 
-17. **AI 관련 서술과 내부 체계를 공개 원고에 쓰지 않는다.** AI, LLM, 모델(AI 뜻), 에이전트, MCP, 도구 호출 서술, 가짜 근거 ID 사례, 증거 등급 같은 내부 체계가 해당한다. 게임 자산의 「방 모델」처럼 AI와 무관한 「모델」은 허용한다. AI 도구 사용을 밝힐지는 사용자가 정한다(33번과 함께 본다).
-
-18. **운영 어휘를 공개 원고에 쓰지 않는다.** 「요청」, 「인정」, 「반복 규칙 승격」, 작업 일지 어조가 해당한다. HTTP 「요청」 같은 기술어는 허용한다. 내부 작업 메모의 말은 독자의 언어로 바꾸고, 바꿔서 의미가 남지 않으면 뺀다.
-
-19. **우회 방법으로 읽힐 서술을 쓰지 않는다.** 검사를 건너뛰는 방법, 서명을 피하는 방법, DNS나 호스트명이나 포트를 바꿔 연결하는 방법의 단계를 쓰지 않는다. 「한계」는 한 문장으로만 쓴다(예: 서명 검증은 아직 실효성이 없다). 세부 단계는 쓰지 않는다.
-
-20. **클라이언트 수정이나 변조를 방법처럼 설명하지 않는다.** 수정 내용이 문서 범위 밖이면 「수정 내용은 이 지도가 다루지 않는다」 한 문장만 쓴다. 수정을 어떻게 했는지 단계로 풀지 않는다.
-
-21. **금지 주제는 사용자 지시를 따른다.** 사용자가 정한 금지 주제는 AI 협업 표기, 암호화 우회를 클라이언트 설정으로 하는 방법, 특정 기간의 실패 이야기, 저작권 문장이다. 특정 기간을 언급하지 않는 것이 가장 안전하다. 「이 지도가 다루지 않는 기간」이라는 문장도 쓰지 않는다.
-
-22. **이력 수치를 공개 원고에 쓰지 않는다.** 커밋 수, 커밋 해시, 커밋 제목, 「N번째 커밋」 같은 표현이 해당한다. 작업 흐름은 날짜별 결과 한 줄로 쓴다(무엇이 됐는지).
-
-## 숫자와 확인 안 됨 (23–24)
-
-23. **숫자에는 단위와 측정 방법을 붙인다.** 두 값의 단위가 다르면 같은 이름을 쓰지 않는다. 예: 설치 크기와 전송량, 스크립트 엔트리 수와 복원된 소스 수는 이름을 따로 둔다. 반올림 값은 원천의 표기와 맞춘다.
-
-24. **원천에서 확인하지 못한 주장은 「확인 안 됨」으로 쓰거나 지운다.** 지어내지 않는다. 확인 안 됨 표기가 많아도 괜찮다. 확인 안 됨을 숨기는 것이 더 나쁘다.
-
-## 필터와 저장소 (25–26)
-
-25. **내용 필터를 지킨다.** 문서에 넣는 노드와 문장은 면접관이 관심을 가질 내용이거나 합류 개발자가 반드시 알아야 할 내용이어야 한다. 둘 다 아니면 뺀다. 개수를 채우려고 넣은 노드는 필터 위반이다.
-
-26. **저장소에서는 공개 Pages 링크를 유지하고, 본문에서는 파일 이름 대신 링크 문구를 쓴다.** 예: 「연구 과정 지도」. 파일 이름이 바뀌면 이미 공유된 링크가 끊기므로, 이름을 바꾸기 전에 사용자에게 묻는다.
-
-## 병렬 제작과 검증 순서 (27–32)
-
-27. **병렬 제작은 조각 파일로 나눈다.** 섹션마다 조각 파일을 따로 만들고, 한 파일을 여러 작업자가 동시에 고치지 않는다. 조각의 첫 줄은 `## `로 시작하게 한다.
-
-28. **조각마다 구조 검사를 먼저 돌리고, 통과한 조각만 조합한다.** 조합할 때는 원래 H2 순서를 기준으로 맞춘다. 제목이 바뀐 섹션은 제목이 아니라 본문을 기준으로 대응시킨다.
-
-29. **검증 순서를 지킨다.** (a) 구조 검사 (b) 스타일과 금지어 검사 (c) 상세 항목 수 검사 (d) 적대적 리뷰어 검증(공개본이 아닌 최종본 대상) (e) 지적 수정 (f) 기계 검사 재실행 (g) 마크맵 MCP 품질 검사 (h) HTML 복사 (i) 유출 검사 (j) 저장소 검사 (k) 커밋과 push (l) 배포 후 브라우저 확인. 순서를 바꾸면 검증 대상이 달라진다.
-
-30. **수정했으면 수정본을 다시 검증한다.** 적대적 검증 후 고친 본문은 다시 검증한다. 기계 검사만 돌리고 완료라고 보고하지 않는다. 재검증을 하지 않았다면 보고에 그 사실을 쓴다.
-
-31. **배포 후 브라우저에서 확인한다.** 배포 URL을 열고 전체 펼치기를 누른 뒤, 접힌 항목 수가 0인지, 가장 깊은 라벨이 보이는지 확인한다. 로컬 HTML과 배포본의 노드 수가 같은지도 본다.
-
-32. **배포본과 로컬 파일을 바이트로 비교하지 않는다.** 줄바꿈 변환 때문에 바이트가 다르게 나온다. 구조(노드 수, 깊이)로 비교한다.
-
-## 공개와 반영 (33–36)
-
-33. **공개 저장소에 올리기 전 사용자 확인을 받는다.** 이미 사용자가 push를 승인한 범위 안에서만 진행한다. 승인 범위가 모호하면 push하지 않고 먼저 묻는다.
-
-34. **계정이 저장소 소유자와 다르면 push가 403으로 실패한다.** gh 활성 계정이 저장소 소유자와 다를 때 나타난다. 소유자 계정으로 바꿔 push하고, 끝나면 원래 계정으로 되돌린다. 바꿨다는 사실을 보고한다.
-
-35. **커밋 규칙을 지킨다.** 공개 프로젝트의 커밋에 공동 작성자 줄을 붙이는 규칙은 사용자 지시를 따른다. 비공개 폴더(원본 작업 폴더, 세션 기록 파일)는 커밋하지 않는다. 파일은 경로를 명시해 스테이징하고 `git add -A`나 폴더 단위 추가를 쓰지 않는다.
-
-36. **작업 기록 문서는 로컬에 둔다.** 비공개 내용이 있는 기록은 공개 저장소에 올리지 않는다. 작업 기록은 저장소 밖의 작업 폴더에 둔다.
-
-## 보고와 판단 (37–40)
-
-37. **측정하지 않은 값을 측정한 것처럼 보고하지 않는다.** 확인하지 않은 항목(최종본 재검증, 운영 환경 실행, 브라우저 확인)은 보고에 명시한다. 확인하지 않은 것을 확인했다고 쓰지 않는다.
-
-38. **스킬 문서가 검사 도구보다 강한 말을 하면 안 된다.** 문서가 ERROR라고 쓴 규칙은 검사 도구가 실제로 ERROR를 내야 한다. 도구가 경고만 내는 규칙을 문서가 금지라고 쓰면, 경고가 남았을 때 사람이 판단해서 고쳐야 한다는 점을 문서에 적는다.
-
-39. **사용자의 선별 기준이 검증 지적보다 우선한다.** 사용자가 정한 원칙(특정 제목 승인, 특정 용어 유지)은 검증 지적과 충돌해도 바꾸지 않는다. 충돌하면 사용자에게 묻는다.
-
-40. **원천끼리 사실이 다르면 더 직접적인 원천을 고른다.** 예를 들어 두 분석 문서가 같은 기간에 다른 일수를 말하면, 원시 기록에 더 가까운 쪽을 고르고 나머지는 「확인 안 됨」으로 표기한다.
-
-## 노드 상세와 근거 (41–42)
-
-41. **모든 노드가 자기 상세를 가진다.** 잎만 상세를 요구하던 규칙은 부모 노드를 상세 없이 통과시켰다. 실측에서 상세 없는 내부 노드가 전체 노드의 31%였다. 부모가 비면 독자는 그 가지가 무엇을 묶는지 알 수 없다. 잎 상세는 구체 항목 3개와 40자 이상을 요구하고, 미달은 WARN이 아니라 ERROR로 잡는다. 얇은 잎 경고를 남긴 채 출시한 실행이 있었으므로 경고를 통과 조건으로 올린다.
-
-42. **잎 상세는 근거 문구를 담는다.** 무엇을 하는지만 쓴 잎은 꼬리질문에 답하지 못한다. 잎 상세에는 「...」 절 참조, "... 절", 또는 링크 중 하나 이상을 넣어 내용이 어디서 왔는지 밝힌다. 근거를 못 밝히는 잎은 내용을 다시 확인하고, 그래도 없으면 뺀다.
+41. **Every node has its own detail.** A rule that required details only for leaves let parent nodes pass empty; in one measurement 31% of internal nodes had no detail. A leaf detail needs three concrete items (per `map-rules.md`) and 40 or more letters or digits, and a shortfall is an error, not a warning.
+42. **A leaf detail carries a reference phrase.** A leaf that only says what it does cannot answer a follow-up. Put `"<section>" section`, `「...」`, or a link in the detail. If no evidence can be found, re-check the content and remove the leaf.

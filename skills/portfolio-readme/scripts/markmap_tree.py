@@ -7,7 +7,7 @@ Usage:
   python markmap_tree.py flatten  <in.md> <out.md>
   python markmap_tree.py assemble <base.md> <piece.md> [<piece.md> ...] <out.md>
 
-Input model (writing-guide J절):
+Input model (writing-guide section J):
   - The lines before the first "## " are the header (front matter and H1). They are kept as they are.
   - "## " starts a section. A section is depth 1 when depth is counted.
   - "- " is a node. Two spaces of indent make one level; a child is indented two more spaces than its parent.

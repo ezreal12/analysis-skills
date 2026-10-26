@@ -1,144 +1,106 @@
 ---
 name: portfolio-readme
-description: 포트폴리오용 GitHub 저장소 하나를 받아, 기술 면접관이 5~10분에 파악할 수 있는 README와 두 개의 인터랙티브 마크맵(과정 지도, 구조 지도)을 만들고, 독립 리뷰어의 적대적 검증을 거쳐 GitHub Pages로 연결해 반영한다. 시작할 때 repo 정보, 소스 공개 가능 여부, 프로젝트의 가치, 공개 문서에서 말하지 않을 내용을 묻는다. 공개 가능하면 기존 repo의 README를 고쳐 기본 브랜치에 바로 반영하고, 공개 불가능하면 원본은 읽기만 하고 소스 코드 없이 동작 원리만 설명하는 문서 전용 새 repo(기본 public)를 만든다. 사용자가 "포트폴리오 README 만들어", "깃허브 포트폴리오 정리", "이 repo를 포트폴리오용으로", "README에 마크맵 붙여서 정리", "회사 프로젝트를 소스 없이 포트폴리오로 공개", "쇼케이스 repo 만들어", "포트폴리오 README 다시 써줘"처럼 요청하거나, 나중에 portfolio-interview 결과나 실행 영상을 주며 이미 만든 포트폴리오 README에 반영해 달라고 할 때 스킬 이름을 말하지 않아도 사용한다. 면접 질문 인터뷰 자체는 portfolio-interview, 분석 문서만 필요하면 analysis-md-writer, 마크맵만 필요하면 analysis-md-markmap을 쓴다.
+description: Use when turning one GitHub repository into a portfolio README with two interactive markmaps (process and structure) and a GitHub Pages deployment. Triggers include "make a portfolio README", "turn this repo into a portfolio", "add mind maps to my README", "publish this project without the source", or naming this skill. Interview Q&A belongs to portfolio-interview; a plain analysis document belongs to analysis-md-writer; a map-only conversion belongs to analysis-md-markmap.
 ---
 
-# 포트폴리오 README 만들기
+# Portfolio README
 
-## 목표
+Turns one GitHub repository into a portfolio: a README a technical interviewer can absorb in 5 to 10 minutes, a process map, a structure map, and a Pages deployment. Quality is defined as: no one-child nodes, every node has its own detail, leaves carry at least three concrete items, every claim has evidence, numbers match the facts ledger, and the result passes machine gates plus adversarial review.
 
-이 스킬만 읽고 같은 깊이와 품질의 마크맵을 바로 만들 수 있게 하는 것이 목표다. 품질은 다음으로 정한다. 1:1 노드가 없고, 상세가 있는 노드는 구체 항목을 2개 이상 가지며, 잎은 모두 상세를 가지고, 주장마다 근거 링크가 있고, 숫자가 사실 원장과 일치하고, 적대적 검증과 배포 후 브라우저 확인을 통과한다.
+## Inputs and outputs
 
-마크맵만 다른 프로젝트에서 만들 때는 README 단계(7단계와 README 검사)를 건너뛰고, 사실 수집(3단계), 마크맵 원본(4~6단계), 검증(8~9단계), HTML 생성과 배포(10~11단계, 15단계)를 따른다. 저장소 검사와 push(13~14단계)는 결과를 저장소에 올릴 때만 한다. 공개 모드와 비공개 모드의 차이는 「공개 모드와 비공개 모드」 절과 1단계가 정한다.
-
-### 입력
-
-| 입력 | 내용 | 없을 때 |
+| Input | Content | When missing |
 |---|---|---|
-| 분석 대상 | 코드 저장소 또는 자료 폴더. 읽기 전용 사본으로 다룬다 | 진행하지 않는다 |
-| 분석 문서 | analysis-md-writer 결과(파일별 핵심과 세부). 구조 지도의 재료다 | 3단계에서 만든다 |
-| 사실 원장 | 문서에 쓰는 숫자와 단정의 유일한 출처(`templates/facts-ledger.md` 형식) | 3단계에서 만든다 |
-| 두 지도의 질문 | 과정 지도는 「무엇을 어떤 방법으로 어디까지 확인했나」, 구조 지도는 「나는 여기서 어떻게 일하나」 | 제목과 구성을 정할 수 없다 |
-| 금지 내용 | 쓰지 않기로 한 주제(`forbidden.txt`). 없으면 「없음」을 기록한다 | 1단계에서 묻는다 |
-| 마크맵 MCP | `markdown_to_mindmap` 도구가 연결되어 있어야 한다 | 멈추고 연결을 요청한다 |
-| 배포 대상 | GitHub Pages를 켤 repo와 계정 | 1단계에서 묻는다 |
-| 브라우저 확인 | `bsk` CLI(browser-skill)와 데몬 | 15단계에서 생략하면 보고에 쓴다 |
+| Target repository | Code repository or material folder, treated as read-only | Do not start |
+| Analysis document | `analysis-md-writer` output (per-file core and details); the material for the structure map | Create it in `[[step:facts]]` |
+| Facts ledger | The only source for numbers and claims (`templates/facts-ledger.md`) | Create it in `[[step:facts]]` |
+| Map questions | Process: "what did you try to find out, how, and how far did you verify it?" Structure: "how do I work in this project?" | You cannot title or shape the maps |
+| Forbidden topics | What must not be published (`forbidden.txt`) | Ask in `[[step:input]]` |
+| Markmap MCP | The `markdown_to_mindmap` tool must be connected | Stop and ask for a connection |
+| Deployment target | The repository and account that will serve Pages | Ask in `[[step:input]]` |
+| Browser check | `bsk` CLI (browser-skill) and its daemon | If skipped, say so in `[[step:report]]` |
 
-### 산출물
-
-| 산출물 | 위치 | 용도 |
+| Output | Location | Purpose |
 |---|---|---|
-| 과정 지도 원본 | `<작업 폴더>/maps/process.md` | 마크맵 MCP 입력 |
-| 구조 지도 원본 | `<작업 폴더>/maps/structure.md` | 마크맵 MCP 입력 |
-| 마크맵 HTML 2개 | `docs/markmap/process.html`, `structure.html` | GitHub Pages로 서빙 |
-| README | 대상 repo 루트 | 면접관과 합류 개발자가 먼저 보는 문서 |
-| 검증 기록 | `<작업 폴더>/review/` | 리뷰어 판정, 종결 표, 계수, 브라우저 확인 기록 |
+| Process map source | `<work folder>/maps/process.md` | Input to the markmap MCP |
+| Structure map source | `<work folder>/maps/structure.md` | Input to the markmap MCP |
+| Two map pages | `docs/markmap/process.html`, `docs/markmap/structure.html` | Served by Pages |
+| README | Target repository root | First document an interviewer or new teammate reads |
+| Review record | `<work folder>/review/` | Reviewer verdicts, closure table, counts, browser record |
 
-## 결과물
+Two maps, named by the question they answer. Never use a reader role (interviewer, new teammate) in a map name or link text. Repositories made by earlier versions use `interviewer.html` and `onboarding.html`; the checkers accept both pairs.
 
-이 스킬은 GitHub 저장소 하나를 이직용 포트폴리오로 정리한다. 결과물은 세 가지다.
+**Out of scope:** interview questions and demo videos. This skill writes only what code, commit history, and analysis documents can support. Blanks that need an interview (motivation, why a technology was chosen, outcome numbers) stay empty and go to `<work folder>/pending.md`. When the user later provides portfolio-interview output or a demo video, fill those blanks through `references/update-mode.md`.
 
-| 결과물 | 위치 | 독자와 목적 |
-|---|---|---|
-| README | 대상 repo 루트 | 기술 면접관이 면접 전 5~10분 안에 프로젝트와 지원자를 파악한다. 첫 화면 1분에는 무엇을 했고 왜 어려웠고 어디까지 됐는지가 보인다 |
-| 과정 지도 | `docs/markmap/process.html` → GitHub Pages | 무엇을 알아내거나 만들려 했고, 어떤 방법과 근거로 어디까지 확인했는지. 막힌 곳과 안 되는 것까지. 꼬리질문을 준비하는 지도다 |
-| 구조 지도 | `docs/markmap/structure.html` → GitHub Pages | 이 프로젝트에 처음 합류한 개발자가 알아야 할 것. 평가가 아니라 "여기서 일할 수 있는 상태"가 목표다 |
+## Agreed rules
 
-두 지도의 이름과 링크 문구에는 독자 역할(면접관, 신규 합류 개발자)을 쓰지 않는다. 지도는 독자의 이름이 아니라 **답하는 질문**으로 부른다. 이전 버전이 만든 repo는 `interviewer.html`, `onboarding.html`을 쓰고, 점검 스크립트는 두 이름 쌍을 모두 받는다.
+These rules come from the user. Do not replace them with something that looks better; ask first.
 
-**범위 밖**: 면접 인터뷰와 실행 영상. 이 스킬은 코드, 커밋 이력, 분석 문서로 확인되는 내용만 쓴다. 동기, 기술 선택 이유, 성과 수치처럼 인터뷰가 있어야 알 수 있는 칸은 비워 두고 작업 폴더의 `pending.md`에 적는다. 사용자가 portfolio-interview 결과나 실행 영상을 주면 그때 반영 모드(`references/update-mode.md`)로 채운다. 처음 실행할 때 함께 주면 마지막 단계에서 바로 반영한다.
+1. **Maps are markmap HTML served by GitHub Pages only.** The README links to Pages. Never commit PNG, SVG, or JPG copies, map source Markdown, or Mermaid diagrams. Static images are unreadable for large maps, and multiple copies drift apart.
+2. **Public repository:** edit the existing README and push to the default branch without a pull request.
+3. **Non-public repository:** read the source only. Create a new repository from an empty folder (public by default) that explains how the system works without source code. The bar is what a company publishes in a showcase, talk, or paper (`references/disclosure-rules.md`).
+4. **Never change a repository's visibility (public/private) without the user's instruction.** This applies to both the existing and the new repository.
+5. **One repository per run.** If several are given, process them one at a time.
+6. **Do not push to a public repository before the gates pass.** The order is checks, adversarial review, user confirmation, push (`[[step:review]]` through `[[step:push]]`).
+7. **Do not publish what the user excluded, and do not lie.** Where the excluded content changes a reader's understanding, say "this document does not cover X". Do not use softer wording to hide reality. If the user chose not to disclose AI tool use, never claim sole authorship ("I built it myself", "I verified it myself").
+8. **Re-run what can be re-run.** If tests exist, run them and report the result. "I did not re-run it" is an excuse, not honesty (`references/verification.md`).
+9. **Define each value once.** Numbers and claims live in the facts ledger; every document uses those values.
 
-## 사용자와 합의된 규칙
+## When not to use
 
-아래 규칙은 사용자가 직접 정한 것이다. 더 나아 보이는 방법이 있어도 바꾸지 말고, 바꿔야 할 이유가 생기면 사용자에게 먼저 묻는다.
+- Interview questions and answer polishing → `portfolio-interview`.
+- Only the analysis document → `analysis-md-writer`.
+- Only converting an existing analysis document to a map → `analysis-md-markmap`.
 
-1. **마크맵은 markmap MCP로 만든 HTML만 쓰고, GitHub Pages로만 보여 준다.** README에는 Pages 링크만 둔다. 마크맵의 PNG·SVG·JPG 사본, 마크맵 원본 md, Mermaid 같은 다른 다이어그램은 repo에 넣지 않는다. 정지 이미지는 큰 마크맵에서 글자가 읽히지 않고, 사본이 여러 개면 서로 어긋나기 때문이다.
-2. **공개 가능한 repo**: 기존 README를 고쳐 기본 브랜치에 PR 없이 바로 push한다.
-3. **공개 불가능한 repo**: 원본은 읽기만 한다. 빈 폴더에서 새 repo를 만들고(기본 public), 소스 코드 없이 동작 원리만 설명한다. 쇼케이스나 논문에서 공개하는 정도가 기준이다(`references/disclosure-rules.md`).
-4. **repo의 공개 설정(public/private)은 사용자 지시 없이 바꾸지 않는다.** 기존 repo든 새 repo든 같다.
-5. **한 번 실행에 repo 하나**를 처리한다. 여러 개를 받으면 하나씩 순서대로 한다.
+## Prerequisites
 
-아래 규칙은 이 스킬을 처음 쓴 실행에서 얻은 교훈이다. 위 규칙과 같은 무게로 지킨다.
+- `gh` (logged in), `git`, Python 3.
+- **Markmap MCP server.** The tool name depends on the runtime: Claude Code exposes `mcp__markmap__markdown_to_mindmap` or `mcp__markmap-dev__markdown_to_mindmap`; opencode exposes `markmap_markdown_to_mindmap`. Use whatever the runtime lists. If no server is available, stop and ask for a connection. Never hand-build the HTML.
+- **Sibling skills** `analysis-md-writer` and `analysis-md-markmap`, normally at `<skill folder>/../analysis-md-writer`. Check that they exist and say so if they do not.
+- **A subagent tool** (Agent, Task, or equivalent) for analysis, fragment authoring, fragment checks, and the four reviewers. Without it, run the same work sequentially and report "ran sequentially". If even sequential review is impossible, tell the user and hand over `references/review-prompts.md`. Never skip review silently.
+- **`bsk` CLI** (browser-skill) for the post-deploy browser check. Its daemon must be running.
+- **`scripts/markmap_tree.py`** (`unwrap`, `flatten`, `stats`, `assemble`) for fragment handling. If it is missing, stop before `[[step:fragment-checks]]`.
+- Everything under `scripts/` is resolved from this skill's folder: `<skill folder>/scripts/...`. Never hardcode a home directory.
 
-6. **검증을 통과하기 전에는 공개 repo에 push하지 않는다.** 처음 올린 버전이 부족한 채로 한동안 공개되어 있었다. 순서는 점검, 적대적 검증, 사용자 확인, push다(8~14단계).
-7. **사용자가 쓰지 않기로 한 내용은 쓰지 않되, 거짓은 쓰지 않는다.** 쓰지 않은 내용이 독자의 이해를 바꾸는 곳에서는 "이 문서에서 다루지 않습니다"라고 밝힌다. 순한 말로 실제를 덮지 않는다. 사용자가 AI 도구 사용을 밝히지 않기로 했다면 "직접 만들었다", "직접 확인해 썼다" 같은 저작 단정도 쓰지 않는다.
-8. **다시 돌릴 수 있는 것은 돌린다.** 테스트가 있으면 재실행하고 결과를 쓴다. "다시 실행하지 않았습니다"는 면책이다(`references/verification.md`).
-9. **같은 값은 한 곳에서만 정한다.** 숫자와 단정은 사실 원장에 한 번 적고 모든 문서가 그 값을 쓴다.
+## Work folder
 
-## 핵심 교훈 (요약)
-
-전체 목록(40개)과 각 교훈의 이유는 `references/lessons.md`에 있다. 아래는 이 스킬을 실행할 때 특히 어기기 쉬운 것이다. 번호는 `lessons.md`의 번호다.
-
-- **교훈 1 (깊이 보고).** 깊이를 늘리라는 요청은 렌더링된 트리에서 잰 값으로 보고한다. 「확대했다」는 말만으로 끝내지 않는다. 고치기 전과 고친 뒤의 값을 함께 쓴다.
-- **교훈 3 (1:1 금지).** 자식이 1개인 노드를 만들지 않는다. 자식의 라벨과 상세는 부모의 상세로 옮기고, 자식의 자식은 부모의 자식으로 올린다. 이 처리는 재귀로 끝까지 적용한다.
-- **교훈 4 (상세 안 체인 금지).** `- **A**: **B**: 내용`처럼 라벨이 한 줄에 이어지는 형태를 쓰지 않는다. 라벨 한 줄 뒤에 항목 목록을 쓴다.
-- **교훈 5 (상세는 항목 2개 이상).** 상세가 있는 노드는 구체 항목(목록 항목, 표 행, 번호 단계)을 2개 이상 쓴다. 한 줄 상세는 실패다.
-- **교훈 6 (잎은 모두 상세).** 상세가 없는 잎은 만들지 않는다.
-- **교훈 7 (깊이는 결과).** 깊이는 자식 2개 이상인 분기에서만 생긴다. 줄어든 깊이를 맞추려고 근거 없는 자식을 만들지 않는다.
-- **교훈 15 (내부 자료 인용).** 분석 기록 번호, 재실행 기록, 작업 일지, 교훈 번호, 커밋 메시지 인용은 공개 원고에서 지운다. 검증용 주석본에만 둔다.
-- **교훈 16 (개발 환경 식별자).** 파일 이름과 확장자, 경로, 함수 이름, 명령, 에러 식별자, 설정 키, 버전 숫자, 패키지 이름을 공개 원고에 쓰지 않는다.
-- **교훈 17 (AI 관련 서술).** AI, LLM, 모델(AI 뜻), 에이전트, MCP, 도구 호출, 증거 등급 같은 내부 체계를 공개 원고에 쓰지 않는다. AI 도구 사용 표기는 사용자가 정한다.
-- **교훈 22 (이력 수치).** 커밋 수, 해시, 커밋 제목을 쓰지 않는다. 작업 흐름은 날짜별 결과 한 줄로 쓴다.
-- **교훈 24 (확인 안 됨).** 원천에서 확인하지 못한 주장은 「확인 안 됨」으로 쓰거나 지운다. 숨기지 않는다.
-- **교훈 29 (검증 순서).** (a) 구조 검사, (b) 스타일과 금지어, (c) 상세 항목 수, (d) 적대적 검증, (e) 수정, (f) 기계 검사 재실행, (g) MCP 품질 검사, (h) HTML 복사, (i) 유출 검사, (j) 저장소 검사, (k) 커밋과 push, (l) 배포 후 브라우저 확인. 순서를 바꾸지 않는다.
-- **교훈 31 (배포 후 확인).** 배포 URL에서 전체 펼치기를 누른 뒤 접힌 항목 수가 0인지, 가장 깊은 라벨이 보이는지 확인한다. 교훈 2에 따라 메뉴의 1~4단계는 상한이 아니다.
-- **교훈 34 (계정).** gh 활성 계정이 저장소 소유자와 다르면 push가 403으로 실패한다. 소유자 계정으로 push하고 원래 계정으로 되돌린 뒤 보고한다.
-
-## 언제 쓰지 않는가
-
-- 면접 예상 질문을 받고 답변을 다듬고 싶을 때 → `portfolio-interview`
-- 프로젝트 분석 문서만 필요할 때 → `analysis-md-writer`
-- 이미 있는 분석 md를 마크맵으로만 바꿀 때 → `analysis-md-markmap`
-
-## 전제 조건
-
-- `gh`(로그인됨), `git`, Python 3.
-- **markmap MCP 서버.** 도구 이름은 서버 등록 이름에 따라 `mcp__markmap__markdown_to_mindmap` 또는 `mcp__markmap-dev__markdown_to_mindmap`이다. 지연 로드 상태면 ToolSearch로 `markdown_to_mindmap`, `list_mindmaps`, `get_mindmap`을 한 번에 로드한다. 서버가 없으면 멈추고 연결이 필요하다고 알린다. 마크맵 HTML을 직접 만들지 않는다.
-- **형제 스킬** `analysis-md-writer`, `analysis-md-markmap`. 3단계 분석과 공개 모드의 파일별 상세에 쓴다. 보통 이 `SKILL.md` 폴더의 형제 폴더(`<스킬 폴더>/../analysis-md-writer` 등)에 있다. 실행 전에 존재를 확인하고, 없으면 알린다.
-- **서브에이전트를 띄울 수 있는 도구**(Agent 등). 3단계 분석, 4단계 조각 작성, 5단계 조각 검사, 8단계 적대적 검증에 쓴다. 없으면 같은 일을 순차로 하고, 「병렬 대신 순차로 돌렸다」를 보고에 쓴다. 8단계를 순차로도 못 하면 사용자에게 알리고 `references/review-prompts.md`를 넘긴다. 검증 없이 넘어가지 않는다.
-- **`bsk` CLI**(browser-skill). 15단계 배포 후 브라우저 확인에 쓴다. 데몬이 떠 있어야 한다.
-- **`scripts/markmap_tree.py`**(`unwrap`, `stats`, `assemble`). 5~6단계 조각 처리에 쓴다. 이 스크립트가 없으면 5단계 전에 알리고 멈춘다.
-- 이 스킬의 스크립트는 `<스킬 폴더>/scripts/...`로 부른다. `<스킬 폴더>`는 이 `SKILL.md`가 있는 폴더다.
-
-## 작업 폴더
-
-중간 산출물은 대상 repo 밖의 작업 폴더에 둔다. 기본 위치는 현재 작업 디렉터리 아래 `portfolio-readme/<repo 이름>/`이다. 현재 작업 디렉터리가 대상 repo 안이면 그 바깥(상위 폴더)에 만든다. 위치를 정하면 한 줄로 알린다.
+Keep intermediate artifacts outside the target repository. The default is `<current folder>/portfolio-readme/<repo>/`. If the current folder is inside the target repository, create it one level above. Announce the chosen location in one line.
 
 ```
 portfolio-readme/<repo>/
-├── state.json          모드, repo, 계정, Pages URL, 분석한 커밋과 브랜치 (반영·재작성 모드가 읽는다)
-├── source/             원본 clone. 공개 모드에서는 push할 작업 사본, 비공개 모드에서는 읽기 전용
-├── branch-view/        (선택) 분석 브랜치의 읽기 전용 worktree. 리뷰어와 테스트 재실행이 쓴다
-├── showcase/           (비공개 모드) 새 repo 작업 폴더
-├── analysis/           analysis-md-writer 결과, 인벤토리, 테스트 재실행 출력(test-rerun.txt)
-├── facts.md            git_facts.py 결과
-├── facts-ledger.md     사실 원장. 문서에 쓰는 숫자와 단정의 유일한 출처
-├── forbidden.txt       사용자가 쓰지 않기로 한 내용(정규식)
-├── maps/               마크맵 원본. process.md, structure.md
-│   └── fragments/      조각 파일(H2 단위). 변환본(*.unwrapped.md)과 원본을 함께 둔다
-├── review/             리뷰어 보고서, 종결 표, style-counts.md, browser-check.md
-├── readme-original.md  (공개 모드) 고치기 전 README
-├── denylist.txt        (비공개 모드) 공개하면 안 되는 이름
-├── coverage.md         (비공개 모드) 원본 구성 요소와 마크맵 노드 대조표
-└── pending.md          인터뷰나 영상이 있어야 채울 수 있는 칸, 사용자 결정이 필요한 판단 목록
+├── state.json          mode, repo, account, Pages URL, analysed commit and branch
+├── source/             original clone; the work copy in public mode, read-only in showcase mode
+├── branch-view/        (optional) read-only worktree of the analysed branch
+├── showcase/           (showcase mode) work folder for the new repository
+├── analysis/           analysis-md-writer output, inventory, test re-run log
+├── facts.md            git_facts.py output
+├── facts-ledger.md     the only source for numbers and claims
+├── forbidden.txt       topics the user excluded (regular expressions)
+├── maps/               process.md, structure.md
+│   └── fragments/      H2 fragments and their unwrapped copies
+├── review/             reviewer reports, closure table, style-counts.md, browser-check.md
+├── readme-original.md  (public mode) README before the rewrite
+├── denylist.txt        (showcase mode) names that must not be published
+├── coverage.md         (showcase mode) source component to map node coverage
+└── pending.md          blanks that need an interview or a user decision
 ```
 
-**이 폴더를 repo 안에 두지 않는 이유**: 분석 문서와 마크맵 원본 md가 실수로 커밋되면 1번 규칙을 어기게 되고, 비공개 모드에서는 원본 코드 인용이 공개된다. 또 나중에 반영 모드가 이 폴더의 마크맵 원본을 다시 쓰므로 보고할 때 지우지 말라고 알린다.
+**Why this folder stays outside the repository:** analysis documents and map sources would violate rule 1 if committed, and in showcase mode they would publish source excerpts. Update mode also re-reads the map sources here, so tell the user not to delete it.
 
-`state.json` 형식:
+`state.json`:
 
 ```json
 {
   "mode": "public | showcase",
   "source_repo": "owner/name",
-  "analyzed_commit": "<분석한 브랜치의 sha>",
-  "source_branch": "<분석한 브랜치>",
+  "analyzed_commit": "<sha of the analysed branch>",
+  "source_branch": "<analysed branch>",
   "target_repo": "owner/name",
   "target_branch": "main",
-  "gh_account": "<쓰기에 사용한 계정>",
+  "gh_account": "<account used for writes>",
   "pages_url": "https://owner.github.io/name/",
   "map_pages": ["process.html", "structure.html"],
-  "me": ["<본인 커밋 식별 패턴>"],
+  "me": ["<commit identity pattern>"],
   "disclosure": {"ai_use": "disclosed | not_disclosed", "forbidden": "forbidden.txt"},
   "verification": {"rounds": 1, "blockers_open": 0},
   "created": "YYYY-MM-DD",
@@ -147,386 +109,92 @@ portfolio-readme/<repo>/
 }
 ```
 
-## 제작 절차 (실행 순서)
+## Pipeline
 
-각 단계의 명령과 결과 파일은 아래 표와 같다. `<스킬 폴더>`는 이 `SKILL.md`가 있는 폴더, `<작업 폴더>`는 위 절의 폴더다. 단계 번호는 교훈 29의 검증 순서와 맞춘다. 검사 단계가 실패하면 그 단계로 돌아간다. 뒤 단계로 건너뛰지 않는다. 병렬로 돌리는 단계는 아래 「병렬 실행 규칙」을 따른다.
+The detailed procedure lives in `references/pipeline.md`. Each step has a stable slug; documents refer to `[[step:<id>]]`, never to a step number.
 
-| 단계 | 할 일 | 명령 | 결과 파일 |
-|---|---|---|---|
-| 0 | 모드 판별 | 없음 | `state.json` |
-| 1 | 입력 받기와 확인 | 없음 | `state.json`, `forbidden.txt` |
-| 2 | 원본 확보와 계정 확인 | `references/github-ops.md`의 clone | `source/` |
-| 3 | 사실 수집 | `git_facts.py`, analysis-md-writer, 테스트 재실행 | `facts.md`, `analysis/`, `facts-ledger.md`, `analysis/test-rerun.txt` |
-| 4 | 조각 작성 | 편집 | `maps/fragments/*.md` (첫 줄 `## `) |
-| 5 | 구조 변환과 조각별 구조 검사 (a, c) | `markmap_tree.py unwrap`, `check_style.py` | `maps/fragments/*.unwrapped.md`, `review/style-counts.md` |
-| 6 | 조합과 전체 검사 (b) | `markmap_tree.py assemble`, `check_style.py`, `check_ledger.py`, `check_forbidden.py` | `maps/process.md`, `maps/structure.md` |
-| 7 | README 작성 | 편집 | `README.md` 또는 `showcase/README.md` |
-| 8 | 적대적 검증 (d) | 리뷰어 4명 병렬, 회귀 검수 1명 | `review/` 보고서와 종결 표 |
-| 9 | 지적 수정과 재검증 (e, f) | 6단계와 7단계 명령을 다시 실행, 회귀 검수 | `review/` 종결 표 갱신 |
-| 10 | 마크맵 HTML 생성 (g) | `markdown_to_mindmap` | `htmlFilePath` |
-| 11 | HTML 복사 (h) | 복사, `.nojekyll` | `docs/markmap/*.html` |
-| 12 | 유출 검사 (i, 비공개 모드) | `check_public_leak.py` | 오류 0 |
-| 13 | 저장소 검사 (j) | `check_portfolio_repo.py` | 오류 0 |
-| 14 | 확인, 커밋, push (k) | `git add <경로>`, `git commit`, `git push` | 커밋 해시 |
-| 15 | Pages와 배포 후 브라우저 확인 (l) | `gh api`, `bsk` | `review/browser-check.md` |
-| 16 | 보고 | 없음 | 최종 응답 |
-
-### 병렬 실행 규칙
-
-1. 서브에이전트 도구가 있으면 병렬을 기본으로 한다. 대상은 3단계 분석, 4단계 조각 작성, 5단계 조각 검사, 8단계 리뷰어다.
-2. 동시에 띄우는 작업자는 최대 4명이다. 남은 작업은 앞 작업이 끝나는 대로 채운다.
-3. 쓰기 소유권은 파일 단위다. 한 파일은 한 작업자만 고친다. 병렬 작업자는 자기 출력 파일만 쓰고, 공통 입력(사실 원장, 안내 가지, 조각 배정표)은 읽기 전용으로 본다.
-4. 작업자에게 규칙을 그대로 넘긴다. 해당 스킬의 `SKILL.md`, 템플릿 경로, 근거 파일 경로를 프롬프트에 넣는다.
-5. 반환 본문만 받는 도구라면 호출자가 회수해 파일로 저장하고, 저장 뒤 존재와 줄 수를 확인한다. 저장 확인 없이 완료로 보지 않는다.
-6. 실패는 항목 단위로 다시 돌린다. 전체를 다시 돌리지 않는다. 실패 항목과 사유는 표로 남긴다.
-7. 순차로 고정하는 곳은 다음과 같다. 사실 원장 쓰기(3단계), 조각 조합(6단계 `assemble`), README 작성(7단계), 9~16단계. 이 단계들은 순서가 결과를 바꾼다.
-
-### 0. 모드 판별
-
-- 사용자가 이미 만든 포트폴리오에 인터뷰 결과나 영상을 반영해 달라고 하면 → `references/update-mode.md`를 따른다.
-- 이미 이 스킬로 만든 포트폴리오를 **다시 써 달라**고 하면(문체, 구성, 사실이 마음에 들지 않는 경우) 재작성 모드다. 작업 폴더가 있으면 재사용하고 3단계의 새 분석은 건너뛴다. 대신 1단계의 새 질문(가치 한 문장, 쓰지 않을 내용, 저작 표기)과 4~15단계를 모두 돌린다. README의 섹션 마커 id는 유지하고, 이미 공개된 마크맵 파일 이름을 바꿀지는 사용자에게 묻는다(링크가 끊긴다).
-- 작업 폴더에 `state.json`이 이미 있으면, 무엇이 있는지 알리고 "이어서 할지, 처음부터 다시 만들지" 묻는다.
-- 그 외는 새로 만들기다. 1단계부터 진행한다.
-
-### 1. 입력 받기
-
-한 번에 많이 묻되, 민감한 항목은 따로 묻는다. 사용자가 이미 말한 것은 다시 묻지 않는다. **빈 응답이나 선택하지 않은 응답은 대답이 아니다.** 같은 질문을 다시 한다.
-
-**결정 항목은 내용 필터를 거친다.** 문서에 무엇을 넣을지 사용자에게 정하게 하는 항목(판단 목록의 항목 포함)은 "면접관 관심" 또는 "합류 개발자 필수"를 만족할 때만 묻는다. 만족하지 않는 결정 항목은 사용자에게 묻지 않고 목록에서 뺀다. 공개 범위, 가치 문장, 금지 내용, 저작 표기처럼 합의된 규칙 1~9가 요구하는 입력은 필터로 빼지 않는다.
-
-**기본 (한 메시지)**
-
-1. **원본 GitHub repo**: URL 또는 `owner/name`.
-2. **소스 공개 가능 여부**: 공개 가능 / 공개 불가.
-3. **공개 불가일 때만**
-   - 새 repo 이름. 기본값 `<원본 이름>-portfolio`.
-   - 새 repo를 만들 계정. `gh auth status`에 나오는 계정 중에서 고른다.
-   - 실명 공개 범위. 회사명, 고객사·서비스명, 게임·제품 이름, 내부 시스템명 중 공개해도 되는 것. 나머지는 `denylist.txt`에 넣는다.
-4. **선택**: 이미 있는 portfolio-interview 결과 파일이나 실행 영상.
-
-**내용 (이어서, 항목마다 따로)**
-
-5. **프로젝트의 가치 한 문장.** "이 프로젝트는 무엇을 어떻게 해 본 것인가." 제목이 된다. 제품·게임 이름이 아니라 방법과 대상이어야 한다. 모르겠다고 하면 후보 2~3개를 보여 주고 고르게 한다. 코드와 커밋에서 알 수 없는 정보이므로 추측해서 정하지 않는다.
-6. **공개 문서에서 말하지 않을 내용.** 주제나 문장을 받는다. 예: AI 도구 사용, 실패한 시도, 법적으로 민감한 소개 문장, 우회로 읽힐 수 있는 방법. 없으면 "없음"을 기록한다. 받은 내용은 `forbidden.txt`로 옮긴다(`templates/forbidden.txt`).
-7. **AI 도구 사용을 밝힐지.** 3단계에서 `facts.md`의 공동 작성자 줄 통계를 보여 준 뒤 확정한다. 밝히지 않기로 하면 저작 단정을 쓰지 않고, 커밋 공동 작성자 줄도 같은 결정을 따른다(`references/writing-guide.md` 27번). 면접에서 규모와 속도를 묻는 질문이 나올 것을 알린다.
-8. **분석 범위.** 전체인지, 특정 시점 이후나 핵심 문서만인지. 도입한 도구나 방법이 프로젝트의 주어이면 그 시점을 묻는다.
-9. **본인 커밋의 식별.** 공동 작업자가 없다면 모든 커밋을 본인으로 집계해도 되는지.
-
-답을 받으면 다음을 한 번에 알리고 확인을 받는다.
-
-- 모드
-- 원본 repo와 clone 위치
-- 결과가 반영될 repo와 브랜치
-- 사용할 gh 계정
-- 작업 폴더
-- 분석 문서 출력 경로
-- 8단계 검증에 에이전트 4명이 한 회전에 8~15분을 쓴다는 점
-
-이 확인이 analysis-md-writer의 "1-3. 근거를 밝히고 확인을 받는다"를 겸한다. 대상 경로(clone 위치), 그 경로를 고른 근거(사용자가 준 repo), 출력 경로를 빠뜨리지 않는다.
-
-**공개 여부는 추측하지 않는다.** 명시적인 답이 없으면 진행하지 않는다. "공개 가능"으로 잘못 추측하면 회사 코드가 공개되고, 되돌릴 수 없다.
-
-### 2. 원본 확보와 계정 확인
-
-`references/github-ops.md`의 명령을 쓴다.
-
-- **계정**: 원본을 읽을 수 있는 계정과 결과를 쓸 계정이 다를 수 있다. 예를 들어 원본은 회사 계정으로만 보이고, 새 repo는 개인 계정에 만들어야 하는 경우다. 활성 계정을 바꿔야 하면 먼저 알리고 바꾼다. 작업이 끝나면 원래 계정으로 되돌린다.
-- **clone**: `<작업 폴더>/source`에 전체 이력으로 받는다. 커밋 이력이 근거 자료라서 shallow clone은 쓰지 않는다. 모든 원격 브랜치를 본다.
-- **비공개 모드**: clone 직후 원본의 push 주소를 막는다(`git -C source remote set-url --push origin no-push`). 원본 repo에 실수로 push될 길을 아예 없앤다.
-- **공개 모드**: 다음을 확인하고 `state.json`에 적는다.
-  - push 권한(`permissions.push`)이 없으면 멈추고 사용자에게 묻는다. 남이 소유한 팀 repo일 수 있다.
-  - 기본 브랜치, 공개 설정, 기존 Pages 설정.
-
-### 3. 사실 수집
-
-인터뷰 없이 쓸 수 있는 근거를 모은다. 무엇을 찾을지는 `references/interviewer-questions.md`에 범주별로 정리되어 있다.
-
-1. **본인 커밋 식별.** `gh api user`의 login·name·email과 `git log` 작성자 목록을 대조한다. 맞는 것이 없으면 한 번만 묻는다. 회사 이메일로 커밋했을 수 있다.
-2. **커밋 이력 사실.**
-   `python <스킬 폴더>/scripts/git_facts.py <작업 폴더>/source --me "<패턴>" --out <작업 폴더>/facts.md`
-   기간, 작업일 수, 작성자별 커밋 수, 본인 기여 영역, 수정 성격 커밋, 변경이 몰린 파일, TODO/FIXME, 스택·테스트·CI 단서, **HEAD보다 앞선 브랜치**, **공동 작성자 줄 통계**를 정리한다. 해석은 하지 않는다.
-3. **분석할 브랜치를 정한다.** `facts.md`에 앞선 브랜치가 있으면 기본 브랜치에 실제 작업이 없을 수 있다. 사용자에게 어느 브랜치를 기준으로 할지 묻는다. 정하면 해당 브랜치를 읽기 전용 worktree(`branch-view/`)로 열고 `state.json`의 `source_branch`, `analyzed_commit`을 갱신한 뒤 `git_facts.py`를 그 브랜치로 다시 돌린다. 기준 브랜치가 기본 브랜치와 다르다는 사실과 이유를 보고서에 쓴다.
-4. **공동 작성자 줄을 사용자에게 보여 주고** 1단계 7번(AI 도구 사용을 밝힐지)을 확정한다.
-5. **전체 분석.** analysis-md-writer를 실행한다. 대상은 분석 브랜치의 읽기 전용 사본, 출력은 `<작업 폴더>/analysis/<repo>-analysis.md`로 **반드시 지정한다.** 기본값(`agent-guidance/`나 대상 루트)을 쓰면 공개 모드에서 분석 문서가 repo 안에 생겨 커밋될 수 있다. 파일이 많으면 인벤토리를 먼저 만들고, 영역 경계를 정해 서브에이전트에 **병렬로** 맡긴다(동시 최대 4명). 작업자마다 출력 파일을 따로 준다: `<작업 폴더>/analysis/parts/<두 자리 번호>-<영역>-analysis.md`. 끝나면 번호 순서대로 하나로 합쳐 `<repo>-analysis.md`를 만들고, 인벤토리와 파일 목록을 대조해 빠진 영역이 없는지 확인한다. 이 분석이 구조 지도의 재료이자, README의 "구조" 절을 쓰는 근거다.
-6. 원본 README, docs, 설정, 테스트, CI 파일을 읽어 8개 범주의 근거를 채운다. 작업 일지나 학습 기록 같은 문서가 있으면 읽는다. 다만 문서의 문장은 그 문서 작성자의 주장이므로 코드·커밋과 대조한 뒤에 쓴다.
-7. **사실 원장을 만든다.** `templates/facts-ledger.md`를 `<작업 폴더>/facts-ledger.md`로 복사하고, README와 지도에 쓸 숫자·순번·개수·단정을 명령으로 다시 세어 적는다(근거 열에 명령). 세는 단위가 다른 값은 다른 행으로 적는다. 이 원장이 문서 숫자의 유일한 출처다. 원장에 없는 수치는 지도와 README 어디에도 쓰지 않는다. 최종 값은 최종 산출물이나 최종 로그에서 확인하고, 중간 결과의 값을 옮기지 않는다(교훈 10, 11).
-8. **테스트 재실행.** 테스트가 있으면 `references/verification.md`의 절차로 돌리고 결과를 `analysis/test-rerun.txt`와 사실 원장에 적는다.
-
-### 4. 조각 작성 (마크맵 원본)
-
-두 지도는 답하는 질문이 다르다. 같은 내용을 두 번 쓰지 말고 맞는 쪽에만 넣는다. 작성 전에 `references/writing-guide.md`의 F절(마크맵), J절(깊이), K절(내용 필터), L절(공개 원고 금지어), M절(우회 서술 금지)을 읽는다.
-
-| | 과정 지도 | 구조 지도 |
+| Slug | Work | Main output |
 |---|---|---|
-| 질문 | 무엇을 어떤 방법으로 어디까지 확인했나 | 나는 여기서 어떻게 일하나 |
-| 단위 | 근거가 붙은 주장과 한계 | 구성 요소(공개 모드는 파일까지) |
-| 노드 수 | 제한 없음. 필터와 근거가 정한다 | 제한 없음. 처음엔 2단계까지만 펼침 |
-| 완성 기준 | 첫 화면(2단계)만 읽어도 결과와 한계가 보인다 | 독자 시나리오 30개 중 YES(약함 포함) 15개 이상, NO 3개 이하 |
+| `[[step:mode]]` | Detect the mode | `state.json` |
+| `[[step:input]]` | Collect and confirm inputs | `state.json`, `forbidden.txt` |
+| `[[step:source]]` | Clone and check the account | `source/` |
+| `[[step:facts]]` | Collect facts, run analysis, re-run tests | `facts.md`, `analysis/`, `facts-ledger.md` |
+| `[[step:fragments]]` | Write map fragments | `maps/fragments/*.md` |
+| `[[step:fragment-checks]]` | Unwrap and check each fragment | `*.unwrapped.md`, `review/style-counts.md` |
+| `[[step:assemble]]` | Assemble and run whole-document checks | `maps/process.md`, `maps/structure.md` |
+| `[[step:readme]]` | Write the README | `README.md` |
+| `[[step:review]]` | Adversarial review | `review/` reports and closure table |
+| `[[step:revise]]` | Fix findings and re-verify | updated closure table |
+| `[[step:html]]` | Generate map HTML | `htmlFilePath` |
+| `[[step:copy-html]]` | Copy the pages and add `.nojekyll` | `docs/markmap/*.html` |
+| `[[step:leak]]` | Leak check (showcase mode) | zero errors |
+| `[[step:repo]]` | Repository check | zero errors |
+| `[[step:push]]` | Confirm, commit, push | commit hash |
+| `[[step:pages]]` | Enable Pages and check in a browser | `review/browser-check.md` |
+| `[[step:report]]` | Report | final answer |
 
-**4-0. 조각으로 나눈다 (교훈 27).** 한 지도를 H2 단위 조각 파일로 쓴다. 파일은 `maps/fragments/<지도>-<두 자리 번호>-<이름>.md`다(예: `process-02-method.md`). 각 조각의 첫 줄은 `## `로 시작한다. 조각의 H2 순서가 최종 순서다. **배정표를 먼저 만든다.** `review/fragment-plan.md`에 조각 파일, 맡을 작업자, 상태를 적는다. 한 조각은 한 작업자만 고친다. 여러 작업자가 한 파일을 동시에 고치지 않는다. 조각이 2개 이상이면 서브에이전트에 **병렬로** 맡긴다(동시 최대 4명). 작업자는 자기 조각 파일만 쓰고, 안내 가지(`maps/structure-guide.md`), 사실 원장, `pending.md`는 읽기만 한다. 끝나면 배정표 상태를 갱신하고 첫 줄이 `## `인지 확인한다. 조각 단위로 검사를 통과시킨 뒤에만 합친다(5~6단계).
+A failing gate returns to its own step. Never skip forward.
 
-**4-1. 과정 지도**: `templates/process-map.md`를 채워 조각으로 나눈다. 작성 메모 주석은 지운다. 근거가 하나도 없는 범주의 가지는 만들지 않고 `pending.md`에 적는다.
+## Parallel work
 
-**4-2. 구조 지도**
+1. Use parallel subagents when the tool exists, for `[[step:facts]]`, `[[step:fragments]]`, `[[step:fragment-checks]]`, and `[[step:review]]`.
+2. At most four workers at once. Start the next piece as soon as one finishes.
+3. Ownership is per file: one worker per file. Parallel workers write only their own output and read shared inputs (ledger, guide branch, fragment plan) read-only.
+4. Pass the rules to each worker: this `SKILL.md`, the relevant reference, and the input paths.
+5. If a tool returns text instead of writing files, the caller saves it and verifies existence and line count. Do not call it done without that check.
+6. Retry failures per item, not the whole batch. Record failures and reasons in a table.
+7. These stages are strictly sequential: writing the ledger (`[[step:facts]]`), assembling fragments (`[[step:assemble]]`), writing the README (`[[step:readme]]`), and `[[step:revise]]` through `[[step:report]]`.
 
-- **공개 모드**
-  1. `templates/structure-map-public.md`의 안내 가지를 채워 `maps/structure-guide.md`로 저장한다.
-  2. 파일별 상세는 analysis-md-markmap 문서의 2단계(변환), 3단계(라벨 다듬기), 7단계(개수 검증)를 그대로 따라 `maps/structure-detail.md`를 만든다. `OK: all counts match.`를 확인한다. 그 스킬의 5단계(MCP 호출)는 하지 않는다. 합친 뒤 한 번만 호출한다.
-  3. 둘을 합친다. 로컬 절대 경로는 이 단계에서 repo 기준 상대 경로와 GitHub 링크로 바뀐다.
-     `python <스킬 폴더>/scripts/build_structure_map.py --guide maps/structure-guide.md --detail maps/structure-detail.md --source-root <작업 폴더>/source --repo-url https://github.com/<owner>/<repo> --ref <analyzed_commit> --out maps/structure.md`
-  4. 합쳐진 `maps/structure.md`는 6단계의 전체 검사를 똑같이 받는다.
-- **비공개 모드**: `templates/structure-map-showcase.md`로 구성 요소 단위 구조 지도를 쓴다. 파일 이름, 함수 이름, 코드는 넣지 않는다. 원본의 최상위 모듈과 구성 요소가 모두 어느 노드엔가 들어갔는지 `coverage.md`에 표로 대조해 둔다. 이것이 비공개 모드의 "모든 내용" 기준이다.
+## Writing principles
 
-**구조 규칙 (두 지도 공통. 5단계 `check_style.py`가 검사한다. 교훈 3, 4, 5, 6, 7, 41, 42)**
+Sentence-level rules live in `references/writing-guide.md`. Node-shape rules live in `references/map-rules.md`; that file is the single source and the templates point to it.
 
-- **1:1 금지**: 자식이 1개인 노드를 만들지 않는다. 부모는 자식이 2개 이상일 때만 자식을 나눈다. 자식이 1개면 그 자식의 라벨과 상세를 부모의 상세로 옮기고, 자식의 자식은 부모의 자식으로 올린다. 이 처리를 재귀로 끝까지 적용한다. `check_style.py`는 ERROR로 잡는다.
-- **상세 안 1:1 체인 금지**: `- **A**: **B**: 내용`처럼 라벨이 한 줄에 이어지는 형태를 쓰지 않는다. 라벨 한 줄 뒤에 내용 항목 목록을 쓴다. `check_style.py`는 ERROR로 잡는다.
-- **상세는 구체 항목 3개 이상(잎), 2개 이상(내부 노드)**: 항목은 목록 항목, 표 데이터 행, 번호 단계다. 한 줄이나 한 항목짜리 상세는 실패다(ERROR). 상세는 표, 목록, 단계 중 내용에 맞는 구조로 쓰고 문단형으로 쓰지 않는다. 내부 노드 상세는 `> - 묶음: 이 가지가 답하는 질문 한 문장`과 `> - 핵심: 이 가지에서 가장 중요한 사실 하나` 두 줄로 쓴다. 자식 이름을 나열하는 `> - 아래:` 줄은 ERROR다.
-- **모든 노드가 자기 상세를 가진다**: 잎과 내부 노드 모두다. 상세는 불릿 바로 아래에 붙인다. 상세 없는 노드는 ERROR다. 잎 상세는 40자 이상이며, 미만도 ERROR다. 길이를 채우려고 쓰지 않는다.
-- **잎 상세는 근거 문구와 구체 값을 담는다**: 「...」 절 참조, "... 절", 또는 링크 중 1개 이상이다. 근거 문구가 없는 잎은 ERROR다. 근거를 못 밝히는 잎은 뺀다. 자식 이름을 나열하는 `> - 아래:` 줄을 쓰지 않는다. 위치만 안내하는 참조도 ERROR이고, 정확한 금지형은 `지도 위치:`, `같은 절 안의`, 「X」 절 안의 'Y' 항목이다. 대신 README의 절이나 표, 또는 그 사실을 실제로 말하는 다른 지도 절을 가리킨다. 잎 상세에는 숫자, 백틱 코드 값, 인용 값, 링크 중 1개 이상의 구체 신호가 있어야 한다. 없으면 ERROR다. 확인할 수 없는 사실이면 `확인 안 됨`이라고 적는다. 묶음/핵심에 자식 나열을 위장한 표현(`아래 항목`, `갈래로 묶는다`)은 ERROR다. 잎과 내부 노드의 상세 틀은 `references/writing-guide.md` J절에 있다.
-- **검사 모드**: `check_style.py`는 기본으로 `--mode showcase`(비공개, 파일 이름과 경로 금지)로 돈다. 소스를 공개하는 프로젝트(공개 모드)의 지도는 `--mode public`으로 돌려 파일 이름과 경로(blob 링크)를 허용한다. 나머지 금지 항목(내부 자료, AI 서술, 운영 어휘, 우회, 9월, 커밋 수치, 버전, 명령, 주소)은 두 모드 모두 ERROR다.
-- **깊이는 결과다**: 깊이는 자식 2개 이상인 분기에서만 생긴다. 1:1을 없애고 항목 수 규칙을 지키면 깊이는 내용에 맞게 정해진다. 깊이 숫자를 목표로 세우지 않는다. `check_style.py`는 깊이를 검사하지 않고 참고값으로만 센다. 사용자가 깊이 숫자를 요청해도 1:1 규칙을 깨지 않는다. 충돌하면 사용자에게 알리고 확인을 받는다.
-- **공개 원고에 내부 자료를 인용하지 않는다**: 분석 기록 번호와 줄, 재실행 기록, 작업 일지, 학습 기록, 교훈 번호, 커밋 메시지 인용, 파일 이름과 확장자, 도구 버전 숫자, AI·모델·에이전트·MCP 서술, 우회 방법, 운영 어휘를 쓰지 않는다(`references/writing-guide.md` L절, M절). 내부 인용은 검증용 주석본(공개 저장소 밖)에만 남긴다. 맵 파일에서 이 패턴은 ERROR다.
-- **꼬리질문 4개**: 절마다 무엇을, 왜, 얼마나, 틀리면 어떻게 아나에 답하는 잎을 둔다. 구성 패턴은 `references/writing-guide.md` J절.
+- **Write only what is verified.** Every claim needs code, commit, or document evidence. When a sentence starts to sound smooth but unsupported, find the evidence or delete the sentence. Unknown facts are `Unverified`.
+- **Separate team outcomes from your contribution.** Describe contribution by artifacts and decisions, never by commit counts.
+- **Leave interview material empty.** Motivation, alternatives, how the problem was narrowed, outcome numbers, and "what I would do differently" go to `pending.md`. A reason written in a commit message or code comment counts as evidence.
+- **Keep identifiers verbatim** in public mode, except identifiers banned by the public-text rules.
+- **Write in the language the user writes in.** Move passages from an older README verbatim, in their original language.
+- **Length:** 5 to 10 minutes of reading. Depth belongs to the maps.
+- **Every node and sentence passes the content filter** in `references/map-rules.md`.
 
-**내용 필터 (세 문서 공통)**
-- 문서에 넣는 모든 노드와 문장은 **면접관 관심** 또는 **합류 개발자 필수** 중 하나를 만족해야 한다. 둘 다 아니면 뺀다. 판정 방법과 걸러낼 예는 `references/writing-guide.md` K절.
-- **노드 수는 상한과 하한이 없고, 필터와 근거가 정한다.** 깊이를 채우려고 필터를 통과하지 못한 노드를 넣지 않는다. 개수를 줄이려고 근거 있는 가지를 얕게 접지 않는다. 노드가 1,000개를 넘으면 전체 펼치기에서 읽기 부담이 크다는 점을 보고하고, 두 지도로 나눌지 상세 밀도를 조정할지 사용자에게 묻는다(교훈 9).
-- 숫자와 단정은 **사실 원장에 있는 값만** 쓴다. 원장에 없는 수치는 본문 어디에도 쓰지 않는다. 필요하면 원장에 먼저 추가하고 근거 명령을 적는다.
+## Do not
 
-**markmap MCP 작성 규칙** (두 지도 공통. 어기면 MCP가 거부한다. 교훈 8)
+- Guess repository visibility or the project's value.
+- Commit map images, map sources, or Mermaid diagrams.
+- Build the map HTML by hand, or dodge the quality check with `skipQualityCheck`.
+- Use a reader role in a map name or link text.
+- Change repository visibility or an existing Pages configuration without instruction.
+- Write to the source repository in showcase mode, or create the new repository by cloning or forking the original.
+- Leak anything in showcase mode, or push before the gates pass.
+- Put analysis or work files inside the target repository.
+- Fill blanks with guesses or leave unfinished wording in a public artifact.
+- Skip adversarial review, or tell reviewers your conclusions.
+- Report completion after machine checks only, without re-verifying the revised text.
+- Use commit counts, hashes, or titles as evidence (see `references/lessons.md` L22).
+- Switch the `gh` account and forget to switch back.
 
-- 라벨은 60자 안팎의 짧은 명사구 또는 결론 구절로 쓴다. 설명, 근거, 수치는 라벨에 넣지 않는다. 다만 첫 화면을 읽는 사람이 결과와 한계를 알 수 있게 **라벨이 결론을 말하게** 한다.
-- 설명은 노드 아래 `> ` 인용(상세)에 쓴다. 문단으로 쓰지 말고 표, 번호 목록, 불릿 중 내용에 맞는 구조로 쓴다. 블록 사이는 `>` 한 줄로 나눈다. `> **내용**: …` 형태의 굵은 라벨 줄은 쓰지 않는다.
-- 공개 모드의 근거는 링크로 단다. 줄은 `https://github.com/<o>/<r>/blob/<analyzed_commit>/<경로>#L10-L20`, 커밋은 `.../commit/<sha>` 형식이다.
-- 비공개 모드에는 원본 repo로 가는 링크를 넣지 않는다.
-- 잎 상세에는 근거 문구를 넣는다: 「...」 절 참조, "... 절", 또는 링크 중 하나 이상. 근거가 없는 잎은 만들지 않는다.
+## References
 
-### 5. 구조 변환과 조각별 구조 검사 (교훈 28)
-
-조각마다 병렬로 돌린다(동시 최대 4개). 통과한 조각만 6단계로 간다. 조각별 ERROR 수와 통과 여부는 `review/style-counts.md`에 표로 남긴다. 실패한 조각만 고쳐 다시 돌린다.
-
-```
-python <스킬 폴더>/scripts/markmap_tree.py unwrap maps/fragments/<조각>.md maps/fragments/<조각>.unwrapped.md
-python <스킬 폴더>/scripts/check_style.py maps/fragments/<조각>.unwrapped.md
-python <스킬 폴더>/scripts/markmap_tree.py stats maps/fragments/<조각>.unwrapped.md
-```
-
-- `unwrap`은 1:1 노드의 내용을 부모로 올리는 구조 변환이다(교훈 3). 변환 뒤 `check_style.py`가 ERROR 0을 내는지로 확인한다. 1:1이 남으면 같은 처리를 한 번 더 돌리거나 손으로 고친다.
-- `check_style.py`의 ERROR는 0이어야 한다. 상세 안 체인과 얇은 잎도 ERROR다. 문체 WARN(부정 대구, 상세의 굵은 라벨 줄 등)은 하나씩 판단한다. 계수는 `review/style-counts.md`에 조각별로 남긴다.
-- `stats`로 노드 수와 최대 깊이를 잰다(교훈 1, 7). 깊이는 측정해서 기록하는 값이며 목표가 아니다. 출력 항목은 `markmap_tree.py stats --help`로 확인한다.
-- 실패한 조각은 원본 조각을 고친 뒤 다시 돌린다. 조합 단계로 넘기지 않는다.
-
-### 6. 조합과 전체 검사 (교훈 29의 b, c)
-
-```
-python <스킬 폴더>/scripts/markmap_tree.py assemble ...
-python <스킬 폴더>/scripts/markmap_tree.py stats maps/process.md
-python <스킬 폴더>/scripts/markmap_tree.py stats maps/structure.md
-python <스킬 폴더>/scripts/check_style.py README.md maps/process.md maps/structure.md
-python <스킬 폴더>/scripts/check_ledger.py <작업 폴더>/facts-ledger.md README.md maps/process.md maps/structure.md
-python <스킬 폴더>/scripts/check_forbidden.py <작업 폴더>/forbidden.txt README.md maps   # 1단계 6번 내용이 있을 때
-```
-
-- `assemble`은 통과한 조각을 원래 H2 순서대로 합쳐 `maps/process.md`, `maps/structure.md`를 만든다. 인자는 `markmap_tree.py assemble --help`로 확인한다. 제목이 바뀐 섹션은 제목이 아니라 본문을 기준으로 대응시킨다(교훈 28).
-- 공개 모드의 구조 지도는 4-2의 `build_structure_map.py`로 만든 `maps/structure.md`를 여기서 똑같이 검사한다.
-- `check_style.py`의 구조 검사 ERROR는 0이어야 한다. 문체 계수(굵은 라벨 불릿, 부정 대구, em dash 등)는 센 뒤 고친 수치를 `review/style-counts.md`에 남긴다. 한 지표만으로 문장을 비틀지 않는다.
-- `check_ledger.py`의 숫자 불일치와 `check_forbidden.py`의 금지 내용 적중은 0이어야 한다.
-
-### 7. README 작성
-
-- **공개 모드**:
-  1. 기존 README를 `readme-original.md`로 복사해 둔다.
-  2. `templates/README-public.md` 구조로 다시 쓴다.
-  3. 기존 README의 설치·실행·설정·사용법은 문장을 바꾸지 않고 "실행 방법" 섹션으로 옮긴다. 라이선스나 기여 안내 같은 나머지는 "기타"로 옮긴다. 배지와 스크린샷은 header 섹션 아래에 그대로 둔다. 기존 내용이 코드와 어긋나 보여도 고치지 말고 보고할 때 알린다. 사용자가 쓴 글이기 때문이다.
-- **비공개 모드**: `<작업 폴더>/showcase/README.md`에 `templates/README-showcase.md` 구조로 쓴다.
-- **쓰기 전에** `references/writing-guide.md`를 읽는다. 첫 화면 질문/답 표, 상태 표, 결정과 대안, 값이 있는 실패 한 건, 한계를 구체 사실로 시작하는 문단이 핵심이다. "내가 한 일" 같은 제목, 굵은 라벨 불릿 나열, 결산 문장, 저작 단정을 쓰지 않는다.
-- **섹션 마커**: 모든 섹션은 `<!-- portfolio-readme:begin <id> -->`와 `<!-- portfolio-readme:end <id> -->` 사이에 둔다. GitHub 화면에는 보이지 않는다. 반영 모드가 이 마커로 섹션을 찾아 바꾸므로 지우지 않는다. 근거가 없는 섹션은 마커 한 쌍만 남기고 비워 둔다. 마커 id는 고정이고 섹션 제목은 내용에 맞게 쓴다(id와 제목의 대응은 템플릿).
-- **공개 결과물에 미완성 표시를 드러내지 않는다.** "작성 예정", "[확인 필요]", "TODO: 인터뷰" 같은 문구는 쓰지 않는다. 빈 칸은 `pending.md`에 적는다.
-- README와 과정 지도는 같은 사실을 같은 값으로 말해야 한다. 값은 사실 원장에서만 가져온다.
-- 본문에서 지도를 가리킬 때는 파일 이름 대신 링크 문구를 쓴다(예: 「연구 과정 지도」, 교훈 26).
-
-### 8. 적대적 검증 (교훈 29의 d)
-
-`references/verification.md`와 `references/review-prompts.md`를 따른다. 요약:
-
-1. 서로의 결과를 모르는 리뷰어 4명을 병렬로 띄운다: 외부 독자(A), 처음 합류한 개발자(B), 사실 대조(C), 공개 범위와 문체(D). 리뷰어에게 내 결론이나 가설을 주지 않는다.
-2. 리뷰어는 **최종본**(검증용 주석본과 근거 줄이 있는 버전)을 본다. 공개본만 주면 사실 대조를 할 수 없다.
-3. 지적을 blocker / major / minor로 분류하고 종결 표를 만든다. 숫자와 순번은 명령으로 다시 세어 사실 원장을 고친다.
-4. 리뷰어의 판정은 확인할 대상이다. 「근거 없음」 판정은 근거 줄을 직접 열어 확인한 뒤에 삭제하고, 「근거 있음」도 줄을 열어 본다. 인용 줄 번호가 내용과 맞는지도 본다. 부분 일치는 불일치로 본다(교훈 12, 13).
-5. 게이트: 6단계 점검 통과(구조 검사 ERROR 0 포함), blocker 0, 금지 주제 적중 0, 필터 위반 0. 사용자 결정이 필요해서 닫을 수 없는 항목은 **판단 목록**에 올린다.
-6. 기본은 1회전이다. blocker가 구조 수준이면 해당 리뷰어를 다시 돌린다.
-
-### 9. 지적 수정과 재검증 (교훈 29의 e, f, 교훈 30)
-
-- 지적을 고친다. 고친 뒤에는 5, 6, 7단계의 명령을 다시 돌리고, 10단계 이후를 새 버전으로 진행한다.
-- 적대적 검증 후 수정했다면 **수정본을 다시 검증한다.** 회귀 검수(E) 리뷰어 1명이 종결 표, 수정이 만든 새 주장, 금지 내용 재감사, 문체 계수 비교를 한다.
-- 기계 검사만 돌리고 완료라고 보고하지 않는다. 재검증을 하지 않았다면 보고 16단계에 그 사실을 쓴다.
-- 사용자 결정이 필요한 항목은 판단 목록으로 남긴다.
-
-### 10. 마크맵 HTML 생성 (교훈 29의 g)
-
-1. `markdown_to_mindmap`을 마크맵마다 한 번씩 호출한다.
-   - `inputPath`: `maps/process.md` 또는 `maps/structure.md`의 절대 경로
-   - `filename`: `markmap-<repo>-process` / `markmap-<repo>-structure`
-   - `format`: `html`
-2. `quality_check_failed`가 나오면 `problems`와 `how_to_fix`대로 md를 고쳐 다시 호출한다. `skipQualityCheck`는 쓰지 않는다. 품질 검사는 가독성을 지키는 장치다. 문장 단위로 쪼개 자동 변환하면 어색하게 끊기므로, 거부된 상세는 직접 표나 목록으로 다시 쓴다(교훈 8).
-3. 결과의 `htmlFilePath`를 확인한다. 이 HTML이 배포본이다.
-
-### 11. HTML 복사 (교훈 29의 h)
-
-1. 결과 HTML을 대상 repo 작업 사본의 `docs/markmap/process.html`, `docs/markmap/structure.html`로 복사한다.
-   - 공개 모드: `source/docs/markmap/`
-   - 비공개 모드: `showcase/docs/markmap/`
-2. Pages를 새로 켜는 경우 `docs/.nojekyll`(빈 파일)도 만든다. Jekyll 처리를 건너뛰어 HTML이 그대로 서빙되게 한다.
-
-### 12. 유출 검사 (교훈 29의 i, 비공개 모드)
-
-`references/disclosure-rules.md`의 기준으로 README와 마크맵 원본을 가공한다. 그다음 검사한다.
-
-```
-python <스킬 폴더>/scripts/check_public_leak.py --source <작업 폴더>/source \
-  --target <작업 폴더>/showcase --target <작업 폴더>/maps \
-  --deny <작업 폴더>/denylist.txt
-```
-
-- 공개 모드는 원본이 이미 공개이므로 이 검사를 하지 않는다. 대신 `check_forbidden.py`로 금지 내용을 본다.
-- 교훈 29의 (i) 순서는 11단계 HTML 복사 뒤에 온다. 이 검사는 복사한 HTML을 포함해야 하므로 11단계가 먼저다.
-- **오류(ERROR)가 0개가 될 때까지 고친다.** 원본과 같은 줄, 코드 파일, 비밀값, 내부 주소, 로컬 경로, 금지어가 여기에 해당한다.
-- **경고(WARN)는 하나씩 판단한다.** 파일 이름, 정의된 식별자, 원본에 나온 호스트, 이메일이 여기에 해당한다. 일반화하거나, 공개해도 되는 이유가 분명하면 사용자 확인을 받아 `--allow` 목록에 넣는다.
-- 11단계에서 복사한 HTML이 들어 있는 showcase 폴더를 `--target`에 넣고 한 번 더 돌린다. HTML의 라이브러리 보일러플레이트는 스크립트가 건너뛴다. 지도의 내용은 `maps/`의 md로 검사된다.
-- 위험할 수 있는 서술의 깊이는 `references/disclosure-rules.md` 7절로 판단하고, 판단이 필요한 항목은 사용자에게 묻는다.
-
-### 13. 저장소 검사 (교훈 29의 j)
-
-```
-python <스킬 폴더>/scripts/check_portfolio_repo.py <repo 작업 사본> --mode public|showcase \
-  --pages-url <예상 Pages URL> --local-root <작업 폴더> [--forbid <원본 repo URL>]
-```
-
-- 섹션 마커, 필수 섹션, 남은 자리표시(`{{ }}`), 미완성 문구, 마크맵 이미지나 원본 md 첨부, Mermaid, 마크맵 링크와 지도 이름의 독자 역할, 로컬 경로(홈 폴더와 작업 폴더)를 검사한다. 오류 0이어야 한다.
-- 비공개 모드에서는 `--forbid`에 원본 repo URL과 이름을 넣는다.
-- **스크립트가 보지 못하는 것**은 8단계 리뷰어가 본다.
-
-### 14. 확인, 커밋, push (교훈 29의 k, 교훈 33, 34, 35)
-
-**push 전에 한 번 확인을 받는다.** 보여 줄 것:
-
-- 변경되거나 새로 생기는 파일 목록
-- 반영할 repo와 브랜치
-- 사용할 계정
-- 비공개 모드면 유출 검사 결과
-- 8~9단계 게이트 결과와 **판단 목록**(쓰지 않기로 한 내용 때문에 생길 면접 질문, 증거 자료 유무, 깊이를 줄인 서술). 판단 목록에는 내용 필터를 통과한 항목만 올린다.
-- 재검증 여부. 수정본을 다시 검증했는지, 하지 않았다면 그 사실
-
-공개 repo에 push하거나 새 repo를 만드는 일은 되돌리기 어렵다. 그래서 이 한 번의 확인은 생략하지 않는다. 승인 전에는 새 repo를 만들지도 않는다. 사용자가 push를 승인한 범위를 넘으면 push하지 않고 먼저 묻는다(교훈 33).
-
-- **커밋**: 바뀐 파일을 이름으로 지정해 add한다(`git add -A` 금지). 커밋 작성자는 1단계에서 확인한 계정이다. **커밋 공동 작성자 줄은 1단계 7번의 결정을 따른다.** AI 도구 사용을 밝히지 않기로 했다면 붙이지 않는다. 이미 push된 이전 커밋에 줄이 있으면 이력을 고치지 말고 사용자에게 사실만 알린다. 작업 흐름 기록과 비공개 폴더는 커밋하지 않는다(교훈 35, 36).
-- **계정**: push가 403으로 실패하면 gh 활성 계정이 저장소 소유자와 다른 것이다(교훈 34). `references/github-ops.md`의 계정 전환 절차로 소유자 계정으로 바꿔 push하고, 끝나면 원래 계정으로 되돌린다. 바꿨다는 사실을 보고한다.
-- **공개 모드**: `source/`에서 기본 브랜치에 커밋하고 push한다. PR은 만들지 않는다.
-- **비공개 모드**:
-  1. 같은 이름의 repo가 없는지 먼저 확인한다.
-  2. `showcase/`에서 `git init -b main` 후 커밋한다.
-  3. `gh repo create <계정>/<이름> --public --source <작업 폴더>/showcase --push`로 만든다.
-  - 원본을 clone하거나 fork해서 만들지 않는다. 소스 파일을 지워도 커밋 이력에 그대로 남는다.
-
-### 15. Pages와 배포 후 브라우저 확인 (교훈 29의 l, 교훈 31, 32)
-
-**Pages 설정**: `references/github-ops.md`의 절차로 상태를 확인하고 켠다.
-
-- 이미 다른 설정으로 Pages를 쓰고 있으면 바꾸지 말고 묻는다.
-- Pages를 켤 수 없으면(예: 무료 플랜의 private repo) 공개 설정을 바꾸지 말고 이유와 선택지를 알린다.
-- 실제 Pages URL이 README에 적은 URL과 다르면(커스텀 도메인 등) README 링크를 고쳐 다시 push한다.
-- 빌드가 끝나면 두 마크맵 URL이 HTTP 200을 돌려주는지 확인한다.
-
-**배포 후 브라우저 확인**: `bsk` CLI로 한다. 명령은 `bsk --help`와 하위 명령의 `--help`로 확인한다.
-
-1. `bsk status`로 데몬 상태를 본다. 자동 시작이 실패하면 출력의 안내대로 `bsk daemon start --foreground`를 독립 터미널에서 실행한다.
-2. `bsk session start`로 세션을 연다. 출력의 세션 ID를 쓴다.
-3. `bsk navigate <Pages URL> --session <ID> --wait-until load`로 배포 URL을 연다. 두 지도 각각 한다.
-4. `bsk snapshot --session <ID>`로 페이지 구조를 보고, 전체 펼치기 버튼의 ref를 찾는다.
-5. `bsk click <ref> --session <ID>`로 전체 펼치기를 누른다.
-6. `bsk evaluate "<JS 식>" --session <ID>`로 세 값을 센다. 노드 수, 접힌 항목 수, 가장 깊은 라벨이 화면에 보이는지. 셀렉터는 페이지 구조를 보고 정한다.
-7. 기록한다. `review/browser-check.md`에 URL, 접힌 항목 수(0이어야 한다), 가장 깊은 라벨, 노드 수와 깊이를 로컬 HTML의 구조와 비교한 결과를 쓴다(교훈 31). 바이트 비교는 하지 않는다. 줄바꿈 변환 때문에 다르게 나온다(교훈 32).
-8. `bsk session stop`으로 세션을 닫는다. 인자는 `bsk session stop --help`로 확인한다.
-
-확인하지 못한 항목(데몬이 안 뜬 경우 등)은 그 이유와 함께 보고 16단계에 쓴다. 확인하지 않고 확인했다고 쓰지 않는다.
-
-### 16. 보고
-
-다음을 짧게 알린다.
-
-- repo URL, 두 마크맵 Pages URL, 모드, 사용한 계정(전환했다면 되돌렸는지), 분석한 브랜치와 커밋.
-- 검증 결과: 각 스크립트의 최종 줄, 리뷰어 판정, 고친 blocker의 종류.
-- **재검증 여부**: 수정본을 다시 검증했는지. 하지 않았다면 그 사실.
-- **확인하지 못한 것**: 최종본 재검증, 브라우저 확인(데몬 문제 등), 운영 환경 실행. 측정하지 않은 값을 측정한 것처럼 쓰지 않는다(교훈 37).
-- 측정한 깊이와 노드 수. 1,000개를 넘으면 그 사실과 사용자에게 물은 내용.
-- 테스트 재실행 결과와, 임시로 만든 가상환경·worktree의 위치와 정리 여부.
-- **판단 목록**: 사용자가 결정했거나 아직 정해야 할 것.
-- `pending.md` 요약: 인터뷰가 있어야 채울 칸이 몇 개인지, 영상 자리.
-- 기존 README에서 코드와 어긋나 보였던 내용(공개 모드).
-- 작업 폴더 위치. 반영 모드에서 다시 쓰니 지우지 말라는 안내.
-- 사용자의 로컬 사본이 따로 있다면 `git pull`이 필요하다는 안내(공개 모드).
-
-## 작성 원칙
-
-문장 규칙은 `references/writing-guide.md`가 정한다. 여기에는 흔들리면 안 되는 것만 둔다.
-
-- **확인된 것만 쓴다.** 코드, 커밋, 문서로 확인되는 사실만 쓰고 근거를 남긴다. 쓰다가 문장을 매끄럽게 채우고 싶어지면 근거를 찾거나 문장을 지운다. 찾지 못한 것은 「확인 안 됨」으로 쓴다(교훈 24).
-- **팀 성과와 본인 기여를 구분한다.** 기여 범위는 산출물과 결정으로 쓴다. 팀이 한 일을 "제가 했습니다"로 바꾸지 않는다.
-- **인터뷰가 필요한 내용은 비워 둔다.** 동기, 기술을 고른 이유와 대안, 문제를 좁힌 경위, 성과 수치, "지금이라면 다르게"는 `pending.md`로 보낸다. 커밋 메시지나 코드 주석에 이유가 적혀 있으면 그것은 근거다.
-- **식별자는 원문 그대로** 쓴다(공개 모드). 라이브러리, 모듈, 설정 이름을 바꿔 부르지 않는다. 다만 공개 원고 금지 범주(교훈 16)에 해당하는 식별자는 역할로 바꿔 쓴다.
-- **한국어, "~합니다" 체**를 기본으로 한다. 사용자가 다른 언어를 원하면 따른다. 기존 README에서 옮긴 부분은 원래 언어 그대로 둔다.
-- **분량**은 면접관이 5~10분 안에 읽을 정도로 한다. 깊이는 지도가 맡는다.
-- **깊이는 결과다.** 1:1을 없애고 자식이 2개 이상인 분기에서만 나누며, 모든 노드에 자기 상세를 두고 잎은 구체 항목 3개 이상으로 둔다 (`references/writing-guide.md` J절, 교훈 7, 41).
-- **모든 노드와 문장은 내용 필터를 거친다.** 면접관이 물을 만한 것이거나 합류 개발자가 반드시 알아야 할 것만 쓴다(K절).
-- **공개 원고 금지어와 우회 서술을 쓰지 않는다**(L절, M절). 내부 인용과 이력 수치도 여기에 든다(교훈 15, 22).
-
-## 하지 말아야 할 것
-
-- 공개 여부를 추측하고 진행하기
-- 프로젝트의 가치를 추측해서 제목으로 정하기
-- 마크맵 이미지(PNG·SVG·JPG)나 마크맵 원본 md를 repo에 넣기, Mermaid 등 다른 다이어그램 쓰기
-- 마크맵 HTML을 MCP 없이 직접 만들기, `skipQualityCheck`로 품질 검사 피하기
-- 지도의 이름이나 링크 문구에 독자 역할(면접관, 신규 합류 개발자) 쓰기
-- 사용자 지시 없이 repo 공개 설정 바꾸기, 기존 Pages 설정 바꾸기
-- 비공개 모드에서 원본 repo에 쓰기, 원본을 clone·fork해서 새 repo 만들기, 유출 검사 오류가 남은 채 push하기
-- 공개 모드에서 PR 만들기(사용자가 요청한 경우는 예외)
-- 분석 문서나 작업 파일을 대상 repo 안에 만들기
-- 동기, 이유, 수치, 경위를 추측으로 채우기, 미완성 문구를 공개 결과물에 남기기
-- 적대적 검증을 건너뛰고 push하기, 리뷰어에게 내 결론을 알려 주고 확인만 시키기
-- 기계 검사만 돌리고 수정본을 재검증하지 않은 채 완료라고 보고하기(교훈 30)
-- 다시 돌릴 수 있는 테스트를 "다시 실행하지 않았습니다"로 때우기
-- 구현 때문에 당연히 일치하는 값을 대표 근거로 쓰기
-- 사용자가 쓰지 않기로 한 내용을 월 이름이나 순한 표현으로 바꿔 다시 쓰기
-- 사용자가 밝히지 않기로 한 AI 도구 사용을 암시하는 저작 단정 쓰기
-- 계정을 전환한 뒤 되돌리지 않기
-- 자식이 1개인 노드, 상세 항목이 부족한 노드, 상세가 아예 없는 노드가 남은 마크맵을 통과시키기, 상세 안 1:1 체인 남기기, 잎 상세에 근거 문구 빼먹기, 깊이 숫자를 맞추려고 자식을 억지로 나누기, 공개 원고에 내부 자료 인용이나 파일 이름 남기기
-- 필터를 통과하지 못한 노드를 개수 맞추기로 넣기
-- 원장에 없는 수치를 지도나 README에 쓰기
-- 필터에 맞지 않는 결정 항목을 사용자에게 묻기
-- 전체 펼치기 없이 깊이를 확인했다고 보고하기, 배포본과 로컬을 바이트로 비교하기(교훈 2, 32)
-- 확인하지 않은 브라우저 확인, 운영 환경 실행을 완료로 보고하기(교훈 37)
-
-## 참고 자료
-
-| 파일 | 언제 읽나 |
-|---|---|
-| `references/lessons.md` | 제작 시작 전. 이 스킬의 42개 교훈 전체와 각 이유. 검증 단계에서 번호별로 확인한다 |
-| `references/writing-guide.md` | 4~7단계. 문장, 구조, 증거, 정직성 규칙. J절(마크맵 깊이, 교훈 3~7), K절(내용 필터), L절(공개 원고 금지어), M절(우회 서술 금지), N절(숫자와 확인 안 됨) |
-| `references/interviewer-questions.md` | 3~5단계. 면접관이 궁금해하는 8개 범주, 인터뷰 없이 쓸 수 있는 범위, 근거 찾는 곳 |
-| `references/verification.md` | 3단계(테스트 재실행)와 8~9단계. 적대적 검증 절차, 독자 시나리오, 게이트 |
-| `references/review-prompts.md` | 8단계. 리뷰어 프롬프트 5종 |
-| `references/disclosure-rules.md` | 1단계 6번과 비공개 모드 12단계. 공개 수준, 쓰지 않기로 한 내용, 위험한 서술의 깊이, 유출 검사 처리 |
-| `references/github-ops.md` | 2단계, 14단계, 15단계. 계정과 계정 전환, clone, 권한, repo 생성, Pages 명령 |
-| `references/update-mode.md` | 인터뷰 결과나 영상을 반영할 때 |
-| `templates/` | README 2종, 마크맵 원본 3종(`process-map`, `structure-map-public`, `structure-map-showcase`), `facts-ledger.md`, `forbidden.txt`, `pending.md` |
-| `scripts/git_facts.py` | 3단계. 커밋 이력 사실, 앞선 브랜치, 공동 작성자 줄 수집 |
-| `scripts/markmap_tree.py` | 5~6단계. `unwrap`(1:1 구조 변환), `stats`(노드 수와 깊이), `assemble`(통과한 조각 조합) |
-| `scripts/build_structure_map.py` | 4-2단계. 공개 모드에서 안내 가지와 파일별 상세를 합침 |
-| `scripts/check_style.py` | 5, 6단계. 구조는 모두 ERROR: 1:1, 노드 상세 유무, 잎 3항목·내부 2항목, 잎 40자, 잎 근거 문구, 자식 나열, 자기 위치 안내, 구체 값, 위장 나열, 상세 안 체인. 문체 계수, 내부 자료 인용과 파일 이름 |
-| `scripts/check_ledger.py` | 6단계. 문서 사이 숫자·단정 일치 |
-| `scripts/check_forbidden.py` | 6단계. 쓰지 않기로 한 내용 |
-| `scripts/check_public_leak.py` | 12단계. 비공개 모드 유출 검사 |
-| `scripts/check_portfolio_repo.py` | 13단계. push 전 결과 repo 검사 |
-| `bsk` (browser-skill) | 15단계. 배포 후 브라우저 확인 |
+| File | Read when | Contents |
+|---|---|---|
+| `references/pipeline.md` | Start of work | The 16 steps, commands, gates, failure handling |
+| `references/map-rules.md` | Before writing fragments | The five node rules, content filter, generated-branch exemption |
+| `references/lessons.md` | Before writing fragments | All 42 lessons with their reasons |
+| `references/writing-guide.md` | `[[step:fragments]]` to `[[step:readme]]` | Structure, evidence, honesty, style, map depth, public-text bans |
+| `references/interviewer-questions.md` | `[[step:facts]]` to `[[step:fragments]]` | Eight interviewer categories and what can be written without an interview |
+| `references/verification.md` | Test re-run and `[[step:review]]` to `[[step:revise]]` | Review procedure, reader scenarios, gates |
+| `references/review-prompts.md` | `[[step:review]]` | Five reviewer prompts |
+| `references/disclosure-rules.md` | `[[step:input]]` and `[[step:leak]]` | Disclosure bar, denylist, leak handling |
+| `references/github-ops.md` | `[[step:source]]`, `[[step:push]]`, `[[step:pages]]` | Account switching, clone, permissions, repo creation, Pages |
+| `references/update-mode.md` | When applying interview output or a video | Update mode |
+| `templates/` | Each writing step | Two READMEs, two map skeletons, ledger, forbidden list, pending list |
+| `scripts/run_gates.py` | `[[step:assemble]]` | One gate for maps, ledger, forbidden list, README |
+| `scripts/check_style.py` | `[[step:fragment-checks]]`, `[[step:assemble]]` | Node shape, prose counts, public-text patterns |
+| `scripts/check_ledger.py` | `[[step:assemble]]` | Numbers and claims across documents |
+| `scripts/check_forbidden.py` | `[[step:assemble]]` | Excluded topics |
+| `scripts/check_public_leak.py` | `[[step:leak]]` | Leak detection for showcase mode |
+| `scripts/check_portfolio_repo.py` | `[[step:repo]]` | Section markers, links, placeholders, local paths |
+| `scripts/git_facts.py` | `[[step:facts]]` | Commit facts, leading branches, co-author trailers |
+| `scripts/markmap_tree.py` | `[[step:fragment-checks]]`, `[[step:assemble]]` | `unwrap`, `flatten`, `stats`, `assemble` |
+| `scripts/build_structure_map.py` | `[[step:fragments]]` (public mode) | Merge the guide and the generated file branch |
+| `bsk` | `[[step:pages]]` | Browser check after deployment |

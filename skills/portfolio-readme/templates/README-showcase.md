@@ -1,140 +1,112 @@
 <!--
-작성 메모 (저장 전에 이 주석 블록을 지운다. 지우지 않아도 화면에는 보이지 않지만 점검 스크립트가 {{ }}를 오류로 잡는다)
-규칙
-1. 제목은 읽는 사람이 답을 얻는 문구로 쓴다. 「내가 한 일」「개요」「주요 기능」「결론」 같은 제목과 콜론 부제는 쓰지 않는다.
-2. 굵은 라벨 불릿(- **라벨**: 설명)은 README 전체에서 5개 이하다. 병렬 데이터는 열 이름이 있는 표로, 이유와 인과는 문장으로 쓴다.
-3. 숫자와 사실은 사실 원장의 값만 쓴다. 숫자마다 단위와 기준이 같은 문장에서 읽혀야 한다. 원천이 확인되지 않은 것은 「확인 안 됨」으로 쓰고, 원천이 없는 수치는 지운다.
-4. 근거가 없는 섹션은 마커 한 쌍만 남기고 비운다. 미완성 표시는 쓰지 않는다.
-5. 사용자가 정한 금지 주제 목록에 있는 내용은 쓰지 않는다. 쓰지 않는 내용이 있으면 "이 문서에서 다루지 않습니다" 한 줄로 밝힌다.
-6. 이 템플릿의 예시 문구와 자리표시는 모두 가짜다. 실제 내용으로 바꾸고 남기지 않는다.
-끝부분의 금지 어휘 목록도 저장 전에 지운다.
+AUTHORING NOTE — delete this comment block before saving.
+
+Rules: references/writing-guide.md. Node rules do not apply to the README.
+Every example and placeholder here is fake. Replace it all.
+This template is for a documentation-only repository: no source code is published.
 -->
 <!-- portfolio-readme:begin header -->
-# {{이 프로젝트의 가치를 한 문장으로. 게임·제품 이름이 아니라 "무엇을 어떻게 해 본 프로젝트인가"}}
+# {{The project's value in one sentence. Not a product or game name, but "what was tried, and how"}}
 
-{{첫 문단 (3~5문장): 대상이 무엇이고, 무엇이 남아 있거나 주어졌고, 이 프로젝트가 무엇을 확인·구축했는지. 허락받은 실명만 쓴다}}
+{{Opening paragraph, 3 to 5 sentences: the problem, the constraint, and the approach. No source code, no file names.}}
 
-{{둘째 문단 (3~5문장): 시간순 사실. 무엇으로 시작했고 언제 어떤 도구·방법이 들어왔고 무엇이 범위 밖이었는지. 사용자가 밝히기로 한 한계는 여기서 한 번만 쓴다. 소스 코드와 데이터를 올리지 않았다는 말도 여기서 한 번}}
-
-| 질문 | 답 |
+| Question | Answer |
 |---|---|
-| 무엇을 했나 | {{한 문장. 확인 범위가 좁으면 "일부만 확인했습니다(아래 표)"까지}} |
-| 왜 어려웠나 | {{제약을 값으로: 남은 자료, 없는 자료, 입력 크기, 시간}} |
-| 범위 | {{개인/팀. 산출물의 종류를 이름으로}} |
-| 확인 방법 | {{정답지가 있는 곳과 없는 곳을 나눠서 한 문장씩. 구현 때문에 당연히 일치하는 값은 대표 근거로 쓰지 않는다}} |
+| What was done | {{one sentence}} |
+| Why it was hard | {{the constraint as a value}} |
+| Scope | {{solo or team. If team, your components and contribution, stated once}} |
+| How it was verified | {{tests, real use, comparison target}} |
 
-{{작업이 이뤄진 날 수와 기간은 한 문장으로 한 번만 쓴다. 커밋 수와 줄 수는 쓰지 않는다}}
+{{Screenshots or diagrams that contain no internal information go here. Delete this line when there are none.}}
 <!-- portfolio-readme:end header -->
 
 <!-- portfolio-readme:begin video -->
 <!-- portfolio-readme:end video -->
 
 <!-- portfolio-readme:begin maps -->
-## 더 깊이 보려면
+## Go deeper
 
-README에 다 담지 못한 세부를 두 개의 인터랙티브 마크맵으로 펼쳤습니다. 노드를 클릭하면 접고 펼 수 있고, `/` 키로 검색됩니다.
+The detail that does not fit here is expanded into two interactive maps. Click a node to fold or unfold it, and press `/` to search.
 
-| 마크맵 | 답하려는 질문 |
-|---|---|
-| [{{과정 지도의 이름 — 질문형 이름. 독자 역할을 쓰지 않는다}}]({{과정 지도 주소}}) | {{무엇을 알아내려 했고, 어떤 방법과 근거로, 어디까지 확인했는가. 막힌 곳과 결정의 이유는 무엇인가}} |
-| [{{구조 지도의 이름}}]({{구조 지도 주소}}) | {{시스템이 어떻게 짜여 있고 요청 하나가 어떻게 흐르는가. 증상이 나오면 어디부터 의심하는가}} |
+- [Research process map]({{Pages URL}}markmap/process.html)
+  {{One line: the question it answers and what a reader gets from it}}
+- [System structure map]({{Pages URL}}markmap/structure.html)
+  {{One line: the question it answers and what a reader gets from it}}
 <!-- portfolio-readme:end maps -->
 
 <!-- portfolio-readme:begin overview -->
-## {{연구 질문 또는 해결한 문제를 말하는 제목}}
+## {{A title that states the research question or the problem}}
 
-{{질문 또는 문제 (2~4문장). 도구나 방법이 큰 몫이면 그 역할과 한계를 사실로: 언제 들어왔고, 무엇에 쓰였고, 무엇을 바꾸지 못했는지}}
+{{2 to 3 paragraphs: the problem, the constraint, and the approach, in concepts only}}
 
-### 지금 어디까지 되는가
+### How far it works today
 
-{{용어가 나오면 여기서 한 줄로 정의한다 (예: 정답지는 응답이 맞는지 판정할 기준 자료)}}
-
-| 구간 | 정답지 | {{확인 환경 1}} | {{확인 환경 2}} |
+| Range | Verified | Environment | Not observed |
 |---|---|---|---|
-| {{구간}} | {{있음/없음}} | {{확인한 범위. 못 본 것은 "못 봄"이라고 쓴다}} | {{...}} |
-
-{{"확인"이 어떤 방식인지(수동 조작, 로그 판정, 시험용 값 사용)와 증거 자료가 저장소에 있는지 없는지를 한 번 쓴다}}
+| {{range}} | {{yes/no, with the method}} | {{environment}} | {{what was not observed}} |
 <!-- portfolio-readme:end overview -->
 
 <!-- portfolio-readme:begin role -->
-## 만든 것과 가져다 쓴 것
+## What I built and what I reused
 
-| 만든 것 | 가져다 쓴 것 |
-|---|---|
-| {{산출물 이름: 한 구절}} | {{라이브러리, 도구, 원본 자료. 쓰지 않은 도구는 적지 않는다}} |
+| Item | Kind | Role in this project |
+|---|---|---|
+| {{component}} | built | {{responsibility}} |
+| {{library or service}} | reused | {{what it does here}} |
+
+{{One paragraph: the components and decisions you owned. No commit counts or ratios.}}
 <!-- portfolio-readme:end role -->
 
 <!-- portfolio-readme:begin architecture -->
-## {{구조를 말하는 제목}}
+## {{A title that states the structure}}
 
-{{전체 흐름 한 문단 또는 ASCII 구조도. Mermaid는 쓰지 않는다}}
+{{Component-level architecture and data flow. No file names, no function names, no code.}}
 
-### {{구성 요소를 이루는 것}}
+### {{Tracing one core case}}
 
-| 구성 요소 | 하는 일 |
-|---|---|
-| {{역할 이름}} | {{입력과 출력. 한계가 있으면 같은 칸에}} |
-
-### {{핵심 사례 한 건을 따라가기}}
-
-{{단계를 번호 목록으로. 각 단계에서 틀리면 어떤 증상이 났는지를 실제 값(시간, 오류, 횟수)으로}}
+1. {{step, in concepts}}
+2. {{step, in concepts}}
+3. {{step, in concepts}}
 <!-- portfolio-readme:end architecture -->
 
 <!-- portfolio-readme:begin tech -->
-## 결정과 대안
+## Decisions and alternatives
 
-{{결정 3개 안팎. 각각 한 문단: 채택안, 검토한 대안, 버린 이유, 감수한 단점. 문단마다 같은 틀(예: "대가는")을 반복하지 않는다. 사소한 선택은 결정으로 포장하지 않는다}}
+{{3 to 5 decisions, one paragraph each: chosen option, alternative, why rejected, accepted downside.}}
 <!-- portfolio-readme:end tech -->
 
 <!-- portfolio-readme:begin troubleshooting -->
-## 막혔던 일
+## Blockers
 
-{{2~4건. 각각 가설, 시도, 관측한 값, 원인, 수정, 재확인을 문단으로. 값이 3개 이상(오류 메시지, 시간, 횟수, 파일 수)}}
+{{1 to 4 cases with real values. Keep the method at the level of a public talk; no bypass steps.}}
 <!-- portfolio-readme:end troubleshooting -->
 
 <!-- portfolio-readme:begin impact -->
-## 얼마나 믿을 수 있나
+## How far to trust it
 
-{{정답지가 있는 곳과 없는 곳으로 나눈다. 각 확인마다 방법, 분모, 결과를 쓰고, 독립 검증이 아닌 것은 아니라고 쓴다. 개수는 무엇을 보증하는지와 함께}}
+{{Verification kinds and limits. Do not invent numbers.}}
 <!-- portfolio-readme:end impact -->
 
 <!-- portfolio-readme:begin quality -->
-## 테스트와 증거 규칙
+## Tests and evidence rules
 
-{{테스트 함수 수(정적 집계)와 이번에 다시 돌린 결과(날짜, 환경, 통과/실패/오류/건너뜀, 실패 원인). 다시 돌리지 못했으면 이유를 한 번만. CI 유무. 결정성 장치. 근거를 남기는 규칙}}
+{{What was tested, what was not, and how a claim can be checked without the source.}}
 <!-- portfolio-readme:end quality -->
 
 <!-- portfolio-readme:begin retrospective -->
-## 아직 모르는 것과 한계
+## Still unknown
 
-{{첫 문장부터 구체 사실. "한계도 있습니다" 같은 문패 문장은 쓰지 않는다. 안 되는 것, 확인하지 못한 것, 일부러 하지 않은 것을 이유와 함께}}
+{{Limits that start with a concrete fact. Then what you would do differently, or that it is interview material.}}
 <!-- portfolio-readme:end retrospective -->
 
 <!-- portfolio-readme:begin background -->
-## 용어
+## Terms
 
-| 용어 | 이 문서에서의 뜻 |
-|---|---|
-| {{README에서 쓰는데 설명 없이는 막히는 말}} | {{뜻}} |
+{{Domain and technical terms needed to read this document, defined before use in the body.}}
 <!-- portfolio-readme:end background -->
 
 <!-- portfolio-readme:begin source-notice -->
-## 소스 코드 비공개 안내
+## Source code notice
 
-이 저장소에는 소스 코드와 데이터가 없습니다. 방법과 근거를 설명하는 문서만 있습니다.
+The source code is not public. This document explains how the system works, not how to rebuild or access it. {{One line on what is deliberately not covered, if anything.}}
 <!-- portfolio-readme:end source-notice -->
-
-<!--
-작성 메모 (끝, 저장 전에 지운다). 공개 원고 금지 어휘와 패턴
-- 내부 자료 인용: 분석 기록, 재실행 기록, 작업 일지, 학습 기록, 교훈 번호, 커밋 메시지, 원장
-- 파일 이름과 확장자, 파일 경로, 로컬 경로
-- 검증·작업 명령(git 명령, 점검 명령)과 명령 줄
-- 도구 버전 숫자
-- AI·모델·에이전트·MCP 서술
-- 운영 어휘: 사용자 요청에 따라, 인정, 병렬 작업, 시간 제한, 규칙 승격
-- 우회 서술: 제한을 피해 간 방법의 순서
-- 9월 관련 서술 (월 이름만 남긴 같은 이야기 포함)
-- 커밋 수치와 줄 수
-- 에러 식별자, 설정 키, 주소(사설 주소, 내부 호스트)
-확인 안 됨 규칙: 원천을 열어 확인하지 않은 주장은 「확인 안 됨」으로 쓴다. 원천이 없는 수치는 지운다.
--->

@@ -1,276 +1,195 @@
-# 작성 지침
+# Writing guide
 
-README와 두 마크맵을 쓸 때 읽는다. 구조 템플릿만 따르면 "AI가 쓴 것 같은" 글이 나온다. 이 지침은 두 가지를 정한다. 면접관이 5~10분 안에 얻어야 하는 정보와, 그 정보를 구체적이고 검증 가능하게 쓰는 방법이다.
+Read this before writing the README and the maps. Following only the structure templates produces text that reads as machine-written. This guide defines what an interviewer must learn in 5 to 10 minutes and how to make every claim concrete and checkable.
 
-## 근거와 한계
+## Evidence and limits
 
-2026-10에 조사한 자료에서 나왔다. 채용 관점 글 14개, AI 티 분석 10개, 잘 쓴 README·기술 글 사례 18개(15개를 정독), 연구형 프로젝트의 증거 기준 4개, 합쳐 고유 출처 46개다.
+This guide comes from research done in October 2026: 14 hiring-perspective articles, 10 analyses of AI-sounding prose, 18 examples of strong READMEs and technical writing (15 read closely), and 4 evidence standards for research projects, 46 unique sources in total.
 
-- 면접관을 대상으로 한 정량 연구는 찾지 못했다. 규칙은 블로그, 채용 글, 커뮤니티 증언에서 반복된 것만 올렸다. "스크롤 3~5화면" 같은 분량은 ADR과 design doc의 분량에서 유추한 값이다.
-- AI 티의 정량 근거는 벤더 자기 보고와 한국어 코퍼스 한 곳에 크게 의존한다. 그 코퍼스는 기술 보고서 장르가 비어 있다. 신호 하나는 증거가 아니고, 여러 신호가 겹칠 때만 의미가 있다.
-- 사람은 AI 글을 잘 구별하지 못한다. 그래서 목표는 탐지를 피하는 것이 아니라 **구체적이고 검증 가능한 글**이다. 숫자, 값, 날짜, 실제 오류 문구가 들어가면 아래 신호의 대부분이 구조적으로 사라진다.
-- 모델 세대가 바뀌면 어휘와 대시 신호는 달라진다. 구체성 기준(규칙 1~25)은 유지된다.
+- No quantitative study of interviewers was found. Only practices repeated across blogs, hiring posts, and community accounts were kept. Length guidance ("3 to 5 screens") is inferred from ADR and design-doc norms.
+- Quantitative evidence for AI-sounding prose relies heavily on vendor self-reports and one Korean corpus. One signal is not evidence; only several together mean something.
+- People are bad at detecting AI text. The goal is not to evade detection but to write **concrete, verifiable prose**. Numbers, values, dates, and real error strings make most signals disappear structurally.
+- Vocabulary and dash habits change with model generations. The concreteness rules (1–25) do not.
 
-## 독자
+## Readers
 
-- 1분 읽기: 첫 화면만 본다. 무엇을 했고 왜 어려웠고 어디까지 됐는지 답이 있어야 한다.
-- 5~10분 읽기: 인터뷰 직전에 본문을 읽는다. 결정, 막힌 일, 한계가 인터뷰 질문의 씨앗이 된다.
-- 면접관은 코드를 열어 볼 수 있다고 가정한다. README가 코드와 어긋나는 주장을 하면 그 순간 신뢰를 잃는다.
-- 좋은 면접 질문은 대개 "어디가 안 됐나"와 "다시 한다면"이다. 한계와 실패를 먼저 쓰면 질문의 주도권을 가진다.
+- 1-minute read: the first screen only. What was done, why it was hard, and how far it got must be answered.
+- 5 to 10 minute read: the body just before an interview. Decisions, blockers, and limits become interview questions.
+- Assume the interviewer can open the code. A claim that contradicts the code destroys trust immediately.
+- Good interview questions are usually "where did it fail" and "what would you do differently". Leading with limits and failures gives you control of the conversation.
 
-## A. 구조와 첫 화면
+## A. Structure and the first screen
 
-1. 첫 화면에 네 가지가 있다: 무엇을 했나, 왜 어려웠나, 범위(담당), 확인 방법. 이 네 질문을 표 한 장(질문/답)으로 둔다.
-2. 제목은 프로젝트의 **가치 한 문장**이다. 제품·게임 이름은 본문에서 쓴다. 가치 문장은 코드나 커밋에서 알 수 없으므로 1단계에서 사용자에게 확인한다.
-3. 소개 문장은 스택이 아니라 "무엇을, 어떤 제약에서, 무엇으로"를 쓴다.
-4. 제목은 읽는 사람이 답을 얻는 문구로 쓴다. 쓰지 않는 제목: 내가 한 일, 개요, 핵심, 주요 기능, 기대 효과, 마치며, 결론, 요약. 제목에 이모지와 콜론 부제("X: Y")를 쓰지 않는다.
-5. 앞 내용을 되풀이하는 결론 섹션을 쓰지 않는다. 마지막은 "아직 모르는 것과 한계"와 용어, 비공개 안내다.
-6. 첫 화면에서 보이는 낙관적 문장("동작시켰습니다")에는 같은 화면에서 한계가 따라온다. 한계가 표 아래 멀리 있으면 첫인상이 거짓이 된다.
-7. 주장 하나마다 근거를 한 번의 클릭 거리에 둔다(공개 모드: blob 링크).
-8. 용어는 처음 쓰는 곳에서 정의한다. 용어 섹션만 맨 끝에 두면 읽는 사람은 이미 막혔다.
+1. The first screen answers four questions: what was done, why it was hard, scope (what you owned), and how it was verified. Put them in one question/answer table.
+2. The title is the project's **value sentence**. Product and game names go in the body. The value sentence cannot be derived from code or commits, so confirm it in `[[step:input]]`.
+3. The introduction sentence describes "what, under which constraint, with what", not the stack.
+4. Titles answer a reader's question. Never use: What I did, Overview, Key features, Expected impact, Conclusion, Summary, Wrap-up. No emoji and no colon subtitle ("X: Y").
+5. No conclusion section that repeats earlier text. End with "what is still unknown and the limits", terminology, and the disclosure notice.
+6. An optimistic sentence on the first screen ("it works") needs a limit on the same screen. A limit far below the fold makes the first impression false.
+7. Keep evidence one click from every claim (public mode: a blob link).
+8. Define terminology where it is first used. A glossary only at the end arrives too late.
 
-## B. 결정, 막힌 일, 난이도
+## B. Decisions, blockers, difficulty
 
-9. 주요 결정 3~5개마다 한 문단에 채택안, 대안, 버린 이유, 감수한 단점을 쓴다. 결정 문단이 같은 틀("대가는 …")로 반복되면 기계적으로 보인다. 사소한 선택은 결정으로 포장하지 않는다.
-10. 난이도는 형용사가 아니라 제약으로 쓴다(남은 자료, 없는 자료, 입력 크기, 시간).
-11. 막힌 일을 1~4건 실제 값으로 쓴다. 가설, 시도, 관측한 값(시간, 횟수, 오류, 크기), 원인, 수정, 재확인. 값이 3개 이상 있어야 한다. 환경 불편이나 도구 사용법 같은 약한 사례는 지운다.
-12. 일부러 하지 않은 것을 이유와 함께 쓴다.
-13. 결정과 진단은 단정으로, 일반화는 유보로 쓴다. 근거가 없는 문장을 매끄럽게 채우지 않는다. 쓰다가 "아마"를 지우고 싶어지면 근거를 찾거나 문장을 삭제한다.
+9. For each of 3 to 5 major decisions, one paragraph: chosen option, alternative, why the alternative was rejected, and the accepted downside. Do not repeat the same frame ("the cost is...") for every decision. Do not dress minor choices up as decisions.
+10. Difficulty is a constraint, not an adjective: missing data, unavailable data, input size, time.
+11. Describe 1 to 4 blockers with real values: hypothesis, attempt, observed value (time, count, error, size), cause, fix, re-check. At least three values. Remove weak cases such as environment inconvenience or tool learning.
+12. State what you deliberately did not do, with the reason.
+13. Decisions and diagnoses are assertions; generalizations are hedged. When you want to delete "maybe", find evidence or delete the sentence.
 
-## C. 숫자, 결과, 증거
+## C. Numbers, results, evidence
 
-14. 숫자는 같은 문장에서 단위, 기준(분모), 측정 방법이 읽힌다. 기준이 문서 전체에 같으면 처음에 한 번 선언한다. 숫자마다 "(커밋 기준)"을 붙이지 않는다.
-15. **세는 단위가 다른 값을 섞지 않는다.** 정적 집계와 실행 결과, 모듈 수와 묶음 수, 세트별 집계와 전체 집계를 구분한다. 합이 분모와 안 맞으면 어디선가 단위가 섞인 것이다.
-16. **순환 근거를 대표 근거로 쓰지 않는다.** 서버가 캡처 응답을 그대로 돌려주도록 만들었다면 캡처와의 일치는 구현 확인이지 검증이 아니다. 쓰더라도 독립 검증이 아니라고 같은 문장에 쓴다.
-17. 자기 구현을 자기 코드로 대조한 것(옮긴 계산을 원본 코드와 비교)은 "옮기는 과정의 실수를 잡는 용도"라고 쓴다.
-18. 비교에는 기준선을 붙인다(대상 이름, 버전, 조건). 측정하지 않은 것을 "무시할 수 있다"고 쓰지 않는다.
-19. 사용자·매출 지표가 없으면 다음 중 3개 이상을 결과 근거로 쓴다: 정답지 대비 일치율, 테스트 수와 보증 범위, 재현 절차, 실패 사례 분석, 증거 링크, 완료 범위 목록.
-20. 테스트는 개수와 함께 무엇을 보증하고 무엇을 보증하지 않는지 쓴다.
-21. **재실행할 수 있는 것은 재실행하고 날짜와 환경을 쓴다.** "다시 실행하지 않았습니다"는 면책이지 정직이 아니다. 실행이 안 되는 환경이면 이유를 한 번만 쓴다(references/verification.md의 테스트 재실행).
-22. 확인하지 못한 것을 한곳에 모은다. 영상·스크린샷·로그가 저장소에 없으면 없다고 쓴다.
-23. 상태 표를 둔다. 구간마다 정답지 유무, 확인한 환경, 못 본 것을 "못 봄"이라고 쓴다. "확인"이 수동 조작인지 로그 판정인지, 시험용 값을 썼는지 한 번 밝힌다.
+14. Every number carries its unit, denominator, and measurement method in the same sentence, or once at the top when it applies document-wide. Do not append "(commit basis)" to every number.
+15. **Never mix counting units.** Static counts vs run results, modules vs bundles, per-set vs total. If a sum does not match the denominator, units are mixed somewhere.
+16. **Never use circular evidence as primary evidence.** If a server returns captured responses verbatim, agreement with the capture proves the implementation, not the behavior. Say in the same sentence that it is not independent verification.
+17. Comparing your implementation with the original code by your own code is only "catching mistakes while porting". Say so.
+18. A comparison needs a baseline: target name, version, conditions. Never call an unmeasured difference "negligible".
+19. Without user or revenue metrics, use at least three of: match rate against ground truth, test count and coverage, reproduction steps, failure-case analysis, evidence links, completed-scope list.
+20. For tests, state the count and what they do and do not guarantee.
+21. **Re-run what can be re-run**, and state date and environment. "I did not re-run it" is an excuse, not honesty. If the environment cannot run, say why once (`references/verification.md`).
+22. Collect everything you could not verify in one place. If there is no video, screenshot, or log in the repository, say so.
+23. Include a status table: for each range, whether ground truth exists, which environment was checked, and what was not observed ("not observed"). State once whether "checked" means manual action or log inspection, and whether test values were used.
 
-## D. 기여와 정직
+## D. Contribution and honesty
 
-24. 만든 것과 가져다 쓴 것을 표로 분리한다. 쓰지 않은 도구는 적지 않는다(이름만 있고 쓰임이 없는 도구 목록은 허세로 읽힌다).
-25. 기여는 줄 수가 아니라 산출물과 결정으로 증명한다. 줄 수는 쓰지 않는다. 짧은 기간에 큰 규모가 나란히 있으면 글이 스스로 의문을 만든다.
-26. 도구가 프로젝트의 주어라면, 그 도구가 언제 들어왔고 무엇을 바꿨고 무엇을 바꾸지 못했는지를 사실로 쓴다. 제목이 도구를 주어로 삼는데 본문 증거가 점검 수준이면 제목을 낮춘다.
-27. **AI 도구 사용을 밝힐지는 사용자가 정한다.** 1단계에서 묻고 `facts.md`의 공동 작성자 줄 통계를 보여 준다. 밝히지 않기로 했다면 "직접 만들었다", "직접 확인해 썼다", "혼자 힘으로" 같은 저작 단정을 쓰지 않는다. 쓰지 않는 것과 거짓을 쓰는 것은 다르다. 커밋 공동 작성자 줄도 공개 기록이므로 같은 결정을 따른다. 면접에서 규모와 속도를 묻는 질문이 나올 것을 사용자에게 알린다.
-28. **쓰지 않는 내용은 침묵하지 말고 밝힌다.** 예: "수정한 빌드를 썼고 수정 내용은 이 문서에서 다루지 않습니다". 침묵하면 독자가 그것이 없었다고 믿는다. 모순이 되는 문장("건드리지 않았다")은 쓰지 않는다.
-29. 작은 일을 큰 말로 포장하지 않는다.
+24. Separate what you built from what you reused in a table. Do not list tools you did not use; a tool list with no role reads as posturing.
+25. Prove contribution with artifacts and decisions, not line counts. Do not use line counts. A large volume in a short period makes the text raise its own question.
+26. If a tool is the subject, state when it arrived, what it changed, and what it did not. If the title names the tool but the evidence is only inspection, lower the title.
+27. **Disclosure of AI tool use is the user's decision.** Ask in `[[step:input]]` and show the co-author trailer counts from `facts.md`. If not disclosed, never write sole-authorship claims ("I built it myself", "I verified it myself", "on my own"). Not saying something is different from lying. Commit co-author trailers are public records and follow the same decision. Warn the user that interviewers may ask about scale and speed.
+28. **Do not stay silent about excluded content; disclose it.** Example: "I used a modified build; the modification is not covered here." Silence makes readers believe it did not exist. Never write a contradicting sentence ("I did not touch the client").
+29. Do not dress small work up as large work.
 
-## E. 문체
+## E. Style
 
-`scripts/check_style.py`가 아래를 센다. 한 지표만으로 판정하지 말고, 센 뒤 고친 수치를 작업 기록에 남긴다.
+`scripts/check_style.py` counts these. Never judge by one metric; record counts before and after.
 
-30. 굵은 라벨 불릿(`- **라벨**: 설명`)은 문서 전체 5개 이하, 3개 이상 연속 금지. 설명이 길면 산문이나 열 이름이 있는 표로 쓴다.
-31. 불릿과 표는 병렬 데이터에만 쓴다. 이유와 인과는 문장으로 쓴다.
-32. 3항 나열을 습관으로 쓰지 않는다. 항목 수는 내용이 정한다.
-33. 부정 대구("A가 아니라 B", "단순한 A를 넘어")는 문서당 1회 이하. 분열문("핵심은 ~이다")은 0~1회. 고치다가 다른 곳에 새로 만들지 않는다.
-34. 홍보·평가 형용사(견고한, 원활한, 강력한, 혁신적, 체계적인, 효과적인, 다양한)를 쓰지 않는다. 쓰고 싶으면 근거 수치로 바꾼다.
-35. 결산·의의 문장("결국 ~로 이어진다", "~할 때입니다", "시사하는 바가 크다")과 내용 없는 균형 문패("한계도 있습니다")를 쓰지 않는다. 한계는 첫 문장부터 구체 사실이다.
-36. em dash는 문단당 1회 이하. 이모지와 ✅는 쓰지 않는다. 괄호 부연은 문단당 2개 이하.
-37. 같은 종결을 4번 이상 잇지 않는다. 같은 접속어로 3문단 연속 시작하지 않는다. 문단 길이와 시작 방식을 섞는다.
-38. 기술을 주어로 의인화하지 않는다("설계가 증명한다"). 행위자는 구성 요소나 사람이다.
-39. 같은 면책을 여러 곳에 반복하지 않는다. 한 번, 맞는 자리에 쓴다.
-40. 사람의 흔적은 실제 사건으로만 넣는다(당시의 가정, 틀렸던 이유). 감정이나 겸손을 꾸며 넣지 않는다.
-41. 번역투("~에 있어서", "되어진다")는 반복될 때만 고친다. "~를 통해", "~에 대해"는 일괄 삭제하지 않는다.
+30. Bold-label bullets (`- **label**: text`) at most 5 per document, and never 3 in a row. Long explanations become prose or a table with column names.
+31. Bullets and tables only for parallel data. Reasons and causality are sentences.
+32. Do not habitually use three-item lists. The content decides the item count.
+33. Negation pairs ("not A but B", "beyond simple A") at most once per document. Pivot sentences ("the key is") zero or one. Do not create a new one while fixing.
+34. No promotional adjectives (robust, seamless, powerful, innovative, comprehensive, effective, cutting-edge). Replace them with a measured value.
+35. No closing formulas ("ultimately it all leads to", "it is time to", "the implications are significant") and no empty balance sentence ("there are also limitations") without content. A limit starts with a concrete fact.
+36. At most one em dash per paragraph. No emoji or check marks. At most two parenthetical asides per paragraph.
+37. Do not repeat the same sentence ending four times in a row, and do not start three paragraphs with the same connective. Vary paragraph length and openings.
+38. Do not personify technology ("the design proves"). The actor is a component or a person.
+39. Do not repeat the same disclaimer in several places. Say it once, in the right place.
+40. A human trace comes from real events only (an assumption held at the time, a reason something was wrong). Do not manufacture emotion or humility.
+41. Fix translationese only when it repeats.
 
-## F. 마크맵
+## F. Maps
 
-42. **이름은 질문이다.** "면접관 관점", "신규 합류 개발자 관점"처럼 독자 역할을 이름이나 링크 문구에 쓰지 않는다(실제 면접관에게 민망하다). 파일 이름도 `process.html`, `structure.html`이다.
-43. 라벨은 60자 안팎의 짧은 구절이고, 첫 화면(2단계)만 읽어도 결과와 한계가 보이도록 **라벨이 결론을 말한다**. "출발점", "검증 체계" 같은 범주 이름만 늘어놓지 않는다.
-44. 상세는 표, 번호 목록, 불릿 중 내용에 맞는 구조로 쓴다. 문단과 `**라벨**: 내용` 줄 반복은 쓰지 않는다.
-45. 지도마다 첫 섹션은 "읽는 법"이거나 "결과와 한계 한눈에"다. 안 되는 것은 첫 섹션에서 보여 준다.
-46. 구조 지도는 용어를 첫 사용보다 앞에 둔다. 한 말이 두 뜻이면 구분해 정의한다. 근거 표기를 소개했으면 본문에 실제로 붙인다.
-47. 구조 지도의 완성 기준은 노드 수가 아니라 독자 시나리오다. 새로 합류한 개발자가 던질 질문 30개를 만들어 지도만으로 답이 되는지 센다(references/verification.md).
-48. 같은 내용을 README, 과정 지도, 구조 지도에 세 번 쓰지 않는다. 한 사실은 한 곳에 상세히, 나머지는 한 줄과 위치로.
-49. 가장 어려웠던 부분이 가장 깊어야 한다. 자식 노드가 가장 많은 가지가 부수적인 도구 설명이면 지도의 무게 중심이 틀렸다.
-50. 내부 작업 메모의 말(기록 규율, 끝났다고 부르는 조건 같은 이름)을 독자 언어로 바꾼다.
+42. **The name is a question.** Never use a reader role ("interviewer perspective", "new teammate view") in a name or link text. File names are `process.html` and `structure.html`.
+43. Labels are short phrases around 60 characters, and the label states the conclusion so the first screen (two levels) shows the result and the limits. Do not list category names only.
+44. Details use tables, numbered lists, or bullets. No paragraphs and no repeated `**label**: text` lines.
+45. The first section of each map is "how to read this" or "result and limits at a glance". Show what does not work in the first section.
+46. The structure map defines terminology before first use and separates two meanings of one word. If evidence notation is introduced, use it in the body.
+47. The structure map is done when 30 reader scenarios are answered, not when a node count is hit (`references/verification.md`).
+48. Never write the same content three times across the README and the two maps. One place carries the detail; the others carry one line and a location.
+49. The hardest part must be the deepest. If the branch with the most children is a side tool, the map's center of gravity is wrong.
+50. Translate internal working vocabulary into the reader's language.
 
-## G. 공개 모드와 비공개 모드의 차이
+## G. Public and showcase modes
 
-- 공개 모드는 근거를 blob 링크로 단다. 줄 번호는 분석한 커밋에 고정한다.
-- 비공개 모드는 파일·함수 이름, 코드, 원본 repo 링크를 쓰지 않는다. 대신 개념과 판단 기준으로 설명한다. 도구 이름 묶음(디컴파일, 후킹, 루팅)이나 우회로 읽힐 수 있는 순서 서술은 법적 위험이 있는지 사용자에게 먼저 묻는다.
-- 두 모드 모두 위 규칙을 같은 기준으로 적용한다.
+- Public mode attaches evidence as blob links, with line numbers pinned to the analysed commit.
+- Showcase mode uses no file or function names, no code, and no source repository links. Explain concepts and decision rules instead. For tool lists (decompiler, hooking, rooting) or ordered descriptions that could read as a bypass, ask the user about legal risk first.
+- Both modes apply the same rules above.
 
-## H. 이번 실행에서 실제로 난 오류 유형
+## H. Error types seen in real runs
 
-검증 단계의 눈으로 훑으라고 적어 둔다. 모두 초안 단계에서 나왔고 적대적 검증이 잡았다.
-
-| 유형 | 사례 | 막는 방법 |
+| Type | Example | Prevention |
 |---|---|---|
-| 단위 혼합 | "전체 N묶음 중 a~b 일치". N은 경로 묶음 수, a~b는 캡처 세트별 재생 결과였고 세트마다 분모가 달랐다 | 규칙 15, 사실 원장 |
-| 순번 오류 | 도구 도입 시점을 기본 브랜치 끝 커밋의 개수로 셈. 실제 순번은 더 앞이었다 | 값은 명령으로 다시 세고 근거 열에 적는다 |
-| 순환 근거 | 캡처를 그대로 돌려주는 서버가 캡처와 일치한다는 점을 첫 화면 근거로 씀 | 규칙 16 |
-| 허위 단정 | "클라이언트는 건드리지 않았다". 수정한 빌드를 썼음 | 규칙 28 |
-| 면책으로 때움 | "테스트는 다시 실행하지 않았습니다"를 첫 화면에 씀. 돌려 보니 2분이 걸리지 않았다 | 규칙 21 |
-| 추정으로 채움 | 자료에 없는 구성 방식, 용어 정의, 설정 시점을 매끄럽게 씀 | 규칙 13 |
-| 금지 서사 재발 | 월 이름만 남기고 같은 실패 이야기를 다시 씀 | forbidden.txt와 `check_forbidden.py` |
-| 같은 값의 불일치 | 한 파일만 고쳐서 나머지에 옛 값이 남음 | 사실 원장 |
-| 페르소나 노출 | 지도 이름과 링크 문구에 "면접관 관점" | 규칙 42 |
-| 약한 사례의 희석 | 환경 불편 사례가 핵심 사례와 같은 무게로 놓임 | 규칙 11 |
+| Mixed units | "a to b of N bundles matched": N counted path bundles, a to b were per-set replay results | rule 15, facts ledger |
+| Wrong index | Counted the tool's introduction point as commits at the branch tip; the real index was earlier | re-count with a command, record the command in the ledger |
+| Circular evidence | A server returning the capture verbatim "matched the capture", used as the first-screen evidence | rule 16 |
+| False assertion | "The client was not touched" while a modified build was used | rule 28 |
+| Excuse instead of work | "Tests were not re-run" on the first screen; running them took under 2 minutes | rule 21 |
+| Filled with inference | Wrote system composition, term definitions, and configuration timing that were not in the material | rule 13 |
+| Forbidden story returned | Kept the same failure story but removed the month name | `forbidden.txt` and `check_forbidden.py` |
+| Same value, different places | Fixed one file and left the old value elsewhere | facts ledger |
+| Reader persona exposed | "Interviewer perspective" in a map name and link text | rule 42 |
+| Weak case diluted the strong one | An environment inconvenience sat beside the key case | rule 11 |
 
-## I. 좋은 사례에서 가져올 문장 패턴
+## I. Sentence patterns worth borrowing
 
-- 적용 범위를 먼저 못 박는다("이 구조는 단일 사용자 기준이다").
-- 확인하지 못한 것을 한 문장으로 쓴다(미조정 고백, 표본 부족 고백).
-- 비교 대상을 이름으로 쓴다("PyTorch Nightly보다 약 7% 빠르다").
-- 되는 경우와 안 되는 경우를 한 쌍으로 쓴다(ripgrep의 "Why shouldn't I use…", Litestream의 "does not").
-- 실패는 시스템에 책임을 두고 사람을 탓하지 않는다. 프로젝트 후기에서는 "내가 가정을 잘못했다"를 구체 값과 함께 쓴다.
-- 지표가 없을 때는 기간·규모를 사실로, 산출물 수, 재현 절차, 기준선을 쓴다(SQLite의 테스트 규모와 커버리지, nanoGPT의 baselines).
-- 분량이 긴 글(12만 자 벤치마크 글)의 방법론 고백은 따르되 길이는 따르지 않는다.
+- State the applicability limit first ("this structure assumes a single user").
+- Admit what was not checked in one sentence.
+- Name the comparison target ("about 7% faster than PyTorch Nightly").
+- Pair what works with what does not ("Why shouldn't I use...", "does not").
+- Attribute failure to the system, not a person; in retrospectives, attribute your own bad assumption with concrete values.
+- Without metrics, use period and scale as facts, artifact counts, reproduction steps, and baselines.
 
-## J. 마크맵 깊이
+## J. Map depth
 
-지도가 얕으면 읽는 사람이 꼬리질문을 할 자리가 없다. 그렇다고 깊이를 목표로 세우면 노드가 부풀어 필터(K절)를 어기게 된다. 이 절은 깊이가 생기는 구조와 잎에 담을 정보를 정한다. **깊이는 목표가 아니라 결과다.**
+The normative rules are R1–R5 in `references/map-rules.md`. This section covers only how to write the detail.
 
-**다섯 규칙** (다섯을 모두 `check_style.py`가 ERROR로 잡는다. 괄호의 「교훈」 번호는 `references/lessons.md`를 가리킨다)
-
-1. **자식이 1개인 노드를 만들지 않는다(1:1 금지, 교훈 3).** 부모는 자식이 2개 이상일 때만 자식을 나눈다. 자식이 1개면 그 자식의 라벨과 상세를 부모의 상세로 옮기고, 자식의 자식은 부모의 자식으로 올린다. 올린 뒤에도 같은 검사를 재귀로 끝까지 적용한다.
-2. **상세 안에서도 1:1 체인을 만들지 않는다(교훈 4).** `- **A**: **B**: 내용`처럼 라벨이 한 줄에 이어지는 형태가 대표 예다. 라벨 한 줄 뒤에 내용 항목 목록을 쓴다.
-3. **상세는 구체 항목 3개 이상(잎), 2개 이상(내부 노드)(교훈 5, 41).** 상세(`>` 인용)가 있는 노드는 자식이 있든 없든 모두 지킨다. 항목은 목록 항목(불릿이나 번호), 표 데이터 행, 번호 단계 중 하나다. 한 줄 상세와 한 항목 상세는 실패다. 내부 노드 상세는 `> - 묶음: 이 가지가 답하는 질문 한 문장`과 `> - 핵심: 이 가지에서 가장 중요한 사실 하나` 두 줄로 쓴다. 자식 이름을 나열하는 `> - 아래:` 줄은 ERROR다.
-4. **모든 노드는 자기 상세를 가진다(교훈 6, 41).** 잎과 내부 노드 모두다. 상세는 불릿 바로 아래에 붙인다. 잎 상세는 40자 이상이고, 미만이면 ERROR다. 잎 상세는 뜻 / 값 / 예 / 근거 네 줄 틀로 쓴다.
-5. **잎 상세는 근거 문구와 구체 값을 담는다(교훈 42).** 「...」 절 참조, "... 절", 또는 링크 중 하나 이상이다. 근거 문구가 없는 잎은 내용을 다시 확인해 붙이고, 못 찾으면 그 잎을 뺀다. 숫자, 백틱 코드 값, 인용 값, 링크 중 하나 이상의 구체 신호가 있어야 하고, 없으면 ERROR다. 확인할 수 없는 사실이면 `확인 안 됨`이라고 적는다. 위치만 안내하는 참조는 ERROR다: `지도 위치:`, `같은 절 안의`, 「X」 절 안의 'Y' 항목. 참조는 README의 절이나 표, 또는 그 사실을 실제로 말하는 다른 지도 절을 가리켜야 한다. `묶음:`/`핵심:` 이 `아래 항목`이나 `갈래로 묶는다`로 자식 나열을 위장해도 ERROR다.
-
-**깊이는 결과다.** 깊이는 자식이 2개 이상인 분기에서만 생긴다. 1:1을 없애고 항목 수 규칙을 지키면 깊이는 내용에 맞게 정해진다. 최대 불릿 단계는 목표가 아니어서 `check_style.py`는 깊이를 검사하지 않고 참고값으로만 센다. 깊이 숫자를 맞추려고 자식을 억지로 나누지 않는다.
-
-아래 두 예는 가짜 내용이다(실제 프로젝트의 이름이나 수치가 아니다).
-
-**1:1 예 (실패)**: 세 노드가 모두 자식 하나만 가진다. 잎의 상세는 항목 두 개라서 여기서 잡히는 것은 1:1뿐이다.
+**Leaf detail template** (meaning, value, example, evidence; no bold-label line):
 
 ```
-- 요청을 세 단계로 거른다                  ← 자식 1개: 1:1
-  - 형식 검사를 먼저 한다                  ← 자식 1개: 1:1
-    - 본문 크기를 먼저 본다                ← 자식 1개: 1:1
-      > | 항목 | 값 |
-      > |---|---|
-      > | 한도 | 4096바이트 (가짜 값) |
-      > | 응답 | 413으로 끊는다 (가짜 값) |
+- Input
+  > - Meaning: what the termination report means. It is the request body for combat-end handling.
+  > - Value: one of three combat type codes and two stage fields.
+  > - Example: dungeon types use `D`. {{a number or real value}}
+  > - Evidence: "Combat flow" section
 ```
 
-**고친 예 (통과)**: 자식이 2개인 노드에서만 나눈다. 잎마다 항목 두 개 이상의 상세가 있다.
+A number, backticked value, or link must appear in the value or example line. If unknown, write `Unverified`. Use only publishable values; otherwise describe the format.
+
+**Internal-node detail template** (two lines; no `Below:` list):
 
 ```
-- 요청을 두 방식으로 거른다
-  - 형식 검사
-    > 1. 본문 크기 한도는 4096바이트다 (가짜 값, 실제 값과 무관하다)
-    > 2. 한도를 넘는 요청은 파싱 전에 413 응답으로 끊는다
-  - 내용 검사
-    > 1. 빈 필드는 기본값으로 채운 뒤 검사하고 순서를 바꾸지 않는다
-    > 2. 가짜 실험 1,200건 중 37건이 이 단계에서 걸렸다 (가짜 값)
+- Input and output
+  > - Groups: what combat receives and returns.
+  > - Key: one input, one output. {{the most important fact}}
 ```
 
-**2항목 미만 예 (실패)**: 상세가 한 줄이다. 고치려면 근거에서 항목을 하나 더 찾는다. 없으면 그 잎을 뺀다.
+**Five kinds of leaf information:** a measured value (value, unit, denominator, method), a condition or order, a location (file, log line, screen, range), a decision (chosen, alternative, why rejected), and a limit (what does not work, what was not checked).
 
-```
-- 재시도 간격
-  > 첫 대기는 1초다 (가짜 값)
-```
+**Four follow-up questions:** readers ask what, why, how much, and how you would know if it were wrong. Every section needs leaves that answer all four. If evidence is missing, keep the leaf as a limit that says `Unverified` rather than deleting it.
 
-**골격**: `H2 > 불릿 > 불릿 > … > 잎`, 잎마다 상세 `>`를 바로 아래 붙인다. H2는 단계에 세지 않는다. 단계는 들여쓰기 두 칸이고, H2 바로 아래 최상위 불릿이 1단계다.
+**Same value in several leaves:** write it in detail once and point to it elsewhere (rule 48).
 
-**상세의 구조**
+## K. Content filter
 
-- 상세는 목록 항목, 표 행, 번호 단계 중 내용에 맞는 구조로 쓴다. 문단형 상세와 `**라벨**: 내용` 줄은 쓰지 않는다. 문단형은 스크립트가 세지 못하므로 리뷰어가 본다.
-- 항목 하나에 정보 하나를 쓴다. 항목은 한 줄이다.
-- 잎 상세는 40자 이상이어야 한다(한글, 영문, 숫자 기준). 미만이면 ERROR다. 길이를 채우려고 쓰지 않는다. 항목마다 아래 다섯 종류 중 하나 이상이 있어야 한다.
+The normative filter is in `references/map-rules.md`. Examples of what it removes:
 
-**잎 상세 틀** (뜻 → 값 → 예 → 근거 네 줄. 굵은 라벨 줄은 쓰지 않는다)
-
-```
-- 입력
-  > - 뜻: 종료 보고가 뜻하는 것. 전투 종료 처리의 요청 본문이다.
-  > - 값: 전투 유형 코드 세 종류 중 하나와 스테이지 번호 두 필드다.
-  > - 예: 던전류는 유형 코드 `D`를 쓴다. {{숫자나 실제 값}}
-  > - 근거: 「전투 처리 흐름」 절
-```
-값이나 예 중 하나에는 숫자, 백틱 코드 값, 인용 값, 링크가 있어야 한다. 확인할 수 없으면 `확인 안 됨`이라고 쓴다. 예시 값은 공개 가능한 값만 쓰고, 공개할 수 없으면 형식 설명으로 대체한다(L절, M절).
-
-**내부 노드 상세 틀** (묶음 → 핵심 두 줄. `아래:` 자식 나열은 쓰지 않는다)
-
-```
-- 입력과 출력
-  > - 묶음: 전투가 받는 것과 돌려주는 것을 나눈 가지다.
-  > - 핵심: 입력은 1개, 출력은 1개다. {{이 가지에서 가장 중요한 사실}}
-```
-
-**잎 정보 다섯 종류**
-
-| 종류 | 무엇을 쓰나 | 가짜 예 |
+| Type | Example | Why |
 |---|---|---|
-| 수치 | 값, 단위, 분모, 측정 방법 | 실험 1,200건 중 37건 |
-| 조건·순서 | 성립하는 입력 범위, 먼저 하고 나중에 하는 순서 | 빈 본문은 파싱 전에 기본값으로 채운다 |
-| 위치 | 파일, 로그 줄, 화면, 구간 | 응답 로그의 셋째 줄에서 본다 |
-| 결정 | 채택안, 대안, 버린 이유 | 큐를 나누는 대안은 이득이 3% 미만이라 버렸다 |
-| 한계 | 안 되는 것, 확인하지 못한 것 | 실기기에서는 돌리지 않았다 |
+| Implementation listing | One line per file: "this function takes a value and returns another" | A new teammate needs the role and the contract; an interviewer will not ask |
+| Tool usage steps | Install order, screen clicks, feature tours, environment inconvenience | Does not lead to a result; inconvenience is a weak case |
+| Operational vocabulary | Internal names, work-method wording, time or session references | Translate to the reader's language or remove |
+| Restatement | A README sentence rewritten as map nodes | Do not write the same content three times |
+| Empty praise | "managed systematically", "used various methods" | Nothing to judge; replace with a number or a name |
+| One-child chain | A branch with one child | Split only when there are two or more children |
+| Depth padding | A child created to restore a depth number | Depth is a result |
+| Item inflation | A second item that restates the first | Information, not item count, is the bar |
 
-**꼬리질문 4개와 노드 구성**: 독자는 어느 노드를 읽어도 아래 네 질문을 던진다. 절마다 네 질문에 답하는 잎이 있어야 한다. 근거가 없는 질문은 잎을 지우지 말고 "확인하지 못함"을 **한계** 잎으로 쓴다.
+After removing a node, re-check the parent's child count and the remaining detail's item count.
 
-| 꼬리질문 | 잎이 맡는 것 | 과정 지도 | 구조 지도 |
-|---|---|---|---|
-| 무엇을 | 결과와 대상 | 만든 것, 확인한 것, 그 수치 | 구성 요소의 역할과 입력·출력 |
-| 왜 | 결정 | 채택안, 대안, 버린 이유, 감수한 단점 | 설계 결정과 지켜야 할 약속의 이유 |
-| 얼마나 | 규모와 기준 | 값, 분모, 기간, 측정 방법 | 규모(항목 수, 종류 수) |
-| 틀리면 어떻게 아나 | 확인 수단과 한계 | 테스트, 로그, 실기기와 그 한계 | 증상 줄, 정상 모양, 다음에 볼 곳 |
+## L. Public-text bans
 
-**같은 값의 위치**: 같은 값이 여러 잎에 걸치면 한 곳에 상세히 쓰고 나머지는 위치로 가리킨다(F절 48번). 자식이 하나만 남는 가지는 1:1 규칙에 따라 그 상세를 부모로 올린다.
+Public text means the README, both maps, and anything committed to the public repository. It applies to labels, details, link text, and table cells. `check_style.py` catches internal citations and file names in map sources; other categories need human review.
 
-## K. 내용 필터
-
-문서에 있는 모든 노드와 문장은 두 조건 중 하나를 만족해야 한다. 만족하지 않으면 뺀다. 개수를 맞추려고 남기지 않는다.
-
-- **면접관 관심**: 면접에서 질문이 나올 만한 내용. 결정과 그 대안, 값이 있는 막힌 일, 한계와 실패, 수치와 기준선, 맡은 범위와 맡지 않은 범위.
-- **합류 개발자 필수**: 이 프로젝트에서 실행, 변경, 디버깅을 하려면 알아야 하는 내용. 실행 조건, 바꾸면 깨지는 약속, 함정, 용어 정의, 테스트 범위, 로그의 종류.
-
-**판정**: 노드를 읽고 한 문장으로 묻는다. "이 노드를 빼면 면접 질문에 답하지 못하는가? 아니면 합류 개발자가 실행, 변경, 디버깅 중 하나를 못 하는가?" 둘 다 아니면 뺀다. 같은 내용을 더 짧은 노드로 합칠 수 있으면 합친다.
-
-**걸러낼 예**
-
-| 유형 | 예 | 이유 |
+| Category (lesson) | Do not write | Write instead |
 |---|---|---|
-| 구현 세부 나열 | 파일마다 "이 함수는 값을 받아 다른 값을 돌려준다"를 한 줄씩 쓴 목록 | 합류 개발자에게 필요한 것은 역할과 약속이다. 면접 질문도 되지 않는다. 변경 가이드가 가리키는 한 곳은 예외다 |
-| 도구 사용 과정 | 설치 순서, 화면 조작 순서, 도구 기능 소개, 환경 불편 | 결과로 이어지지 않는다. 불편 사례는 약한 사례다(writing-guide H절, 11번) |
-| 운영 어휘 | 작업 방식을 드러내는 내부 호칭, 메모 속 말, 시간이나 세션에 관한 말 | 독자의 언어로 바꿔 의미가 남으면 바꾸고, 남지 않으면 뺀다(writing-guide F절, 50번) |
-| 재서술 | README에 있는 문장을 두 지도에 다시 쓴 노드 | 같은 내용을 세 번 쓰지 않는다(F절, 48번) |
-| 빈말 | "체계적으로 관리한다", "다양한 방법을 쓴다" | 판정할 내용이 없다. 숫자나 이름으로 바꾸거나 뺀다 |
-| 1:1 체인 | 한 항목 아래 자식이 하나뿐인 가지 | 자식이 2개 이상일 때만 나눈다(J절). 필터로 뺀 뒤 남은 자식의 내용은 부모의 상세로 올린다 |
-| 깊이 맞추기 | 줄어든 최대 깊이를 채우려고 만든 자식 노드. 자식 2개 이상이어야 할 분기에 근거가 없어 1:1이 된 노드 | 깊이는 결과다. 근거 없는 단계는 만들지 않는다(교훈 7, J절 "깊이는 결과다") |
-| 항목 부풀리기 | 같은 뜻을 다른 말로 바꿔 두 번째 항목을 채운 상세 | 항목 수가 아니라 정보가 기준이다. 새 근거가 없으면 두 번째 항목을 지우고 잎을 뺀다 |
+| Internal citations (15) | analysis note numbers and lines, re-run logs, work logs, learning notes, lesson numbers, commit-message quotations | Describe the verified behavior in concepts and decision rules; in public mode attach a blob link |
+| Development identifiers (16) | file names and extensions, paths, function names, commands, error identifiers, configuration keys, domain fragments, addresses, test account identifiers, secrets, tool and library versions, package names, cheat terms | Role and decision rule. Example: "configuration is read once at startup" |
+| AI-related wording (17) | AI, LLM, model (AI sense), agent, MCP, tool-call descriptions, fake evidence IDs, evidence grades. Non-AI "model" is allowed | What a person did and decided. Disclosure is the user's decision (`[[step:input]]` item 7) |
+| Operational vocabulary (18) | "request", "acknowledged", "rule promotion", work-log tone. Technical uses such as HTTP request are allowed | The reader's language; remove it if meaning is lost |
+| History numbers (22) | commit counts, hashes, commit titles, "the Nth commit" | One line per date: what became true. Example: "input validation was completed and failure cases reproduced" (fake example) |
 
-**필터 뒤의 구조 재확인**: 노드를 뺀 뒤에는 부모의 자식 수와 남은 상세의 항목 수를 다시 센다. 자식이 1개가 되면 J절의 1:1 규칙에 따라 그 자식의 상세를 부모로 올린다. 잎 상세가 3개, 내부 상세가 2개 아래로 떨어지면 근거에서 항목을 찾아 채운다. 찾지 못하면 그 잎을 뺀다. 빈 항목을 만들어 채우지 않는다.
+## M. Bypass descriptions
 
-**결정 항목**: 사용자에게 묻는 결정(판단 목록 포함)도 같은 판정을 거친다. 두 조건을 만족하지 않는 결정이면 묻지 않고 목록에서 뺀다.
+Public text must not read as instructions for evading a check or protection.
 
-**깊이는 필터의 근거가 아니다(교훈 7).** 깊이를 맞추려고 노드를 넣지 않는다. 1:1 노드를 없애면 최대 깊이가 줄어드는 것이 정상이다. 자식 2개 이상의 분기를 뒷받침하는 근거(단계, 원인, 종류)가 없으면 단계를 만들지 않는다. 깊이 숫자는 렌더링된 트리에서 재서 보고만 하고(교훈 1), 목표로 세우지 않는다. 사용자가 깊이 숫자를 요청해도 1:1 규칙을 깨지 않는다. 충돌하면 사용자에게 알리고 확인을 받는다.
+- No steps for skipping a check, avoiding a signature, or changing DNS, host names, or ports.
+- State a limit in one sentence only. Example: "signature verification is not yet effective." Do not expand it into a method.
+- Do not describe client modification as a method. If it is out of scope, write "the modification is not covered by this map" in one sentence.
+- A user's forbidden topics typically include AI collaboration disclosure, bypassing encryption through client configuration, a failure story from a specific period, and a copyright sentence. Never mention the period, not even as "the period this map does not cover".
+- For risky descriptions, use section G and `references/disclosure-rules.md` section 7, and ask the user first.
 
-**이 필터와 금지 주제는 다르다.** 금지 주제(`forbidden.txt`)는 사용자가 정한 제외 목록이고, 이 필터는 노드가 쓸모 있는지를 본다. 둘 다 적용한다.
+## N. Numbers, units, unverified
 
-## L. 공개 원고 금지어
-
-공개 원고는 README, 두 지도, 공개 저장소에 올라가는 모든 글이다. 아래 범주는 공개 원고에 쓰지 않는다. 독자가 보는 라벨, 상세, 링크 문구, 표의 셀에 모두 적용한다. `check_style.py`는 마크맵 원본의 내부 자료 인용과 파일 이름을 잡는다. 나머지는 사람이 검수한다.
-
-| 범주 (교훈 번호) | 쓰지 않는 것 | 대신 쓰는 것 |
-|---|---|---|
-| 내부 자료 인용 (15) | 분석 기록 번호와 줄, 재실행 기록, 작업 일지, 학습 기록, 교훈 번호, 커밋 메시지 인용 | 확인한 내용을 개념과 판단 기준으로 쓰고, 공개 모드에서는 근거 링크를 단다. 내부 인용은 검증용 주석본에만 둔다 |
-| 개발 환경 식별자 (16) | 파일 이름과 확장자, 경로, 함수 이름, 명령(기기 조작, 버전 관리), 에러 식별자, 설정 키 이름, 도메인 조각, 주소, 테스트 계정 식별자, 비밀값, 도구·라이브러리 버전 숫자, 패키지 이름, 치트 계열 용어 | 역할과 판단 기준. 예: 「설정은 시작 시 한 번 읽는다」 |
-| AI 관련 서술 (17) | AI, LLM, 모델(AI 뜻), 에이전트, MCP, 도구 호출 서술, 가짜 근거 ID 사례, 증거 등급 같은 내부 체계. 「방 모델」처럼 AI와 무관한 「모델」은 허용한다 | 사람이 한 일과 결정으로 쓴다. AI 도구 사용을 밝힐지는 사용자가 정한다(SKILL.md 제작 절차 1단계 7번) |
-| 운영 어휘 (18) | 「요청」, 「인정」, 「반복 규칙 승격」, 작업 일지 어조. HTTP 「요청」 같은 기술어는 허용한다 | 독자의 말로 바꾼다. 바꿔서 의미가 남지 않으면 뺀다 |
-| 이력 수치 (22) | 커밋 수, 커밋 해시, 커밋 제목, 「N번째 커밋」 | 날짜별 결과 한 줄(무엇이 됐는지). 예: 「입력 검증 단계가 끝나 실패 사례가 재현됐다」 (가짜 예) |
-
-## M. 우회 서술 금지
-
-공개 원고는 어떤 검사나 보호를 피하는 방법으로 읽히지 않아야 한다(교훈 19, 20, 21).
-
-- 검사를 건너뛰는 방법, 서명을 피하는 방법, DNS나 호스트명이나 포트를 바꿔 연결하는 방법의 **단계**를 쓰지 않는다.
-- 한계는 한 문장으로만 쓴다. 예: 「서명 검증은 아직 실효성이 없다.」 한계 문장을 방법 설명으로 늘리지 않는다.
-- 클라이언트 수정이나 변조를 방법처럼 설명하지 않는다. 수정 내용이 문서 범위 밖이면 「수정 내용은 이 지도가 다루지 않는다」 한 문장만 쓴다.
-- 사용자가 정한 금지 주제는 AI 협업 표기, 암호화 우회를 클라이언트 설정으로 하는 방법, 특정 기간의 실패 이야기, 저작권 문장이다. 특정 기간을 언급하지 않는 것이 가장 안전하다. 「이 지도가 다루지 않는 기간」이라는 문장도 쓰지 않는다.
-- 위험할 수 있는 서술은 G절과 `references/disclosure-rules.md` 7절로 판단하고, 판단이 필요하면 사용자에게 먼저 묻는다.
-
-## N. 숫자, 단위, 확인 안 됨
-
-- **단위와 측정 방법을 붙인다(교훈 23).** 숫자는 같은 문장에서 단위와 측정 방법이 읽혀야 한다. 두 값의 단위가 다르면 같은 이름을 쓰지 않는다. 예: 설치 크기와 전송량, 스크립트 엔트리 수와 복원된 소스 수는 이름을 따로 둔다. 반올림 값은 원천의 표기와 맞춘다. 원천이 「약 30」이라 하면 30.4처럼 고쳐 쓰지 않는다.
-- **숫자는 사실 원장에서만 쓴다(교훈 10, 11).** 측정 조건(줄바꿈 방식, 실행 환경, 집계 범위)을 원장에 함께 적는다. 같은 측정이 조건에 따라 다른 값을 내면 조건을 문장에 밝힌다. 중간 결과의 숫자를 최종 값처럼 쓰지 않는다.
-- **확인 안 됨을 쓴다(교훈 24).** 원천에서 확인하지 못한 주장은 「확인 안 됨」으로 쓰거나 지운다. 예: 「배포 시점은 확인 안 됨.」 지어내지 않는다. 확인 안 됨 표기가 많아도 괜찮다. 확인 안 됨을 숨기는 것이 더 나쁘다. 확인 안 됨 항목은 `pending.md`에도 적는다.
-- **원천 충돌은 더 직접적인 원천으로 정한다(교훈 40).** 원천끼리 다르면 원시 기록에 더 가까운 쪽을 고르고, 나머지는 「확인 안 됨」으로 표기한다. 어느 원천을 골랐는지 원장에 적는다.
+- **Attach unit and method (lesson 23).** A number reads with its unit and measurement method in the same sentence. Different units get different names. Match rounding to the source: if the source says "about 30", do not write 30.4.
+- **Take numbers from the ledger only (lessons 10, 11).** Record measurement conditions with the value. Never promote an intermediate value to a final one.
+- **Write `Unverified` (lesson 24).** An unconfirmed claim is `Unverified` or removed. Example: "deployment date: unverified". Many `Unverified` marks are acceptable. Record them in `pending.md`.
+- **Resolve source conflicts with the more direct source (lesson 40).** Prefer the record closer to the raw data, mark the other `Unverified`, and record which source you chose in the ledger.

@@ -1,85 +1,85 @@
-# 반영 모드: 인터뷰 결과와 실행 영상 넣기
+# Update mode: add interview output and a demo video
 
-이미 만든 포트폴리오 README와 마크맵에, 나중에 받은 portfolio-interview 결과나 실행 영상을 반영한다. 처음 실행할 때 함께 받은 경우에도 마지막 단계에서 이 절차를 쓴다.
+Use this when applying portfolio-interview output or a demo video to a portfolio this skill already made. Use the same procedure when the user provides them at the first run; apply them at the end.
 
-## 1. 입력
+## 1. Inputs
 
-| 입력 | 보통 위치 | 쓰는 곳 |
+| Input | Usual location | Used for |
 |---|---|---|
-| `interview.md` | `./portfolio-interview/<프로젝트>/` | 질문별 다듬은 답변과 근거 표 |
-| `portfolio-summary.md` | 같은 폴더 | 서술형 요약 |
-| 실행 영상 | 사용자가 준 파일 경로나 URL | README `video` 섹션 |
+| `interview.md` | `./portfolio-interview/<project>/` | Polished answers per question with an evidence table |
+| `portfolio-summary.md` | Same folder | Narrative summary |
+| Demo video | A file path or URL from the user | README `video` section |
 
-- 사용자가 경로를 말하지 않았으면 `./portfolio-interview/<repo 이름>/`을 먼저 찾아보고, 찾은 경로를 알린 뒤 확인을 받는다.
-- `portfolio-summary.md`의 **"면접 리스크 목록 (본인 준비용, 제출 전 삭제)"** 섹션은 절대 옮기지 않는다. 본인 준비용 메모이기 때문이다.
+- If the user gives no path, look in `./portfolio-interview/<repo>/` first, then report the path you found and confirm it.
+- Never move the **"Interview risk list (for the candidate, delete before submitting)"** section of `portfolio-summary.md`. It is private preparation.
 
-## 2. 준비
+## 2. Prepare
 
-1. 작업 폴더의 `state.json`을 읽어 모드, 대상 repo, 브랜치, 계정, Pages URL을 확인한다.
-2. 대상 repo를 최신으로 맞춘다.
-   - 공개 모드: `source/`에서 `git pull`
-   - 비공개 모드: `showcase/`에서 `git pull`
-3. 마지막 반영 이후 사용자가 README를 직접 고쳤는지 본다(`git log -- README.md`).
-   - 마커 밖에서 고친 것은 그대로 둔다.
-   - 바꿀 섹션의 마커 안을 사용자가 고쳤으면, 덮어쓰기 전에 그 차이를 보여 주고 묻는다.
-4. **작업 폴더가 없을 때**
-   - `state.json`은 repo(README 마커, `docs/markmap/`)와 `gh` 조회로 다시 만들 수 있다.
-   - 마크맵 원본 md(`maps/`)는 HTML에서 되살릴 수 없다. 이 경우 과정 지도를 새로 써야 한다고 알리고, SKILL.md 3~4단계로 다시 만든다.
+1. Read `<work folder>/state.json` for the mode, target repository, branch, account, and Pages URL.
+2. Bring the target repository up to date.
+   - Public mode: `git pull` in `source/`.
+   - Showcase mode: `git pull` in `showcase/`.
+3. Check whether the user edited the README since the last update (`git log -- README.md`).
+   - Changes outside the markers stay.
+   - If the user edited inside a section marker, show the difference and ask before overwriting.
+4. **When the work folder is missing:**
+   - `state.json` can be rebuilt from the repository (README markers, `docs/markmap/`) and `gh` queries.
+   - Map source Markdown (`maps/`) cannot be recovered from HTML. Say that the process map must be rewritten and return to `[[step:facts]]` through `[[step:fragments]]`.
 
-## 3. 인터뷰 결과 옮기기
+## 3. Move interview output
 
-### 범주와 섹션의 대응
+### Category to section mapping
 
-| interview.md 질문 범주 | portfolio-summary.md 섹션 | README 섹션 id | 과정 지도 가지 |
+| interview.md category | portfolio-summary.md section | README section id | Process map branch |
 |---|---|---|---|
-| 개요·동기 | 문제와 가치 | `overview` | 결과와 한계 한눈에 |
-| 역할·기여도 | 담당한 일 | `role` | 범위 (만든 것, 가져다 쓴 것) |
-| 기술 선택 | 주요 기술 결정 | `tech` | 문제별 결정과 대안 |
-| 구조·이해도 | — | `architecture` | 문제별 결정과 대안 |
-| 트러블슈팅 | 핵심 경험 | `troubleshooting` | 막혔던 일 |
-| 성과·가치 | 문제와 가치 (가치 부분), 핵심 경험의 결과 | `impact` | 확인 수단과 그 한계 |
-| 품질·운영 | — | `quality` | 확인 수단과 그 한계 |
-| 회고·개선 | 회고 | `retrospective` | 한계와 아직 모르는 것 |
+| Overview and motivation | Problem and value | `overview` | Result and limits at a glance |
+| Role and contribution | Work you owned | `role` | Scope (made vs reused) |
+| Technology choice | Key technical decisions | `tech` | Decisions and alternatives |
+| Structure and understanding | — | `architecture` | Decisions and alternatives |
+| Troubleshooting | Key experience | `troubleshooting` | Blockers |
+| Outcome and value | Problem and value (value part), result of key experience | `impact` | Verification and its limits |
+| Quality and operations | — | `quality` | Verification and its limits |
+| Retrospective and improvement | Retrospective | `retrospective` | Limits and still unknown |
 
-### 무엇을 옮기나
+### What to move
 
-interview.md의 근거 표 판정에 따라 정한다.
+Decide from the evidence-table verdict in `interview.md`.
 
-| 판정 | 처리 |
+| Verdict | Handling |
 |---|---|
-| `확인됨` | 옮긴다. 공개 모드면 근거 링크를 단다 |
-| `사용자 진술` | 옮긴다. 마크맵 상세의 확인 수준은 "본인 설명"으로 쓴다. 본인 포트폴리오이므로 본인 설명은 정당한 근거다 |
-| `코드와 다름 → 사용자 확인: ...` | 사용자가 확인한 내용으로 옮긴다 |
-| `[확인 필요: ...]` 자리 | 옮기지 않는다. 그 칸은 `pending.md`에 남긴다 |
-| `[추론]` 초안 | 옮기지 않는다 |
-| 상태가 `미답변`, `대체됨`인 질문 | 옮기지 않는다 |
+| `Confirmed` | Move it. Add an evidence link in public mode |
+| `User statement` | Move it. Mark the detail's verification level as "the user's statement"; for your own portfolio that is legitimate evidence |
+| `Differs from code → user confirmed: ...` | Move the confirmed version |
+| `[needs verification: ...]` | Do not move. Keep it in `pending.md` |
+| `[inference]` draft | Do not move |
+| `unanswered` or `superseded` | Do not move |
 
-### 옮기는 방법
+### How to move
 
-- **README 문체로 바꾼다.** 다듬은 답변은 면접에서 말로 하는 답이라 "말씀드리면", "~였는데요" 같은 구어 표현과 질문에 답하는 흐름이 섞여 있다. README는 읽는 글이므로 "~합니다" 체의 설명문으로 고친다. 본인이 한 일은 "직접 ~했습니다"처럼 쓴다. 사실과 수치는 바꾸지 않는다.
-- 이미 코드 근거로 쓴 문장과 겹치면 하나로 합친다. 같은 사실을 두 번 쓰지 않는다.
-- **면접관 마크맵**에도 같은 사실을 노드로 넣는다. 예: 기술 선택 이유 → 해당 기술 노드 상세의 `**선택 이유**`, `**검토한 대안**`, `**감수한 점**` 줄. 이 노드는 MCP 작성 규칙을 따른다.
-- 비어 있던 섹션을 채우면 마커 사이에 제목(`## ...`)과 본문을 넣는다.
-- **비공개 모드**에서는 인터뷰 답변에도 `disclosure-rules.md` 기준을 적용한다. 답변에는 내부 시스템 이름이나 수치가 자주 섞여 있다. 옮긴 뒤 `check_public_leak.py`를 다시 돌린다.
+- **Convert to README prose.** A polished answer is spoken language: "so, what I did was..." and a question-answer flow. Rewrite it as written explanation in the user's language and style. Do not change facts or numbers.
+- Merge with an existing sentence when they overlap. Never state the same fact twice.
+- **Also add the fact as a node in the process map.** For example, a technology reason becomes `Reason chosen`, `Alternatives considered`, and `Accepted downside` lines in that technology's node detail. Follow `references/map-rules.md`.
+- Filling an empty section means adding a heading (`## ...`) and body between its markers.
+- **Showcase mode:** apply `references/disclosure-rules.md` to interview answers too. They often contain internal system names and numbers. Re-run `check_public_leak.py` after moving them.
 
-## 4. 영상 넣기
+## 4. Add the video
 
-어떻게 넣을지는 반영하는 에이전트가 판단한다(사용자 결정). `github-ops.md` 6절의 제약을 참고한다.
+How to add it is the agent's judgment, based on the user's decision. See `github-ops.md` section 6 for constraints.
 
-- README `video` 섹션의 마커 사이에 넣는다. 제목은 `## 실행 영상`이다.
-- 끌어다 놓기 첨부처럼 사용자가 웹 화면에서 직접 해야 하는 단계가 있으면, 무엇을 어디에 하면 되는지 구체적으로 안내한다.
-- 비공개 모드에서는 `disclosure-rules.md` 5절대로 화면에 보이면 안 되는 것이 없는지 사용자에게 확인한다.
-- 영상을 repo에 커밋하는 경우 `docs/media/` 아래에 둔다. 마크맵 폴더(`docs/markmap/`)에는 두지 않는다.
+- Put it between the `video` section markers. The heading is `## Demo`.
+- When a step requires the user to act in a web UI (for example drag and drop), describe exactly what to do where.
+- In showcase mode, confirm with the user that nothing from `disclosure-rules.md` section 5 is visible on screen.
+- If the video is committed, put it under `docs/media/`, never under `docs/markmap/`.
 
-## 5. 마무리
+## 5. Finish
 
-1. 과정 지도가 바뀌었으면 SKILL.md 7단계로 HTML을 다시 만들어 `docs/markmap/process.html`(옛 repo는 `interviewer.html`)을 덮어쓴다. 구조 지도는 코드가 바뀌지 않았으면 그대로 둔다.
-2. SKILL.md 8단계 점검과 9단계 검증(비공개 모드는 6단계 유출 검사 포함)을 다시 돌린다. 바뀐 섹션이 작으면 9단계는 회귀 검수(E) 한 명으로 줄인다.
-3. push 전에 바뀌는 섹션 목록을 보여 주고 확인을 받은 뒤 push한다.
-4. 다음을 갱신한다.
-   - `pending.md`: 채운 칸 지우기, 남은 칸 유지
-   - `state.json`: `applied.interview` / `applied.video`에 날짜와 입력 파일 경로, `updated`
-5. 보고할 것:
-   - 채운 섹션
-   - 옮기지 않은 항목과 그 이유(`[확인 필요]`, `미답변` 등)
-   - 남은 `pending.md` 칸
+1. If the process map changed, rebuild its HTML in `[[step:html]]` and overwrite `docs/markmap/process.html` (or `interviewer.html` for an older repository). Leave the structure map unless the code changed.
+2. Re-run the `[[step:review]]` gates and `[[step:revise]]` (including `[[step:leak]]` in showcase mode). When the changed sections are small, reduce `[[step:revise]]` to one regression reviewer (E).
+3. Show the list of changed sections and get confirmation before pushing.
+4. Update:
+   - `pending.md`: remove filled blanks, keep the rest.
+   - `state.json`: `applied.interview` / `applied.video` with date and input path, and `updated`.
+5. Report:
+   - Sections filled.
+   - Items not moved and the reason (`[needs verification]`, unanswered, and so on).
+   - Remaining `pending.md` blanks.

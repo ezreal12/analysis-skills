@@ -1,30 +1,32 @@
 #!/usr/bin/env python3
-"""Convert an analysis Markdown document (analysis-md-writer format) into a markmap-dev source.
+"""Convert an analysis document (analysis-md-writer format v2) into a markmap source.
 
 Usage:
   python prepare_mindmap_md.py <analysis.md> <out-mindmap.md>
 
 Mapping (text is kept verbatim, only re-laid out):
-  "### 파일: `path` (N줄)"        -> "### 파일: <basename> (N줄)" + detail with full path
-  "**역할:** ..."                  -> detail of the file node (one sentence per bullet)
-  "**핵심 — ...**"                 -> "- 핵심 — ..." wrapper
-  "#### 항목 (줄)"                 -> "  - 항목 (줄)" parent node
-  each paragraph under a core item -> "    - <label>" child + detail (one sentence per bullet)
-  "<details>" bullets              -> "- 세부 내용 (중요도 낮음)" wrapper, one "  - label" node per bullet
-  other paragraphs (e.g. closing)  -> "- <label>" node + detail
-  code fences                      -> detail lines (fence removed)
+  "### File: `path` (N lines)"      -> "### File: <basename> (N lines)" + a detail with the full path
+  "**Role:** ..."                    -> detail of the file node, one sentence per bullet
+  "**Core — what you must know**"    -> "- Core — what you must know" wrapper
+  "#### item (lines A–B)"            -> "  - item (lines A–B)" parent node
+  each paragraph under a core item   -> "    - <label>" child + detail, one sentence per bullet
+  "<details>" entries                -> "- Details (lower priority — expand)", one "  - label" node each
+  other paragraphs                   -> "- <label>" node + detail
+  code fences                        -> detail lines (fence kept)
 
-Labels are auto-generated from the first sentence, cut to 40 characters. Review them and
-shorten or rewrite them by hand if they read badly. The detail is never shortened.
+Labels are generated from the first sentence, cut at 40 characters. Review them and shorten or
+rewrite them by hand when they read badly. Details are never shortened.
 """
+import argparse
 import re
 import sys
 
-SENT_END = re.compile(r"(?<=[다요음임됨까])\.(?=\s)")
-FILE_HEAD = re.compile(r"^### 파일: `([^`]+)`(.*)$")
+SENT_END = re.compile(r"(?<=[.!?。！？])\s+")
+FILE_HEAD = re.compile(r"^### File: `([^`]+)`(.*)$")
 CORE_HEAD = re.compile(r"^#### (.*)$")
-BOLD_WRAP = re.compile(r"^\*\*(.+?)\*\*\s*$")
 DETAIL_BULLET = re.compile(r"^- \*\*(.+?)\*\*:?\s*(.*)$")
+LIMIT = 40
+LONG_LABEL = 60
 
 
 def strip_md(text):
@@ -34,15 +36,14 @@ def strip_md(text):
 
 
 def sentences(text):
-    parts = SENT_END.split(text)
-    out = []
-    for i, p in enumerate(parts):
-        out.append(p if i == len(parts) - 1 else p + ".")
-    return [s.strip() for s in out if s.strip()]
+    return [part.strip() for part in SENT_END.split(text) if part.strip()]
 
 
-def auto_label(text, limit=40):
-    first = sentences(strip_md(text))[0] if strip_md(text) else ""
+def auto_label(text, limit=LIMIT):
+    plain = strip_md(text)
+    if not plain:
+        return ""
+    first = sentences(plain)[0]
     if len(first) <= limit:
         return first
     cut = first[:limit]
@@ -52,169 +53,202 @@ def auto_label(text, limit=40):
 
 
 def paragraphs(block_lines):
-    blocks, cur = [], []
-    for ln in block_lines:
-        if ln.strip() == "":
-            if cur:
-                blocks.append(cur)
-                cur = []
+    blocks, current = [], []
+    for line in block_lines:
+        if line.strip() == "":
+            if current:
+                blocks.append(current)
+                current = []
         else:
-            cur.append(ln.strip())
-    if cur:
-        blocks.append(cur)
+            current.append(line.strip())
+    if current:
+        blocks.append(current)
     return blocks
 
 
+def split_front_matter(lines):
+    """Return (front matter lines to keep, remaining lines)."""
+    if not lines or lines[0].strip() != "---":
+        return [], lines
+    end = None
+    for index in range(1, len(lines)):
+        if lines[index].strip() == "---":
+            end = index
+            break
+    if end is None:
+        return [], lines
+    keep = []
+    for line in lines[1:end]:
+        if line.startswith(("title:", "description:")):
+            keep.append(line)
+    return keep, lines[end + 1 :]
+
+
 def main():
-    if len(sys.argv) != 3:
-        print(__doc__)
-        sys.exit(2)
-    lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("source")
+    parser.add_argument("output")
+    args = parser.parse_args()
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    lines = open(args.source, encoding="utf-8").read().replace("\r\n", "\n").split("\n")
+    front, lines = split_front_matter(lines)
+
     out = []
-    i = 0
-    in_file = False
-    in_core = False
+    if front:
+        out.append("---")
+        out.extend(front)
+        out.append("---")
+        out.append("")
 
-    def emit_code(indent_label, indent_detail, body):
-        label = auto_label(" ".join(b for b in body if b.strip()) or "코드")
-        out.append(f"{indent_label}- {label}")
-        out.append(f"{indent_detail}> ```")
-        for b in body:
-            out.append(f"{indent_detail}> {b}")
-        out.append(f"{indent_detail}> ```")
+    def emit_code(label_indent, detail_indent, body):
+        label = auto_label(" ".join(line for line in body if line.strip()) or "code")
+        out.append(f"{label_indent}- {label}")
+        out.append(f"{detail_indent}> ```")
+        for line in body:
+            out.append(f"{detail_indent}> {line}")
+        out.append(f"{detail_indent}> ```")
 
-    def emit_block(block, indent_label, indent_detail):
+    def emit_block(block, label_indent, detail_indent):
         if block and block[0].startswith("```"):
-            body = [b for b in block if not b.startswith("```")]
-            emit_code(indent_label, indent_detail, body)
+            body = [line for line in block if not line.startswith("```")]
+            emit_code(label_indent, detail_indent, body)
             return
         text = " ".join(block)
-        out.append(f"{indent_label}- {auto_label(text)}")
-        for s in sentences(text):
-            out.append(f"{indent_detail}> - {s}")
+        out.append(f"{label_indent}- {auto_label(text)}")
+        for sentence in sentences(text):
+            out.append(f"{detail_indent}> - {sentence}")
 
-    while i < len(lines):
-        line = lines[i]
+    index = 0
+    in_file = False
+    while index < len(lines):
+        line = lines[index]
 
         if line.strip() == "---":
-            i += 1
-            continue
-
-        if line.startswith("title:") or line.startswith("description:"):
-            out.append(line)
-            i += 1
+            index += 1
             continue
 
         if line.startswith("# "):
             out.append(line)
-            in_file = in_core = False
-            i += 1
+            in_file = False
+            index += 1
             continue
 
         if line.startswith("## "):
             out.append(line)
-            in_file = in_core = False
-            i += 1
+            in_file = False
+            index += 1
             continue
 
-        m = FILE_HEAD.match(line)
-        if m:
-            path, rest = m.group(1), m.group(2)
-            base = re.split(r"[\\/]", path)[-1]
-            out.append(f"### 파일: {base}{rest}")
-            out.append(f"> - **경로**: `{path}`")
-            in_file, in_core = True, False
-            i += 1
+        match = FILE_HEAD.match(line)
+        if match:
+            path, rest = match.group(1), match.group(2)
+            basename = re.split(r"[\\/]", path)[-1]
+            out.append(f"### File: {basename}{rest}")
+            out.append(f"> - **Path**: `{path}`")
+            in_file = True
+            index += 1
             continue
 
-        if in_file and line.startswith("**역할:**"):
-            text = line[len("**역할:**"):].strip()
-            j = i + 1
-            while j < len(lines) and lines[j].strip() and not lines[j].startswith(("**", "<details>", "#", "---")):
-                text += " " + lines[j].strip()
-                j += 1
-            for s in sentences(strip_md(text)):
-                out.append(f"> - {s}")
-            i = j
+        if in_file and line.startswith("**Role:**"):
+            text = line[len("**Role:**") :].strip()
+            lookahead = index + 1
+            while (
+                lookahead < len(lines)
+                and lines[lookahead].strip()
+                and not lines[lookahead].startswith(("**", "<details>", "#", "---"))
+            ):
+                text += " " + lines[lookahead].strip()
+                lookahead += 1
+            for sentence in sentences(strip_md(text)):
+                out.append(f"> - {sentence}")
+            index = lookahead
             continue
 
-        if in_file and BOLD_WRAP.match(line) and "핵심" in line:
-            out.append("- 핵심 — 꼭 알아야 할 내용")
-            in_core = True
-            i += 1
+        if in_file and line.strip() == "**Core — what you must know**":
+            out.append("- Core — what you must know")
+            index += 1
             continue
 
         if in_file and CORE_HEAD.match(line):
             title = CORE_HEAD.match(line).group(1).strip()
             out.append(f"  - {title}")
-            in_core = True
-            i += 1
-            j = i
+            index += 1
+            lookahead = index
             block_lines = []
-            while j < len(lines) and not lines[j].startswith(("#", "<details>", "---")) and not FILE_HEAD.match(lines[j]):
-                block_lines.append(lines[j])
-                j += 1
+            while (
+                lookahead < len(lines)
+                and not lines[lookahead].startswith(("#", "<details>", "---"))
+                and not FILE_HEAD.match(lines[lookahead])
+            ):
+                block_lines.append(lines[lookahead])
+                lookahead += 1
             for block in paragraphs(block_lines):
                 emit_block(block, "    ", "      ")
-            i = j
+            index = lookahead
             continue
 
         if in_file and line.strip() == "<details>":
-            out.append("- 세부 내용 (중요도 낮음)")
-            i += 1
-            while i < len(lines) and lines[i].strip() != "</details>":
-                b = lines[i]
-                if b.startswith("- "):
-                    dm = DETAIL_BULLET.match(b)
-                    if dm:
-                        label, body = dm.group(1).strip(), dm.group(2)
+            out.append("- Details (lower priority — expand)")
+            index += 1
+            while index < len(lines) and lines[index].strip() != "</details>":
+                entry = lines[index]
+                if entry.startswith("- "):
+                    match = DETAIL_BULLET.match(entry)
+                    if match:
+                        label, body = match.group(1).strip(), match.group(2)
                     else:
-                        label, body = None, b[2:]
-                    j = i + 1
-                    while j < len(lines) and lines[j].startswith("  ") and lines[j].strip():
-                        body += " " + lines[j].strip()
-                        j += 1
+                        label, body = None, entry[2:]
+                    lookahead = index + 1
+                    while lookahead < len(lines) and lines[lookahead].startswith("  ") and lines[lookahead].strip():
+                        body += " " + lines[lookahead].strip()
+                        lookahead += 1
                     if label is None:
                         label = auto_label(body)
                     out.append(f"  - {label}")
-                    for s in sentences(strip_md(body)):
-                        out.append(f"    > - {s}")
-                    i = j
+                    for sentence in sentences(strip_md(body)):
+                        out.append(f"    > - {sentence}")
+                    index = lookahead
                     continue
-                i += 1
-            i += 1
-            in_core = False
+                index += 1
+            index += 1
             continue
 
         if not line.strip():
-            i += 1
+            index += 1
             continue
 
         block_lines = []
-        j = i
-        while j < len(lines) and lines[j].strip() and not lines[j].startswith(("#", "<details>", "---")):
-            block_lines.append(lines[j])
-            j += 1
+        lookahead = index
+        while (
+            lookahead < len(lines)
+            and lines[lookahead].strip()
+            and not lines[lookahead].startswith(("#", "<details>", "---"))
+        ):
+            block_lines.append(lines[lookahead])
+            lookahead += 1
         if block_lines:
             if block_lines[0].startswith("```"):
-                fence_end = [k for k, b in enumerate(block_lines) if k > 0 and b.startswith("```")]
+                fence_end = [k for k, value in enumerate(block_lines) if k > 0 and value.startswith("```")]
                 body = block_lines[1 : fence_end[0]] if fence_end else block_lines[1:]
                 emit_code("", "  ", body)
             else:
                 text = " ".join(block_lines)
                 out.append(f"- {auto_label(text)}")
-                for s in sentences(strip_md(text)):
-                    out.append(f"  > - {s}")
-            i = j
+                for sentence in sentences(strip_md(text)):
+                    out.append(f"  > - {sentence}")
+            index = lookahead
         else:
-            i += 1
+            index += 1
 
-    open(sys.argv[2], "w", encoding="utf-8").write("\n".join(out))
-    labels = [l.strip() for l in out if l.lstrip().startswith("- ") and len(l.strip()) > 64]
-    print(f"wrote {sys.argv[2]} ({len(out)} lines)")
-    print(f"labels over 60 chars: {len(labels)}")
-    for l in labels[:20]:
-        print("  ", l[:110])
+    open(args.output, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
+    labels = [line.strip() for line in out if line.lstrip().startswith("- ") and len(line.strip()) > LONG_LABEL]
+    print(f"wrote {args.output} ({len(out)} lines)")
+    print(f"labels over {LONG_LABEL} chars: {len(labels)}")
+    for label in labels[:20]:
+        print("  ", label[:110])
 
 
 if __name__ == "__main__":

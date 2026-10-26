@@ -1,113 +1,196 @@
 # -*- coding: utf-8 -*-
-"""Regression tests for the map rules in check_style.py.
+"""Regression tests for the map shape and public-text rules in check_style.
 
-Run:  python -m unittest discover -s skills/portfolio-readme/tests -v
-
-Rules covered:
-A. no child-name listing (`> - 아래:`)
-B. no navigation-only reference (`지도 위치:`, `같은 절 안의`, `「X」 절 안의 'Y' 항목`)
-C. every leaf has a concrete value (digit, code, quoted value, link) or says 확인 안 됨
-E. 묶음/핵심 must not disguise a child listing ("아래 항목", "갈래로 묶는다", "A부터 B까지 N갈래")
+Run:
+  python -m unittest discover -s skills/portfolio-readme/tests -v
 """
 import importlib.util
-import os
 import pathlib
 import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("check_style", ROOT / "scripts" / "check_style.py")
-cs = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(cs)
+SPEC = importlib.util.spec_from_file_location("check_style", ROOT / "scripts" / "check_style.py")
+CHECK_STYLE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(CHECK_STYLE)
+import sys
 
-FM = """---
-title: 규칙 시험
-description: 규칙 시험용 가짜 지도
+sys.path.insert(0, str(ROOT / "scripts"))
+from checks.style import check  # noqa: E402
+
+FRONT = """---
+title: Rule test
+description: fake map for tests
+markmap:
+  initialExpandLevel: 2
 ---
 
-# 규칙 시험
+# Rule test
 
-## 절 하나
-- 부모
+## One section
+- Parent
 {internal}
-  - 자식 가
+  - Child A
 {leaf_a}
-  - 자식 나
+  - Child B
 {leaf_b}
 """
 
-GOOD_INTERNAL = "  > - 묶음: 이 가지는 무엇을 답하는가.\n  > - 핵심: 두 값이 서로 맞는지가 중요하다."
-GOOD_A = ("    > - 뜻: 자식 가가 무엇을 뜻하는지 두 문장으로 설명한다.\n"
-          "    > - 값: 가 값은 3개 항목이고 각 항목은 이름을 가진다.\n"
-          "    > - 근거: 「다른 절」 절")
-GOOD_B = ("    > - 뜻: 자식 나가 무엇을 뜻하는지 두 문장으로 설명한다.\n"
-          "    > - 값: 나 값은 4개 항목이고 각 항목은 이름을 가진다.\n"
-          "    > - 근거: 「다른 절」 절")
+GOOD_INTERNAL = "  > - Groups: what this branch answers.\n  > - Key: two values must agree."
+GOOD_A = (
+    "    > - Meaning: child A, explained in two sentences.\n"
+    "    > - Value: 3 items, each with a name.\n"
+    '    > - Evidence: "Other section" section'
+)
+GOOD_B = (
+    "    > - Meaning: child B, explained in two sentences.\n"
+    "    > - Value: 4 items, each with a name.\n"
+    '    > - Evidence: "Other section" section'
+)
 
 
-def run(md):
-    path = None
+def run(md, mode="showcase", readme=False):
+    import os
+    import shutil
+    folder = tempfile.mkdtemp()
+    path = os.path.join(folder, "README.md" if readme else "map.md")
     try:
-        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
-            path = f.name
-            f.write(md)
-        cs.MODE = "showcase"
-        return cs.check(path)
+        pathlib.Path(path).write_text(md, encoding="utf-8")
+        return check(path, mode)
     finally:
-        if path and os.path.exists(path):
-            os.unlink(path)
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 def has(errors, needle):
-    return any(needle in e for e in errors)
+    return any(needle in error for error in errors)
 
 
-class RuleTests(unittest.TestCase):
-    def test_A_child_listing_is_error(self):
-        md = FM.format(internal="  > - 묶음: 이 가지는 무엇을 답하는가.\n  > - 아래: 자식 가, 자식 나",
-                       leaf_a=GOOD_A, leaf_b=GOOD_B)
-        errors, _, counts = run(md)
-        self.assertTrue(has(errors, "child"), errors)
-        self.assertEqual(counts["자식 나열 줄"], 1)
-
-    def test_B_navigation_reference_is_error(self):
-        nav = ("    > - 뜻: 가의 뜻을 두 문장으로 설명한다.\n"
-               "    > - 값: 3개 항목이다.\n"
-               "    > - 지도 위치: 「다른 절」 절의 가 갈래")
-        md = FM.format(internal=GOOD_INTERNAL, leaf_a=nav, leaf_b=GOOD_B)
-        errors, _, counts = run(md)
-        self.assertTrue(has(errors, "navigation"), errors)
-        self.assertEqual(counts["자기 위치 안내"], 1)
-
-    def test_C_leaf_without_concrete_value_is_error(self):
-        plain = ("    > - 뜻: 이 값이 무엇을 뜻하는지 문장으로만 길게 설명한다.\n"
-                 "    > - 값: 값의 모양을 말로만 설명하고 실제 예시는 쓰지 않는다.\n"
-                 "    > - 근거: 「다른 절」 절")
-        md = FM.format(internal=GOOD_INTERNAL, leaf_a=plain, leaf_b=GOOD_B)
-        errors, _, counts = run(md)
-        self.assertTrue(has(errors, "concrete"), errors)
-        self.assertEqual(counts["구체 값 없는 잎"], 1)
-
-    def test_C_unverified_leaf_is_allowed_but_counted(self):
-        unv = ("    > - 뜻: 이 동작의 값은 아직 확인하지 못했다.\n"
-               "    > - 값: 값은 확인 안 됨.\n"
-               "    > - 근거: 「다른 절」 절")
-        md = FM.format(internal=GOOD_INTERNAL, leaf_a=unv, leaf_b=GOOD_B)
-        errors, _, counts = run(md)
-        self.assertFalse(has(errors, "concrete"), errors)
-        self.assertEqual(counts["확인 안 됨 잎"], 1)
-
-    def test_E_disguised_child_listing_is_error(self):
-        mixed = "  > - 묶음: 자식 가 아래 항목을 한데 모은다.\n  > - 핵심: 3개가 있다."
-        md = FM.format(internal=mixed, leaf_a=GOOD_A, leaf_b=GOOD_B)
-        errors, _, counts = run(md)
-        self.assertTrue(has(errors, "disguised"), errors)
-        self.assertEqual(counts["위장 나열 줄"], 1)
-
+class MapRuleTests(unittest.TestCase):
     def test_valid_map_has_no_errors(self):
-        md = FM.format(internal=GOOD_INTERNAL, leaf_a=GOOD_A, leaf_b=GOOD_B)
-        errors, warns, _ = run(md)
+        errors, _, _ = run(FRONT.format(internal=GOOD_INTERNAL, leaf_a=GOOD_A, leaf_b=GOOD_B))
         self.assertEqual(errors, [])
+
+    def test_child_listing_is_error(self):
+        md = FRONT.format(
+            internal="  > - Groups: what this branch answers.\n  > - Below: child A, child B",
+            leaf_a=GOOD_A,
+            leaf_b=GOOD_B,
+        )
+        errors, _, counts = run(md)
+        self.assertTrue(has(errors, "child-name"), errors)
+        self.assertEqual(counts["child_list_lines"], 1)
+
+    def test_navigation_reference_is_error(self):
+        leaf = (
+            "    > - Meaning: child A, explained in two sentences.\n"
+            "    > - Value: 3 items, each with a name.\n"
+            "    > - Map location: the other section"
+        )
+        errors, _, counts = run(FRONT.format(internal=GOOD_INTERNAL, leaf_a=leaf, leaf_b=GOOD_B))
+        self.assertTrue(has(errors, "location-only"), errors)
+        self.assertEqual(counts["navigation_only_refs"], 1)
+
+    def test_leaf_without_concrete_value_is_error(self):
+        leaf = (
+            "    > - Meaning: this value is described only in words, at length.\n"
+            "    > - Value: the shape is described without a real example.\n"
+            '    > - Evidence: "Other section" section'
+        )
+        errors, _, counts = run(FRONT.format(internal=GOOD_INTERNAL, leaf_a=leaf, leaf_b=GOOD_B))
+        self.assertTrue(has(errors, "concrete value"), errors)
+        self.assertEqual(counts["leaves_without_concrete_value"], 1)
+
+    def test_unverified_leaf_is_allowed_but_counted(self):
+        leaf = (
+            "    > - Meaning: the value of this behavior is not verified yet.\n"
+            "    > - Value: Unverified.\n"
+            '    > - Evidence: "Other section" section'
+        )
+        errors, _, counts = run(FRONT.format(internal=GOOD_INTERNAL, leaf_a=leaf, leaf_b=GOOD_B))
+        self.assertFalse(has(errors, "concrete value"), errors)
+        self.assertEqual(counts["unverified_leaves"], 1)
+
+    def test_disguised_child_listing_is_error(self):
+        internal = "  > - Groups: items below are grouped here.\n  > - Key: there are three branches."
+        errors, _, counts = run(FRONT.format(internal=internal, leaf_a=GOOD_A, leaf_b=GOOD_B))
+        self.assertTrue(has(errors, "disguised"), errors)
+        self.assertEqual(counts["disguised_child_listing"], 1)
+
+    def test_one_child_node_is_error(self):
+        md = """---
+title: One child
+description: fake
+---
+
+# Test
+
+## Section
+- Parent
+  > - Groups: the branch.
+  > - Key: one child only.
+  - Only child
+    > - Meaning: leaf with three items, enough detail here.
+    > - Value: 3 items.
+    > - Evidence: "Section" section
+"""
+        errors, _, counts = run(md)
+        self.assertTrue(has(errors, "one-child node"), errors)
+        self.assertEqual(counts["one_child_nodes"], 1)
+
+    def test_generated_region_is_exempt_from_node_rules(self):
+        md = """---
+title: Generated
+description: fake
+---
+
+# Test
+
+## Generated
+<!-- portfolio-readme:generated-start -->
+- Core — what you must know
+  - item
+    - only child
+<!-- portfolio-readme:generated-end -->
+"""
+        errors, _, counts = run(md)
+        self.assertEqual(errors, [])
+        self.assertGreater(counts["generated_nodes"], 0)
+
+    def test_authoring_note_is_error(self):
+        md = "<!--\nAUTHORING NOTE — delete me\n-->\n" + FRONT.format(
+            internal=GOOD_INTERNAL, leaf_a=GOOD_A, leaf_b=GOOD_B
+        )
+        errors, _, _ = run(md)
+        self.assertTrue(has(errors, "authoring note"), errors)
+
+
+class PublicTextTests(unittest.TestCase):
+    def test_history_number_is_error(self):
+        md = """# Project
+
+## Context
+
+The work took 12 commits and three weeks.
+"""
+        errors, _, _ = run(md, readme=True)
+        self.assertTrue(has(errors, "history numbers"), errors)
+
+    def test_reader_role_in_link_is_error(self):
+        md = """# Project
+
+## Maps
+
+- [Interviewer perspective](https://example.com/process.html)
+"""
+        errors, _, _ = run(md, readme=True)
+        self.assertTrue(has(errors, "reader role"), errors)
+
+    def test_public_mode_allows_file_names(self):
+        md = "# Project\n\n## Context\n\nThe parser reads `config.yaml` once.\n"
+        showcase_errors, _, _ = run(md, "showcase", readme=True)
+        public_errors, _, _ = run(md, "public", readme=True)
+        self.assertTrue(has(showcase_errors, "file name"), showcase_errors)
+        self.assertFalse(has(public_errors, "file name"), public_errors)
 
 
 if __name__ == "__main__":

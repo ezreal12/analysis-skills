@@ -1,86 +1,102 @@
 ---
 name: analysis-md-markmap
-description: analysis-md-writer 형식(파일별 "핵심 — 꼭 알아야 할 내용" 문단 + "세부 내용" 토글)의 분석 Markdown을 markmap-dev MCP 서버로 인터랙티브 마인드맵 HTML로 변환한다. 사용자가 "마크맵으로 만들어", "마인드맵으로", "markmap", "이 분석 md 시각화"처럼 요청하거나 이 스킬을 직접 언급하면 사용한다. markmap-dev MCP 서버가 연결되어 있어야 한다. 분석 md 자체를 쓰는 작업은 analysis-md-writer가 담당한다.
+description: Use when an analysis Markdown document in analysis-md-writer format (per-file "Core" paragraphs plus collapsed "Details" toggles) must become an interactive markmap HTML through the markmap-dev MCP server. Triggers include "make a markmap", "turn this analysis into a mind map", "markmap", or naming this skill. Writing the analysis document belongs to analysis-md-writer.
 ---
 
-# 분석 Markdown → 마크맵 변환
+# Analysis Markdown → Markmap
 
-이 스킬은 **이미 작성된 분석 md**를 마인드맵으로 바꾼다. md를 새로 쓰거나 내용을 줄이지 않는다. 변환 과정에서 원문 문장은 한 글자도 바꾸지 않고, 구조만 노드 형태로 옮긴다.
+This skill converts an **existing** analysis document into a mind map. It never rewrites or shortens content: source sentences stay verbatim, only the layout changes.
 
-## 전제 조건
+## Prerequisites
 
-- `markmap-dev` MCP 서버가 연결되어 있어야 한다. 도구가 지연 로드 상태(이름만 보이고 스키마가 없음)이면 먼저 ToolSearch로 한 번에 로드한다.
-  도구 이름은 서버 등록 이름에 따라 `mcp__markmap__*` 또는 `mcp__markmap-dev__*`이다. 예: `select:mcp__markmap__markdown_to_mindmap,mcp__markmap__list_mindmaps,mcp__markmap__get_mindmap`
-- 서버가 없으면 HTML을 직접 만들지 말고 연결이 필요하다고 알린다.
-- 입력 md는 analysis-md-writer 형식이어야 한다: `### 파일: \`경로\``, `#### 항목`, `**핵심 — ...**`, `<details>` 블록. 형식이 다르면 변환을 멈추고 사용자에게 알린다.
-- **입력 md의 대상을 확인한다.** md의 `### 파일:` 절에 적힌 절대 경로가 모두 실존하는지, 그리고 하나의 공통 루트 아래에 있는지 본다. 없는 경로가 있거나 여러 프로젝트가 섞여 있으면 변환을 멈추고 알린다. 잘못된 대상의 md를 변환하면 마인드맵도 틀린 채 확정된다.
-- **스크립트는 스킬 폴더 기준으로 찾는다.** 이 스킬의 스크립트 경로는 `<스킬 폴더>/scripts/...`로 쓴다. `<스킬 폴더>`는 이 `SKILL.md`가 들어 있는 폴더다. `~/.claude/skills/...` 같은 고정 경로를 쓰지 않는다. 스킬은 복사·정션·프로젝트 설치 중 어디에 있든 같은 파일을 쓴다. 실행 전에 스크립트 파일이 존재하는지 확인한다.
+- A `markmap-dev` MCP server must be connected. The tool name depends on the runtime: Claude Code exposes `mcp__markmap__markdown_to_mindmap` or `mcp__markmap-dev__markdown_to_mindmap`; opencode exposes `markmap_markdown_to_mindmap`. Use whatever the runtime lists.
+- If no server is available, stop and say a connection is required. Never hand-build the HTML.
+- The input must follow `references/format.md` (v2): `### File:`, `#### ` core items, `**Core — what you must know**`, `<details>` blocks. If it does not, stop and tell the user.
+- **Check the input's target.** Every `### File:` path must exist and they must share one root. If a path is missing or two projects are mixed, stop.
+- **Resolve scripts from this skill's folder.** Use `<skill folder>/scripts/...`, where `<skill folder>` is the folder holding this `SKILL.md`. Never hardcode a home directory. Check that the script exists before running it.
 
-## 노드 규칙 (사용자 요구사항 — 반드시 지킨다)
+## Node rules (user requirement — do not break)
 
-1. 핵심 항목 1개 = 부모 노드 1개.
-2. 핵심 항목의 **문단 1개 = 자식 노드 1개**. 문단을 합치거나 빼지 않는다.
-3. 각 자식 노드에는 상세 설명(`>` 인용)으로 **문단 원문 전체**가 들어간다.
-4. 세부 내용은 `- 세부 내용 (중요도 낮음)` 가지로 분리하고, 세부 항목마다 노드 1개씩 같은 양식으로 만든다.
-5. 파일 노드의 상세에는 전체 절대 경로와 역할 문단이 들어간다.
-6. 원문에서 별개인 항목은 노드도 별개여야 한다. 개수를 맞추려고 합치면 안 된다.
+1. One core item = one parent node.
+2. One paragraph of a core item = one child node. Never merge or drop paragraphs.
+3. Each child node's detail (`>`) holds the full paragraph text.
+4. Details go under a `- Details (lower priority — expand)` branch, one node per detail entry, in the same shape.
+5. A file node's detail holds the full absolute path and the role paragraphs.
+6. Items distinct in the source stay distinct nodes. Never merge to hit a count.
 
-## 절차
+## Procedure
 
-### 1. 입력 확인
-- 입력 md를 읽고 형식이 맞는지 확인한다. 필요하면 analysis-md-writer 스킬의 `scripts/check_analysis_md.py`로 구조를 먼저 검사한다. 그 스킬이 설치되어 있지 않으면 이 검사는 건너뛴다.
-- 원본 md는 수정하지 않는다.
-- md의 `### 파일:` 절에 적힌 절대 경로가 실제로 존재하는지 확인한다. 없는 경로가 있으면 멈추고 알린다.
-- **경로 접두사를 임의로 잘라 비교하지 않는다.** 변환본에는 경로가 파일 이름만 남으므로, 원본 md의 `### 파일:` 절과 변환본의 `> - **경로**:` 상세가 같은 경로를 가리키는지 문자열 그대로 대조한다.
-- 같은 파일 이름이 두 번 나오면 대조가 섞인다. 그런 파일이 있으면 변환본에서 어느 경로에 대응하는지 직접 확인한다.
+### 1. Validate the input
 
-### 2. 변환
+- Read the input and confirm the format markers.
+- If `analysis-md-writer` is installed as a sibling skill, you may run its checker first: `python <sibling>/scripts/check_analysis_md.py <input.md>`. Skip only when that skill is absent.
+- Never modify the source document.
+- Confirm every `### File:` path exists.
+- **Never compare truncated path prefixes.** The converted file keeps only the basename, so compare the absolute paths in the source's `### File:` lines and the `**Path**` details in the converted file as full strings.
+- If two files share a basename, resolve which path each node maps to by hand.
+
+### 2. Convert
+
 ```
-python <스킬 폴더>/scripts/prepare_mindmap_md.py <입력.md> <임시경로>/<이름>-mindmap.md
+python <skill folder>/scripts/prepare_mindmap_md.py <input.md> <temp folder>/<name>-mindmap.md
 ```
-- 스크립트 경로는 `<스킬 폴더>` 기준 상대 경로로 정하고, 실행 전에 파일이 존재하는지 확인한다. 절대 경로로 하드코딩하지 않는다.
-- 임시 파일은 대상 프로젝트 폴더 밖(시스템 임시 폴더 또는 세션 scratch 폴더)에 둔다.
-- 스크립트는 파일 헤더, 핵심 항목, 문단, 세부 항목을 노드 구조로 바꾸고, 문장 단위 상세 설명을 만든다.
-- 스크립트 출력이 비었거나 파일 수가 0이면 오류로 본다. 원인부터 찾고 고친 뒤 다시 실행한다. 빈 결과를 "변환 대상이 없었다"로 넘기지 않는다.
 
-### 3. 라벨 다듬기
-- 자동 라벨은 문단의 첫 문장을 40자에서 자른 것이다. 어색하면 **짧은 명사구**로 직접 고친다 (예: "설치와 서버 연결은 다르다").
-- 60자를 넘는 라벨은 짧게 줄인다. 줄인 나머지 내용은 삭제하지 말고 그 노드의 `>` 상세로 옮긴다.
-- 라벨을 고칠 때 노드를 추가하거나 합치거나 지우지 않는다.
+- Keep the temporary file outside the target project (system temp or a session scratch folder).
+- The converter also fixes the front matter and keeps the title and description.
+- If the output is empty or has zero file sections, treat it as an error. Find the cause before continuing.
 
-### 4. 제목 확인
-- front matter의 `title`과 `description`이 문서의 실제 범위와 맞는지 본다. 전체를 다뤘는데 일부 범위만 적혀 있으면 고친다.
+### 3. Polish labels
 
-### 5. 마크맵 생성
-- `markdown_to_mindmap`을 호출한다.
-  - `inputPath`: 변환된 파일의 절대 경로 (문서가 크므로 `markdown` 인라인 전달은 쓰지 않는다)
-  - `filename`: `markmap-<이름>`
-  - `format`: `html`
-- 결과의 `htmlFilePath`를 사용자에게 알린다.
+- The automatic label is the first sentence, cut at 40 characters. Replace awkward labels with a short noun phrase.
+- Shorten labels over 60 characters. Move the removed meaning into the node's `>` detail; never delete it.
+- While editing labels, never add, merge, or remove nodes.
 
-### 6. 품질 검사 실패 처리
-- `quality_check_failed`가 나오면 `problems`와 `how_to_fix`를 읽고 md를 고친 뒤 다시 호출한다.
-  - `prose-details`: 상세 설명이 산문 단락으로 남아 있다는 뜻이다. 변환 스크립트를 다시 실행하거나 해당 상세를 문장 bullet로 바꾼다.
-  - `heavyLabels`: 라벨이 너무 길다. 3단계로 줄인다.
-- `skipQualityCheck`는 사용자가 "상세 없이 그냥 변환"을 명시했을 때만 쓴다. 검사를 피하려고 쓰지 않는다.
+### 4. Check the title
 
-### 7. 개수 검증 (필수)
+- Confirm the front matter `title` and `description` match the document's real range. Fix them when they do not.
+
+### 5. Generate the map
+
+- Call `markdown_to_mindmap`:
+  - `inputPath`: absolute path of the converted file (the document is large; do not pass it inline).
+  - `filename`: `markmap-<name>`.
+  - `format`: `html`.
+- Report the returned `htmlFilePath`.
+
+### 6. Handle quality failures
+
+- On `quality_check_failed`, read `problems` and `how_to_fix`, fix the Markdown, and call again.
+  - `prose-details`: a detail is a prose paragraph. Re-run the converter or rewrite that detail as list items.
+  - `heavyLabels`: a label is too long. Shorten it in step 3.
+- Use `skipQualityCheck` only when the user explicitly asks for a conversion without details. Never use it to dodge the check.
+
+### 7. Verify counts (required)
+
 ```
-python <스킬 폴더>/scripts/verify_mindmap_counts.py <원본 분석.md> <변환된 md>
+python <skill folder>/scripts/verify_mindmap_counts.py <source analysis.md> <converted.md> [--json out.json]
 ```
-- 파일별로 핵심 항목, 문단, 세부 항목의 개수가 원본과 같아야 `OK`가 나온다.
-- 불일치가 나오면 원인을 찾아 고친 뒤 다시 변환하고 호출한다. 보고 전에 반드시 `OK`를 확인한다.
-- 이 검사는 파일 이름으로 개수를 센다. 같은 파일 이름이 두 번 있으면 어느 쪽인지 구분되지 않는다. 그런 프로젝트는 검증 뒤에 항목 위치를 직접 확인한다.
-- 개수만 비교하므로, 문단을 다른 내용으로 바꿔 넣어도 통과할 수 있다. 라벨을 손댄 곳은 원문과 대조해 본다.
 
-### 8. 보고
-- 출력 HTML 경로, 노드 수(`quality.nodes`), 검증 결과(`OK` 여부)를 짧게 알린다.
-- 임시 파일과 테스트 산출물이 있으면 그 사실을 알린다.
+- Core items, paragraphs, and detail entries must match the source per file. The script prints `OK: all counts match.` on success.
+- On a mismatch, find the cause, fix, convert again, and re-check. Do not report before seeing `OK`.
+- Counts are keyed by basename, so duplicate basenames are ambiguous. Check node positions by hand for such projects.
+- Counts alone can pass when a paragraph was replaced by different text. Spot-check the labels you edited against the source.
 
-## 주의
+### 8. Report
 
-- `- 핵심 — 꼭 알아야 할 내용`과 `- 세부 내용 (중요도 낮음)` 래퍼 텍스트는 검증 스크립트가 찾는 표지이므로 바꾸지 않는다.
-- 결과 파일은 MCP 서버의 출력 디렉터리에 저장된다 (기본: `C:\Users\SiuSiu\.markmap-mcp\`). 목록은 `list_mindmaps`로 확인할 수 있다.
-- 툴의 `hints`에 체크박스 힌트가 나와도 이 분석 문서에는 실행 항목이 없으므로 무시해도 된다. 단, 원문에 실제 체크리스트가 있으면 `- [ ]`/`- [x]`로 바꾸는 것을 검토한다.
-- 이 변환과 검증은 원본 md가 올바른 프로젝트의 분석인지 확인하지 않는다. 대상이 잘못된 md이면 개수가 맞아도 마인드맵 내용이 틀린다. 입력 단계의 경로 확인을 생략하지 않는다.
-- 마크맵 HTML은 d3와 markmap을 CDN에서 불러오므로 보려면 네트워크가 필요하다.
+- Give the output HTML path, the node count (`quality.nodes`), and the verification result.
+- Mention any temporary file or test artifact left behind.
+
+## Notes
+
+- The wrapper labels `- Core — what you must know` and `- Details (lower priority — expand)` are markers the verifier searches for. Do not change them.
+- The output file is stored in the MCP server's output directory, which the server returns. Do not assume a fixed machine path; if you must mention a default, say "the server's default output folder".
+- If the tool's `hints` mention checkboxes, ignore them: this document type has no action items. If the source really contains a checklist, consider `- [ ]` / `- [x]`.
+- This conversion cannot tell whether the source analysis is about the right project. If the target is wrong, the counts still match and the map is still wrong. Never skip the path check in step 1.
+- The HTML loads d3 and markmap from a CDN, so viewing it needs network access.
+- `portfolio-readme` may wrap this output as a generated branch. That branch is exempt from node-shape rules but not from public-text rules.
+
+## References
+
+- Format contract: `references/format.md`
+- Converter: `scripts/prepare_mindmap_md.py`
+- Count verifier: `scripts/verify_mindmap_counts.py`

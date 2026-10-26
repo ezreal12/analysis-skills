@@ -1,105 +1,114 @@
-# 면접관이 궁금해하는 것
+# What interviewers want to know
 
-README와 과정 지도를 쓰기 전에 읽는다. 문장을 어떻게 쓰는지는 `writing-guide.md`가 정한다. "면접관이 궁금해할 내용"을 8개 범주와 배경지식으로 정의하고, 인터뷰 없이 어디까지 쓸 수 있는지를 범주마다 정한다.
+Read this before writing the README and the process map. Sentence-level rules are in `writing-guide.md`. This file defines what an interviewer wants in eight categories plus background, and how far each can be written without an interview.
 
-## 목차
+## Contents
 
-1. 독자
-2. 8개 범주
-3. 이해를 위한 배경지식
-4. 근거와 확인 수준 표기
-5. 범주별 작성 요령
-6. 쓰면 안 되는 문장
+1. Readers
+2. Eight categories
+3. Background knowledge
+4. Evidence and verification levels
+5. Writing notes per category
+6. Sentences not to write
 
 ---
 
-## 1. 독자
+## 1. Readers
 
-| 독자 | 상황 | 이 사람에게 필요한 것 |
+| Reader | Situation | Needs |
 |---|---|---|
-| **1차 기술 면접관** (실무 시니어, 팀 리드). 주 독자 | 면접 전 5~10분 동안 README를 읽고 꼬리질문을 준비한다 | 주장과 근거, 설계 판단, 본인 기여 범위 |
-| 서류 검토자 | 30초 안에 훑어본다 | 맨 위 요약: 무엇을, 무슨 기술로, 어떤 역할로 |
+| **First technical interviewer** (senior engineer, team lead). Primary reader | Reads the README for 5 to 10 minutes before the interview and prepares follow-up questions | Claims and evidence, design judgment, the scope you owned |
+| Resume screener | Skims for 30 seconds | A summary at the top: what, with which technology, in which role |
 
-직군이나 회사에 맞춘 강조는 portfolio-interview의 일이다. 이 스킬은 직군과 상관없는 공통 기준으로 쓴다.
+Emphasis for a specific role or company is `portfolio-interview` work. This skill uses role-independent criteria.
 
-## 2. 8개 범주
+## 2. Eight categories
 
-범주 이름은 portfolio-interview의 질문 범주와 같다. 그래서 반영 모드에서 인터뷰 결과를 같은 이름의 섹션에 바로 옮길 수 있다.
+Category names match portfolio-interview question categories, so update mode can move answers into the same-named section.
 
-| README 섹션 (id) | 범주 | 면접관이 확인하려는 것 | 인터뷰 없이 쓸 수 있는 것 | 인터뷰가 필요한 것 (`pending.md`) |
+| README section (id) | Category | What the interviewer checks | Writable without an interview | Needs an interview (`pending.md`) |
 |---|---|---|---|---|
-| 문제 정의와 상태 표 (`overview`) | 개요·동기 | 프로젝트를 한두 문장으로 설명할 수 있는가. 풀려는 문제가 분명한가 | 기능, 대상 사용자, 해결하는 문제 (README, 문서, 화면·API 구성에서 확인) | 왜 만들었는가, 기존 방법의 무엇이 불편했나 |
-| 만든 것과 가져다 쓴 것 (`role`) | 역할·기여도 | 팀이 한 일과 본인이 한 일을 구분하는가 | 커밋 수와 비율, 주로 고친 디렉터리·모듈, 기간 (커밋 기준) | 직책·역할명, 의사결정 참여 범위, 협업 방식 |
-| 구조와 핵심 사례 (`architecture`) | 구조·이해도 | 요청이 들어와 결과가 나갈 때까지 설명할 수 있는가 | 구성 요소, 핵심 흐름, 데이터 저장 방식, 외부 연동 (코드에서 전부 확인 가능) | 없음 |
-| 결정과 대안 (`tech`) | 기술 선택 | 요구사항 때문에 기술을 골랐는가. 대안과 트레이드오프를 아는가 | 쓰인 기술과 이 프로젝트에서 맡는 일, 버전, 쓰이는 위치 | 고른 이유, 검토한 대안, 감수한 단점 (커밋·문서에 이유가 적혀 있으면 그것은 근거) |
-| 막혔던 일 (`troubleshooting`) | 트러블슈팅 | 문제를 어떻게 발견하고 원인을 좁혀 해결했는가. 재발을 막았는가 | 수정 성격 커밋의 증상(커밋 메시지·이슈)과 변경 내용(diff), 함께 추가된 테스트 | 발견 경위, 원인을 좁힌 과정, 다른 해결책을 버린 이유 |
-| 얼마나 믿을 수 있나 (`impact`) | 성과·가치 | 결과를 측정했는가. 누구에게 어떤 가치를 줬는가 | 배포·릴리스 기록, 저장소에 남은 측정 결과(벤치마크, 리포트) | 성과 수치, 사용자 반응, 업무 시간 단축 |
-| 테스트와 증거 규칙 (`quality`) | 품질·운영 | 테스트, 배포, 모니터링, 에러 처리를 고려했는가 | 테스트 종류와 위치, CI 설정, 배포 설정, 로깅·에러 처리 방식 | 실제 장애 대응 경험, 운영 지표 |
-| 아직 모르는 것과 한계 (`retrospective`) | 회고·개선 | 스스로 한계를 아는가 | 코드의 TODO·FIXME, 열린 이슈, 문서에 적힌 제약 | "지금이라면 무엇을 바꾸겠나" |
+| Problem and status table (`overview`) | Overview and motivation | Can you explain the project in one or two sentences? Is the problem clear? | Features, target users, the problem solved (from README, docs, screens or API shape) | Why you built it, what was inconvenient in existing methods |
+| Made vs reused (`role`) | Role and contribution | Do you separate the team's work from yours? | **Which components and decisions you owned**; areas you changed; the period (from `facts.md` areas, not counts) | Job title or role name, how far you took decisions, how you collaborated |
+| Structure and key cases (`architecture`) | Structure and understanding | Can you explain a request from entry to result? | Components, core flow, data storage, external integrations (all visible in code) | None |
+| Decisions and alternatives (`tech`) | Technology choice | Did requirements drive the choice? Do you know alternatives and trade-offs? | Technologies used, their role in this project, where they appear | Why chosen, alternatives considered, accepted downsides (a reason in a commit or doc counts as evidence) |
+| Blockers (`troubleshooting`) | Troubleshooting | How did you find the problem, narrow the cause, and prevent recurrence? | Symptoms from fix-type commits and issues, the change (diff), tests added with it | How it was found, how the cause was narrowed, why other fixes were rejected |
+| How far to trust it (`impact`) | Outcome and value | Did you measure? For whom, what value? | Release records, measurement artifacts in the repository (benchmarks, reports) | Outcome numbers, user response, time saved |
+| Tests and evidence rules (`quality`) | Quality and operations | Did you consider tests, deployment, monitoring, and error handling? | Test kinds and location, CI configuration, deployment setup, logging and error handling | Real incident experience, production metrics |
+| Still unknown (`retrospective`) | Retrospective and improvement | Do you know your own limits? | TODO/FIXME related to features or structure, open issues, documented constraints | "What would you change now" |
 
-**인터뷰 없이 쓸 수 있는 것이 하나도 없는 섹션은 비워 둔다.** 마커 한 쌍만 남기면 화면에 나타나지 않는다. 그리고 `pending.md`에 그 섹션과 이유를 적는다.
+**Leave a section empty when nothing in it can be written without an interview.** Keep only the marker pair; it is invisible. Record the section and the reason in `pending.md`.
 
-## 3. 이해를 위한 배경지식 (`background`)
+## 3. Background knowledge (`background`)
 
-면접관이 이 프로젝트를 이해하려면 미리 알아야 하는 것이다. 코드에서 확인할 수 있으므로 인터뷰가 필요 없다.
+What an interviewer must know before understanding the project. Visible in code, so no interview is needed.
 
-- **도메인 용어**: 코드와 문서에 반복해서 나오는 업무 용어. 예: "정산", "SKU", "세션 리플레이".
-- **전제 기술 개념**: 이 프로젝트를 이해하는 데 필요한 개념만 고른다. 예: "이벤트 소싱", "RAG", "CRDT". 일반 교과서 설명이 아니라 이 프로젝트에서 어떻게 쓰이는지와 함께 2~3문장으로 쓴다.
-- **시스템 경계**: 무엇이 이 프로젝트 안이고 무엇이 밖인가. 외부 API, 다른 팀 시스템, 사람이 하는 일.
+- **Domain terms:** recurring business vocabulary. For example "settlement", "SKU", "session replay".
+- **Prerequisite technical concepts:** only what this project needs. For example "event sourcing", "RAG", "CRDT". Write 2 to 3 sentences about how this project uses it, not a textbook definition.
+- **System boundary:** what is inside and outside. External APIs, other teams' systems, human steps.
 
-## 4. 근거와 확인 수준 표기
+## 4. Evidence and verification levels
 
-과정 지도의 상세에는 확인 수준을 근거 링크로 붙인다. 본문에 "확인 수준: 높음" 같은 라벨을 흩뿌리지 않는다. 기준이 문서 전체에 같으면 첫머리에서 한 번 선언한다(예: "수치는 커밋 이력 기준").
+Attach the verification level to a detail as an evidence link. Do not scatter labels such as "confidence: high" through the text. When the basis is the same document-wide, declare it once at the top (for example "numbers are measured from the commit history").
 
-| 확인 수준 | 뜻 | 근거 표기 (공개 모드) | 근거 표기 (비공개 모드) |
+| Level | Meaning | Public mode notation | Showcase mode notation |
 |---|---|---|---|
-| 코드 확인 | 코드나 설정에서 직접 확인 | 파일 줄 링크 `blob/<sha>/<경로>#L10-L20` | "원본 코드 확인 (비공개)" |
-| 커밋 기준 | 커밋 이력에서 집계하거나 확인 | 커밋 링크 `commit/<sha>` 또는 `facts.md` 집계 | 커밋 수와 날짜만 |
-| 문서 기준 | 원본 README·문서에 적힌 내용 | 문서 줄 링크 | "원본 문서 기준" |
+| Code-verified | Checked directly in code or configuration | file line link `blob/<sha>/<path>#L10-L20` | "Source verified (private)" |
+| Commit-based | Aggregated or confirmed from commit history | commit link `commit/<sha>` or the `facts.md` aggregate | Only dates and areas, no counts |
+| Document-based | Stated in the original README or docs | document line link | "According to the original document" |
 
-반영 모드에서 인터뷰 결과를 넣을 때는 "본인 설명"(portfolio-interview의 `사용자 진술`)이 추가된다(`update-mode.md`).
+In update mode, "the user's statement" (portfolio-interview `user statement`) is added (`update-mode.md`).
 
-## 5. 범주별 작성 요령
+## 5. Writing notes per category
 
-### 프로젝트 소개
-- 첫 문장은 "무엇을, 누구를 위해, 어떻게"를 한 문장에 담는다.
-- 주요 기능은 3~6개. 기능마다 진입점(화면, API, 명령)을 근거로 둔다.
+### Project introduction
 
-### 만든 것과 가져다 쓴 것
-- 개인 프로젝트(작성자 1인)면 "1인 프로젝트"라고만 쓰고 산출물을 이름으로 나열한다. "직접 작성했다"류 저작 단정은 쓰지 않는다(`writing-guide.md` 27번).
-- 팀 프로젝트면 `facts.md`의 "본인 기여" 표를 쓴다. 예: "전체 412개 커밋 중 158개(38%). `api/` 커밋의 71%, `worker/` 커밋의 64% (커밋 기준)".
-- 본인 커밋을 식별하지 못했으면 이 섹션은 비우고 `pending.md`에 적는다.
+- The first sentence covers what, for whom, and how.
+- 3 to 6 main features. Each feature gets an entry point (screen, API, command) as evidence.
 
-### 동작 구조
-- 구성 요소 표(구성 요소 / 역할 / 위치) 하나와 핵심 흐름 1~3개(번호 목록)로 쓴다.
-- 흐름은 실제 호출 순서를 따른다. 단계마다 공개 모드는 파일 줄 링크를 단다.
-- 다이어그램 도구는 쓰지 않는다. 구조를 그림으로 보고 싶은 독자는 마크맵으로 간다.
+### Made vs reused
 
-### 기술 스택
-- 표(기술 / 이 프로젝트에서 맡는 일 / 근거)로 쓴다. "React — 프론트엔드"처럼 분류만 적지 말고, 이 코드에서 무엇을 하는지 쓴다.
-- 고른 이유는 근거가 있을 때만 쓴다. 근거는 커밋 메시지, ADR(아키텍처 결정 기록), 문서, 코드 주석이다. 없으면 `pending.md`로 보낸다.
+- For a solo project, write "solo project" and list artifacts by name. Do not write authorship claims such as "I wrote it myself" (`writing-guide.md` rule 27).
+- For a team project, use the `facts.md` "your areas" table: which components and decisions you owned, and which areas you changed. **Do not use commit counts or percentages**; history numbers are banned in public text (lesson 22).
+- If you cannot identify which areas are yours, leave the section empty and record it in `pending.md`.
 
-### 문제 해결 기록
-- `facts.md`의 "수정 성격 커밋"과 "fix 커밋이 몰린 파일"에서 후보를 고른다. diff를 읽고 증상과 변경 내용을 사실대로 확인할 수 있는 것만 쓴다. 보통 1~3개다.
-- 형식: 증상(커밋 메시지·이슈 기준), 변경(무엇을 어떻게 바꿨나, diff 기준), 재발 방지(같이 추가된 테스트가 있으면), 근거(커밋 링크)를 한 문단의 흐름으로 쓴다. 가설, 관측한 값, 원인, 수정, 재확인이 읽혀야 한다. 굵은 라벨 불릿 네 줄로 나열하지 않는다.
-- 경위와 이유는 비워 두고 `pending.md`에 "인터뷰 때 쓸 단서"로 커밋 해시와 함께 적는다.
+### How it works
 
-### 성과
-- 저장소에 측정 결과가 없으면 거의 항상 비워 둔다. 수치를 만들지 않는다.
+- One component table (component / role / location) and 1 to 3 core flows (numbered).
+- Flows follow the real call order. Each step gets a file line link in public mode.
+- No diagram tools. Readers who want a picture use the maps.
 
-### 품질과 운영
-- 테스트 종류(단위·통합·E2E)와 개수·위치, CI가 하는 일(빌드, 테스트, 린트, 배포), 배포 방식, 로깅·에러 처리 방식을 쓴다.
+### Technology stack
 
-### 한계와 개선 방향
-- TODO·FIXME 중 기능이나 구조에 관한 것만 고른다. 오타 수정 같은 사소한 것은 빼고, 열린 이슈와 문서에 적힌 제약을 함께 쓴다.
-- 이것을 "제가 알고 있는 한계"로 바꿔 쓰지 않는다. 본인의 인식은 인터뷰 영역이다.
+- A table (technology / role in this project / evidence). Do not write only a category such as "React — frontend"; say what it does in this code.
+- State why only with evidence: a commit message, an ADR, a document, a code comment. Otherwise send it to `pending.md`.
 
-## 6. 쓰면 안 되는 문장
+### Troubleshooting
 
-| 쓰지 말 것 | 이유 | 대신 |
+- Choose candidates from `facts.md` fix-type commits and hot files. Read the diff and keep only what you can state as fact. Usually 1 to 3.
+- Shape: symptom (from the commit or issue), change (what changed, from the diff), prevention (tests added with it), evidence (commit link), in one flowing paragraph. The hypothesis, observed value, cause, fix, and re-check must be readable. Do not use four bold-label bullets.
+- Leave the background and reason empty and record the commit hash as a hint in `pending.md`.
+
+### Outcomes
+
+- Without measurement artifacts in the repository, leave it empty almost always. Never invent numbers.
+
+### Quality and operations
+
+- Test kinds (unit, integration, E2E), count and location, what CI does (build, test, lint, deploy), deployment method, logging and error handling.
+
+### Limits and improvements
+
+- Choose TODO/FIXME related to features or structure. Skip typos. Include open issues and documented constraints.
+- Do not rewrite this as "the limits I know". Your awareness is interview material.
+
+## 6. Sentences not to write
+
+| Do not write | Why | Instead |
 |---|---|---|
-| "성능을 크게 개선했습니다" | 측정 근거가 없다 | 비워 두고 `pending.md` |
-| "확장성을 고려해 마이크로서비스로 설계했습니다" | 이유는 인터뷰 영역이다 | "서비스 3개(`api`, `worker`, `notifier`)로 나뉘어 메시지 큐로 통신합니다" |
-| "팀을 이끌며 핵심 기능을 개발했습니다" | 리드 여부는 커밋으로 알 수 없다 | 커밋 기준 기여 비율과 영역 |
-| "다양한 기술을 활용했습니다" | 내용이 없다 | 기술마다 맡은 일 |
-| "(인터뷰 후 작성 예정)" | 미완성으로 보인다 | 섹션을 비우고 `pending.md` |
+| "Improved performance significantly" | No measurement | Leave empty and put it in `pending.md` |
+| "Designed microservices for scalability" | The reason is interview material | "Three services (`api`, `worker`, `notifier`) communicate through a message queue" |
+| "Led the team and built the core features" | Leadership cannot be derived from commits | Components and decisions you owned |
+| "Used various technologies" | No content | What each technology does |
+| "(to be written after the interview)" | Reads as unfinished | Empty section plus `pending.md` |
+| "158 of 412 commits (38%)" | History numbers are banned in public text (lesson 22) | The components and decisions you owned |

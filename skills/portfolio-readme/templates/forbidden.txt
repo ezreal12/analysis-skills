@@ -1,9 +1,9 @@
-# 쓰지 않기로 한 내용. 한 줄에 정규식 하나, 뒤에 ' # 이유'.
-# 실행 처음에 사용자가 말한 주제와 문장으로 만들고, 검증에서 같은 내용을 다른 말로 쓴 곳이 나오면 규칙을 더한다.
-# 날짜만으로는 이야기가 아니다. 이야기를 말하는 단어를 중심으로 쓴다.
-# 사용자가 정한 것이 없으면 이 파일은 비워 두고 스킬 1단계의 확인 질문에서 "없음"을 기록한다.
+# Forbidden topics: one regular expression per line, then " # " and the reason.
+# Lines starting with # are comments. Matching is case-insensitive.
+# Write rules around the story, not around a date. Example:
+#   AI|Claude|Copilot|agent # AI tool use is not disclosed
+#   failed attempt in (that period) # the failure story is excluded
+#   copyright # no copyright sentence in the introduction
 #
-# 예시 (지우고 쓴다)
-# Claude|Copilot|에이전트|프롬프트 # AI 도구 사용을 밝히지 않기로 했다
-# 9월.{0,30}(실패|피벗|원인) # 실패한 시도의 이야기를 쓰지 않기로 했다
-# 저작권 문제|상용 게임 # 소개 문장에 저작권 얘기를 넣지 않기로 했다
+# A hit is a candidate: a person decides whether it really tells the forbidden story.
+# A hit cannot be left unresolved. Add a rule every time a reviewer finds a new wording.

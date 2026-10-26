@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge the structure-map guide with the per-file detail branch (public mode only).
+"""Merge the structure-map guide with the per-file detail branch (public mode).
 
 Usage:
   python build_structure_map.py --guide maps/structure-guide.md \
@@ -7,16 +7,19 @@ Usage:
       --repo-url https://github.com/<owner>/<repo> --ref <commit sha> \
       --out maps/structure.md
 
---detail is the output of analysis-md-markmap's prepare_mindmap_md.py, after the
-labels were edited and verify_mindmap_counts.py printed OK. Its headings move one
-level down so they sit under the guide section that holds the marker line
-<!-- portfolio-readme:module-detail -->.
+--detail is the output of analysis-md-markmap's prepare_mindmap_md.py after the labels
+were edited and verify_mindmap_counts.py printed OK. Its headings move one level down so
+they sit under the guide section that holds the marker line
+<!-- portfolio-readme:module-detail -->. The inserted branch is wrapped in
+generated-start/generated-end markers; that region is exempt from node-shape rules but
+not from public-text rules.
 
-Absolute paths under --source-root become repo-relative, the root alone becomes
---repo-url, and every file node's "경로" detail becomes a link to that file at --ref.
+Absolute paths under --source-root become repository-relative, the root alone becomes
+--repo-url, and every file node's Path detail becomes a link to that file at --ref.
 No other text is changed.
+
 Exit code 1 if the marker is missing, --source-root is not the clone's top folder, a
-file path is not a tracked file of that clone, or a local path is left in the output.
+file path is not tracked in that clone, or a local path is left in the output.
 """
 import argparse
 import re
@@ -26,98 +29,119 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
 MARKER = "<!-- portfolio-readme:module-detail -->"
-PATH_DETAIL = re.compile(r"^(\s*)> - \*\*경로\*\*: `([^`]+)`\s*$")
+GENERATED_START = "<!-- portfolio-readme:generated-start -->"
+GENERATED_END = "<!-- portfolio-readme:generated-end -->"
+PATH_DETAIL = re.compile(r"^(\s*)> - \*\*Path\*\*: `([^`]+)`\s*$")
 HEADING = re.compile(r"^(#{1,5}) ")
-HOME_PATH = re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s]+|(?<![\w.])/(?:Users|home)/[^/\s]+", re.I)
+HOME_PATH = re.compile(
+    r"(?<![A-Za-z])[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s]+|(?<![\w.])/(?:Users|home)/[^/\s]+",
+    re.I,
+)
+FRONT_KEYS = ("title:", "description:", "analysis_format:", "target_root:")
 
 
 def relative(path_text, root):
-    p = Path(path_text)
     try:
-        return PurePosixPath(p.resolve().relative_to(root)).as_posix()
+        return PurePosixPath(Path(path_text).resolve().relative_to(root)).as_posix()
     except ValueError:
         return None
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--guide", required=True)
-    ap.add_argument("--detail", required=True)
-    ap.add_argument("--source-root", required=True)
-    ap.add_argument("--repo-url", required=True)
-    ap.add_argument("--ref", required=True)
-    ap.add_argument("--out", required=True)
-    a = ap.parse_args()
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--guide", required=True)
+    parser.add_argument("--detail", required=True)
+    parser.add_argument("--source-root", required=True)
+    parser.add_argument("--repo-url", required=True)
+    parser.add_argument("--ref", required=True)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
 
-    root = Path(a.source_root).resolve()
-    top = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel"],
-                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+    root = Path(args.source_root).resolve()
+    top = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
     if top.returncode != 0 or Path(top.stdout.strip()).resolve() != root:
         sys.exit(f"--source-root must be the top folder of the original clone: {root}")
-    tracked = set(subprocess.run(["git", "-C", str(root), "-c", "core.quotepath=off", "ls-files"],
-                                 capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.splitlines())
-    base = a.repo_url.rstrip("/") + "/blob/" + a.ref + "/"
-    guide = Path(a.guide).read_text(encoding="utf-8").split("\n")
-    detail = Path(a.detail).read_text(encoding="utf-8").split("\n")
+    tracked = set(
+        subprocess.run(
+            ["git", "-C", str(root), "-c", "core.quotepath=off", "ls-files"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        ).stdout.splitlines()
+    )
+    base = args.repo_url.rstrip("/") + "/blob/" + args.ref + "/"
+    guide = Path(args.guide).read_text(encoding="utf-8").split("\n")
+    detail = Path(args.detail).read_text(encoding="utf-8").split("\n")
 
-    marks = [i for i, ln in enumerate(guide) if ln.strip() == MARKER]
+    marks = [index for index, line in enumerate(guide) if line.strip() == MARKER]
     if len(marks) != 1:
         sys.exit(f"guide must contain the marker line exactly once: {MARKER} (found {len(marks)})")
 
-    # Any spelling of the source root inside running text: C:\a\b, C:/a/b, either case.
     root_variants = {str(root), root.as_posix()}
     root_re = re.compile(
-        "(" + "|".join(re.escape(v) for v in sorted(root_variants, key=len, reverse=True)) + r")[\\/]([^\s`'\")\]|]+)",
+        "(" + "|".join(re.escape(value) for value in sorted(root_variants, key=len, reverse=True))
+        + r")[\\/]([^\s`'\")\]|]+)",
         re.I,
     )
-    bare_root_re = re.compile("|".join(re.escape(v) for v in sorted(root_variants, key=len, reverse=True)), re.I)
+    bare_root_re = re.compile(
+        "|".join(re.escape(value) for value in sorted(root_variants, key=len, reverse=True)), re.I
+    )
 
     out, linked, outside = [], 0, []
     seen_heading = False
-    for ln in detail:
-        if not seen_heading and ln.startswith(("title:", "description:")):
-            continue  # front-matter lines kept by prepare_mindmap_md.py; the guide has its own
-        if ln.startswith("# "):
-            seen_heading = True
-            continue  # document title; the guide section heading replaces it
-        m = HEADING.match(ln)
-        if m:
-            seen_heading = True
-            out.append("#" + ln)
+    for line in detail:
+        if not seen_heading and (line.startswith(FRONT_KEYS) or line.strip() == "---"):
             continue
-        m = PATH_DETAIL.match(ln)
-        if m:
-            rel = relative(m.group(2), root)
+        if line.startswith("# "):
+            seen_heading = True
+            continue
+        match = HEADING.match(line)
+        if match:
+            seen_heading = True
+            out.append("#" + line)
+            continue
+        match = PATH_DETAIL.match(line)
+        if match:
+            rel = relative(match.group(2), root)
             if rel is None or rel not in tracked:
-                outside.append(m.group(2))
-                out.append(ln)
+                outside.append(match.group(2))
+                out.append(line)
                 continue
-            out.append(f"{m.group(1)}> - **경로**: [{rel}]({base}{quote(rel)})")
+            out.append(f"{match.group(1)}> - **Path**: [{rel}]({base}{quote(rel)})")
             linked += 1
             continue
-        ln = root_re.sub(lambda mm: mm.group(2).replace("\\", "/"), ln)
-        out.append(bare_root_re.sub(a.repo_url.rstrip("/"), ln))  # the root alone, e.g. "경로 접두사는 <root>"
+        line = root_re.sub(lambda m: m.group(2).replace("\\", "/"), line)
+        out.append(bare_root_re.sub(args.repo_url.rstrip("/"), line))
 
-    merged = guide[: marks[0]] + out + guide[marks[0] + 1:]
-    Path(a.out).write_text("\n".join(merged), encoding="utf-8")
+    merged = (
+        guide[: marks[0]]
+        + [GENERATED_START]
+        + out
+        + [GENERATED_END]
+        + guide[marks[0] + 1 :]
+    )
+    Path(args.out).write_text("\n".join(merged), encoding="utf-8", newline="\n")
 
-    def has_local(ln):
-        low = ln.lower()
-        return HOME_PATH.search(ln) or any(v.lower() in low for v in root_variants)
+    def has_local(line):
+        low = line.lower()
+        return bool(HOME_PATH.search(line)) or any(value.lower() in low for value in root_variants)
 
-    left = [(i + 1, ln.strip()[:120]) for i, ln in enumerate(merged) if has_local(ln)]
-    print(f"wrote {a.out}: {linked} file nodes linked to {base}")
+    left = [(index + 1, line.strip()[:120]) for index, line in enumerate(merged) if has_local(line)]
+    print(f"wrote {args.out}: {linked} file nodes linked to {base}")
     bad = False
     if outside:
         bad = True
         print(f"ERROR: {len(outside)} path(s) not tracked in --source-root (wrong analysis target?):")
-        for p in outside[:20]:
-            print("  ", p)
+        for path in outside[:20]:
+            print("  ", path)
     if left:
         bad = True
         print(f"ERROR: {len(left)} line(s) still contain a local absolute path:")
-        for n, t in left[:20]:
-            print(f"   line {n}: {t}")
+        for number, text in left[:20]:
+            print(f"   line {number}: {text}")
     if linked == 0:
         bad = True
         print("ERROR: no file node was linked. Is --detail the prepare_mindmap_md.py output?")

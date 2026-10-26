@@ -1,97 +1,97 @@
-# 비공개 프로젝트 공개 기준
+# Disclosure bar for non-public projects
 
-소스 코드를 공개할 수 없는 프로젝트(회사 내부 프로젝트, 저작권 문제가 있는 개인 프로젝트)를 문서 전용 repo로 공개할 때 읽는다.
+Read this when publishing a project whose source cannot be shared (an internal company project, or a personal project with copyright constraints) as a documentation-only repository.
 
-**기준**: 사용자가 정한 대로 "소스 코드는 공개하지 않고, 동작 원리를 이해할 수 있을 만큼만" 공개한다. 기업이 쇼케이스, 기술 발표, 논문에서 내부 프로젝트를 설명하는 수준이다. 독자는 시스템이 어떻게 동작하는지 이해할 수 있어야 하지만, 이 문서만으로 원본을 다시 만들거나 내부 시스템에 접근할 단서를 얻으면 안 된다.
+**Bar:** the user's rule is "do not publish source code; publish only enough to understand how it works." This is the level at which a company describes an internal project in a showcase, a talk, or a paper. A reader must understand how the system works, but this document alone must not let them rebuild it or gain a clue for accessing internal systems.
 
-## 1. 공개 / 비공개 구분
+## 1. Publish / do not publish
 
-| 공개한다 | 공개하지 않는다 |
+| Publish | Do not publish |
 |---|---|
-| 풀려는 문제, 목표, 공개 가능한 성과 | 소스 코드, 코드 인용, 원본과 같은 줄 |
-| 구성 요소 단위의 아키텍처와 데이터 흐름 | 파일 경로, 파일 이름, 디렉터리 구조 |
-| 알고리즘과 설계 원리(서술, 단계 목록) | 함수·클래스·변수 이름 같은 내부 식별자 |
-| 사용한 공개 기술(언어, 프레임워크, 오픈소스, 클라우드 서비스 종류) | 설정값, 비밀값, 내부 URL·IP·호스트 이름, 계정 이름 |
-| 데이터의 종류와 개념 모델("주문은 여러 결제 시도를 가진다") | DB 스키마 원문(DDL), 테이블·컬럼 이름, 실제 데이터 예시 |
-| 커밋 기준 기여 비율과 기간 | 원본 repo URL, 내부 이슈 번호, 동료 이름 |
-| 사용자가 허락한 실명(회사명 등) | 허락하지 않은 실명 → `denylist.txt` |
+| The problem, the goal, and publishable outcomes | Source code, code excerpts, lines identical to the source |
+| Component-level architecture and data flow | File paths, file names, directory structure |
+| Algorithms and design principles (description, step lists) | Internal identifiers such as function, class, and variable names |
+| Public technologies used (language, framework, open source, cloud service type) | Configuration values, secrets, internal URLs, IPs, host names, account names |
+| Data kinds and conceptual models ("an order has several payment attempts") | Raw DB schema (DDL), table and column names, real data examples |
+| Contribution ratio and period measured from commits | The source repository URL, internal issue numbers, colleague names |
+| Real names the user allowed (company name, etc.) | Any real name not allowed → `denylist.txt` |
 
-판단하기 어려운 항목은 공개하지 않는 쪽으로 정하고, 보고할 때 "공개 여부를 사용자가 정할 항목"으로 알린다.
+When a decision is hard, choose not to publish and report it as "a decision for the user".
 
-## 2. 가공 예시
+## 2. Rewrite examples
 
-| 원본 (분석 문서에 있는 것) | 공개 문서에 쓰는 것 |
+| In the analysis document | In the public document |
 |---|---|
-| `OrderService.retryPayment()`가 3회까지 지수 백오프로 재시도 (`src/order/OrderService.java:120-160`) | 결제 실패 시 주문 서비스가 대기 시간을 두 배씩 늘리며 정해진 횟수만큼 재시도한다 |
-| `> if (attempt > MAX_RETRY) throw new PaymentFailedException(...)` | (코드 인용 삭제. 위 서술로 충분하다) |
-| `config/prod.yml`의 `kafka.bootstrap: 10.2.3.4:9092` | 서비스 사이 메시지는 Kafka로 주고받는다 |
-| `ACME-MES 연동 모듈` (사용자가 실명 비공개 지정) | 사내 생산관리 시스템 연동 모듈 |
-| `services/`, `batch/`, `admin-web/` 세 디렉터리 | 구성 요소 세 개: API 서비스, 배치 처리기, 관리자 웹 |
-| 줄 링크 근거 | "원본 코드 확인 (비공개)" |
+| `OrderService.retryPayment()` retries three times with exponential backoff (`src/order/OrderService.java:120-160`) | When payment fails, the order service retries a fixed number of times with a doubling wait |
+| `> if (attempt > MAX_RETRY) throw new PaymentFailedException(...)` | (Delete the code excerpt. The sentence above is enough.) |
+| `kafka.bootstrap: 10.2.3.4:9092` in `config/prod.yml` | Services exchange messages through Kafka |
+| `ACME-MES integration module` (the user excluded the real name) | The module that integrates with the internal production-management system |
+| Three directories `services/`, `batch/`, `admin-web/` | Three components: API service, batch processor, admin web |
+| Line link to the source | "Source verified (private)" |
 
-**의사코드**: 알고리즘을 설명하는 데 꼭 필요할 때만 3~8단계의 번호 목록으로 쓴다. 원본 코드의 줄 구조, 변수 이름, 분기를 그대로 옮긴 의사코드는 언어만 바꾼 코드이므로 쓰지 않는다.
+**Pseudocode:** use a 3 to 8 step numbered list only when the algorithm needs it. Pseudocode that copies the source line structure, variable names, and branches is code in another language; do not write it.
 
-## 3. 금지어 목록 (`denylist.txt`)
+## 3. Denylist (`denylist.txt`)
 
-1단계에서 받은 실명 공개 범위로 만든다. 한 줄에 하나씩 쓰고, `#`으로 시작하는 줄은 주석이다.
+Build it from the real-name scope collected in `[[step:input]]`. One entry per line; `#` starts a comment.
 
 ```
-# 회사·고객사·내부 시스템 실명 (공개 비허용)
-<회사 이름>
-<고객사 이름>
-<내부 시스템 이름>
-# 원본 repo 식별
-<원본 repo 이름>
-<원본 org 이름>
+# Company, client, and internal system names that must not be published
+<company name>
+<client name>
+<internal system name>
+# Source repository identity
+<source repository name>
+<source organization name>
 ```
 
-- 대소문자 변형과 한글·영문 표기를 모두 넣는다. 예: "에이크미", "Acme", "ACME".
-- 원본 repo 이름과 org 이름은 사용자가 허락하지 않았으면 항상 넣는다.
-- 분석하다 새로 발견한 내부 이름(서버 이름, 내부 서비스 이름)도 추가하고 보고할 때 알린다.
+- Include case variants and both native and English spellings.
+- Always include the source repository and organization name unless the user allowed them.
+- Add internal names discovered during analysis (server names, internal services) and report them.
 
-## 4. 유출 검사 결과 처리 (`check_public_leak.py`)
+## 4. Leak-check results (`check_public_leak.py`)
 
-| 종류 | 등급 | 처리 |
+| Kind | Level | Handling |
 |---|---|---|
-| `copied-line` 원본과 같은 줄 | 오류 | 서술로 바꾼다 |
-| `copied-run` 원본과 같은 단어 12개 이상이 연속 | 오류 | 서술로 바꾼다. 원본 문서 문장을 옮긴 경우도 해당한다 |
-| `code-file` 코드·설정 파일이 들어 있음 | 오류 | 파일을 뺀다 |
-| `secret` 키·토큰·비밀번호처럼 보이는 값 | 오류 | 지운다 |
-| `internal-addr` 사설 IP, 내부 호스트 | 오류 | 지운다 |
-| `local-path` 로컬 절대 경로 | 오류 | 지운다 |
-| `denied-term` 금지어 | 오류 | 일반 명칭으로 바꾼다 |
-| `file-name` 원본 파일 이름 | 경고 | 구성 요소 이름으로 바꾼다 |
-| `identifier` 원본에 정의된 식별자 | 경고 | 역할 서술로 바꾼다. 공개 라이브러리 이름처럼 공개해도 되는 것만 남긴다 |
-| `source-host` 원본에 나온 호스트 | 경고 | 공개 서비스(예: `api.openai.com`)면 둔다. 내부 서비스면 지운다 |
-| `email` 이메일 | 경고 | 지운다. 본인 연락처를 일부러 넣은 경우만 남긴다 |
+| `copied-line` line identical to the source | error | rewrite as description |
+| `copied-run` 12 or more consecutive identical words | error | rewrite. Copied document sentences also count |
+| `code-file` a code or configuration file is present | error | remove the file |
+| `secret` a value that looks like a key, token, or password | error | delete |
+| `internal-addr` private IP or internal host | error | delete |
+| `local-path` absolute local path | error | delete |
+| `denied-term` a denied term | error | replace with a generic name |
+| `file-name` a source file name | warning | replace with a component name |
+| `identifier` an identifier defined in the source | warning | describe the role; keep only public library names |
+| `source-host` a host that appears in the source | warning | keep public services; remove internal ones |
+| `email` an email address | warning | delete unless the user deliberately published their contact |
 
-- 경고를 그대로 두기로 했으면 그 문자열을 `<작업 폴더>/leak-allow.txt`에 적고 `--allow`로 넘긴다. 그 이유는 보고할 때 알린다.
-- 검사는 HTML도 읽는다. markmap HTML은 글자를 HTML 엔티티로 바꿔 저장하므로 스크립트가 풀어서 검사한다. 스타일 블록, 라이브러리 스크립트, 한글이 없는 코드 모양의 줄은 건너뛴다(d3·markmap 보일러플레이트가 원본의 웹 파일과 같은 줄이어서 오탐을 100건 넘게 냈다). 그래서 마크맵 원본 md(`maps/`)를 반드시 함께 검사 대상에 넣는다. HTML 안의 영어 코드 줄은 이 검사로 잡히지 않는다.
-- 검사를 통과했다고 안전한 것은 아니다. 스크립트는 같은 문자열만 찾는다. 원본 구조를 그대로 묘사한 문장처럼 의미상 유출은 직접 읽어서 판단한다.
+- To keep a warning, add the string to `<work folder>/leak-allow.txt` and pass `--allow`; report the reason.
+- The check also reads HTML. A markmap page stores text as HTML entities, so the script decodes them. It skips style blocks, library scripts, and code-looking lines with no letters (d3 and markmap boilerplate produced more than 100 false positives against an original web file). That is why the map sources in `maps/` must be checked too. English code lines inside HTML are not caught.
+- Passing the check does not mean the document is safe. The script matches strings only; a paragraph that reproduces the source structure is a meaning-level leak. Read the result.
 
-## 5. 나중에 영상이나 이미지를 넣을 때
+## 5. Adding a video or screenshot later
 
-반영 모드에서 실행 영상이나 화면 이미지를 받으면, 화면에 다음이 보이는지 사용자에게 확인한다. 에이전트가 영상 내용을 직접 확인할 수 없으면 확인할 수 없다고 말하고 사용자에게 맡긴다.
+In update mode, when the user provides a demo video or screen image, confirm with the user whether any of the following is visible. If the agent cannot view the video, say so and hand the check to the user.
 
-- 내부 URL, 사내 시스템 이름, 고객 데이터, 동료 이름, 소스 코드 화면
+- Internal URLs, internal system names, customer data, colleague names, source code on screen.
 
-## 6. 사용자가 쓰지 않기로 한 내용
+## 6. Content the user excluded
 
-1단계에서 사용자에게 "공개 문서에서 말하지 않을 주제나 문장"을 묻는다(AI 도구 사용, 실패한 시도, 법적으로 민감한 소개 문장, 우회로 읽힐 수 있는 방법 등). 답을 `forbidden.txt`(정규식과 이유)로 옮기고 `scripts/check_forbidden.py`로 매번 점검한다.
+1. In `[[step:input]]`, ask "which topics or sentences must not be published?" (AI tool use, failed attempts, legally sensitive introduction sentences, methods that read as a bypass). Move the answer into `forbidden.txt` (regular expressions with reasons) and check it with `scripts/check_forbidden.py` every time.
+2. **Block the story, not the date.** "2026-09-22 to 09-29" is a work-date notation, not a story. Block "the change in that period caused this" style narrative. Removing only the month name and keeping the same story is a common relapse.
+3. **Do not hide reality with softer wording.** Rewriting "moved and refactored the environment" when that is not what happened is a lie. Do not write it, or disclose that it is not covered.
+4. **Do not stay silent; disclose.** Where the excluded content changes the reader's understanding (for example, a modified client was used), write "this document does not cover X". Never write a contradicting sentence.
+5. **No authorship claims.** If AI tool use is not disclosed, do not write "I built it myself", "I verified it myself", or "on my own". Commit co-author trailers and commit messages are public records and follow the same decision. Commits already pushed cannot be changed without rewriting history; report the fact to the user.
+6. When reviewer D finds a new way of saying the same thing, add it to `forbidden.txt`.
 
-- **날짜가 아니라 이야기를 막는다.** "9월 22~29일" 같은 작업일 표기는 이야기가 아니다. 막을 것은 "그 기간의 변경이 원인이 됐다" 같은 서사다. 월 이름만 남기고 같은 이야기를 쓰는 재발이 흔하다.
-- **완화 표현으로 실제를 덮지 않는다.** 금지 주제를 피하려고 "환경을 옮기고 정비했다"처럼 실제와 다른 순한 문장을 만들면 거짓이다. 쓰지 않거나, 쓰지 않았다고 밝힌다.
-- **침묵하지 말고 밝힌다.** 말하지 않기로 한 내용이 독자의 이해를 바꾸는 곳(예: 클라이언트를 수정했다는 사실)에서는 "~는 이 문서에서 다루지 않습니다"를 쓴다. 모순되는 문장("건드리지 않았다")은 쓰지 않는다.
-- **저작 단정을 쓰지 않는다.** AI 도구 사용을 밝히지 않기로 했다면 "직접 만들었다", "직접 확인해 썼다", "혼자 힘으로" 같은 문장을 쓰지 않는다. 커밋의 공동 작성자 줄과 커밋 메시지도 공개 기록이므로 같은 결정을 따른다. 이미 push된 커밋은 이력을 고치지 않고는 바꿀 수 없으니, 사용자에게 사실만 알린다.
-- 리뷰어(D)가 새로운 우회 표현을 찾으면 그 말을 `forbidden.txt`에 더한다.
+## 7. Depth for risky descriptions
 
-## 7. 위험할 수 있는 서술의 깊이
+The following can read as a bypass or unlock method once the order is complete. Ask the user "is this level acceptable?" before writing; without an explicit yes, report only the outcome.
 
-다음은 순서가 갖춰지면 우회 방법이나 해제 방법으로 읽힐 수 있다. 쓰기 전에 사용자에게 "이 수준으로 써도 되는가"를 묻고, 확답이 없으면 결과만 쓴다(예: "스크립트 4,369개 중 4,365개를 읽을 수 있는 소스로 복원했다").
+- Steps for breaking a protection or encryption, or for reversing obfuscation.
+- The modification made to a tampered client.
+- Interception setup (domain, port, certificate, rooting) collected in one document.
+- A cluster of tool names (decompile, hooking, rooting) with no explanation of use. Unexplained tool names also read as posturing.
+- Protocol formats and client timeout values used for compatibility, unless the story needs them; otherwise write "within tens of seconds".
 
-- 보호 장치나 암호화를 푸는 단계, 난독화를 되돌리는 방법, 변조한 클라이언트의 수정 내용
-- 접속을 가로채는 구성(도메인, 포트, 인증서, 루팅)을 한 문서에 모아 쓴 경우
-- 디컴파일, 후킹, 루팅 같은 도구 이름을 묶어 나열한 경우. 쓰임이 설명되지 않은 도구 이름은 허세로도 읽히므로 쓰지 않는다.
-- 프로토콜 형식과 클라이언트 제한 시간처럼 호환 구현에 쓰이는 값. 이야기를 살리는 데 꼭 필요하지 않으면 "수십 초 안에"로 뭉갠다.
-
-법률 판단은 이 스킬의 일이 아니다. 판단이 필요한 항목은 보고서의 판단 목록에 올려 사용자가 결정하게 한다.
+Legal judgment is not this skill's job. Put anything that needs it on the decision list for the user.

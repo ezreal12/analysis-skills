@@ -1,15 +1,17 @@
-# 사실 원장
+# Facts ledger
 
-README와 마크맵에 쓰는 숫자와 단정은 이 표의 값만 쓴다. 문서에서 값을 고칠 때는 먼저 이 표를 고치고, 사실 원장 검사로 모든 문서를 다시 대조한다.
+The only source for numbers and claims used in the README and both maps. One row per fact.
 
-- 확정 표기: 문서에 쓸 문구. 파일별로 몇 번 나오는지 센다.
-- 틀린 표기: 초안이나 검증에서 발견된 잘못된 값과 표현. `;`로 나누고, 정규식은 `re:`로 시작한다. 하나라도 나오면 오류다.
-- 근거: 값을 얻은 명령이나 문서. 다시 세어 볼 수 있어야 한다.
-- 세는 단위가 다른 값(모듈 수와 묶음 수, 정적 집계와 실행 결과)은 서로 다른 행으로 적고 단위를 문구에 넣는다.
-
-| 키 | 확정 표기 | 틀린 표기 | 근거 |
+| Key | Confirmed wording | Wrong wordings | Evidence |
 |---|---|---|---|
-| 작업일 수 | {{N일}} | {{잘못 센 기간 표기}} | {{작업일 수를 센 명령}} |
-| 커밋 수 | {{N개}} | {{...}} | `git rev-list --count <기준 브랜치>` |
-| {{도구 도입 시점}} | {{N번째 커밋}} | {{잘못 센 값}} | `git rev-list --count <sha>` |
-| {{테스트 재실행 결과}} | {{날짜, 환경, 통과/실패/오류/건너뜀}} | {{이전 커밋 메시지의 통과 수}} | 이번 실행 출력 |
+| Example: tool introduction point | commit 92 | commit 101; commit 100; re:10[0-9] | `git rev-list --count <sha>` |
+| Example: restored sources | 4,365 of 4,369 entries | 4,369 of 4,369 | `<command>` |
+
+Rules:
+
+- **Confirmed wording** is the exact text the documents must use. `check_ledger.py` counts it per file, so a fact missing from one document is visible.
+- **Wrong wordings** are variants that must never appear, separated by `;`. A variant starting with `re:` is a regular expression. Any hit is an error.
+- **Evidence** is the command or source that produced the value. Never copy a value from another document.
+- Values with different units get different rows.
+- A number that is not in this table must not appear in any document.
+- A claim that cannot be verified is recorded as `Unverified` in the documents, not invented here.

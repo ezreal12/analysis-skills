@@ -1,4 +1,4 @@
-# 세션 기록과 캐시는 커밋하지 않는다
+# Session logs and caches are never committed.
 runs/
 __pycache__/
 *.pyc

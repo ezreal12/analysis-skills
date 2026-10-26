@@ -1,141 +1,153 @@
 ---
 name: analysis-md-writer
-description: 임의의 프로젝트(코드, 설정, 문서, 바이너리 등 어떤 성격이든)의 파일들을 전부 읽고, 파일별로 "핵심 — 꼭 알아야 할 내용"(문단 단위 설명)과 "세부 내용"(접힌 토글)으로 나눈 분석 Markdown 문서를 작성한다. 사용자가 "이 프로젝트를 md로 정리", "핵심/세부로 나눠서 분석 문서", "소스 해석 md", "분석 문서 작성"처럼 요청하거나 이 스킬을 직접 언급하면 사용한다. 마크맵 변환은 별도 스킬(analysis-md-markmap)이 담당한다.
+description: Use when you need a file-by-file analysis Markdown document for any project, including code, configuration, documentation, or binaries, with a "Core" paragraph section and collapsed detail toggles per file. Triggers include "write an analysis md", "core and detail breakdown", "source walkthrough document", or naming this skill. Markmap conversion belongs to analysis-md-markmap.
 ---
 
-# 분석 Markdown 문서 작성
+# Analysis Markdown Writer
 
-이 스킬은 대상 프로젝트의 **모든 파일 내용을 빠짐없이** 읽고, 사람이 실제로 이해할 수 있는 설명 문서를 쓴다. 결과물은 `templates/analysis-template.md`의 구조를 따른다. 템플릿은 예시가 아니라 **그대로 채워 넣을 골격**이다.
+This skill reads **every file** of the target project and writes a document a human can actually learn from. The output follows `templates/analysis-template.md` and the format contract in `references/format.md`. The template is a skeleton to fill in, not an example to imitate.
 
-## 언제 쓰지 않는가
+## When not to use
 
-- 한두 줄짜리 질문이나 단일 함수 설명 요청 (그냥 답하면 된다)
-- 사용자가 md가 아니라 다른 형식(표, 보고서, 마크맵)을 원할 때 — 마크맵은 `analysis-md-markmap` 스킬로 넘긴다.
+- One-line questions or a single function explanation (just answer them).
+- The user wants a table, a report, or a mind map instead of Markdown. A mind map is `analysis-md-markmap`.
 
-## 작업 절차
+## Procedure
 
-### 1. 범위와 단위 확정
+### 1. Fix the scope and the analysis unit
 
-#### 1-1. 대상 경로 결정
+#### 1-1. Target path
 
-사용자가 경로를 명시했으면 그것이 대상이다. 명시하지 않았으면 아래 순서에서 처음 확정되는 하나를 쓴다.
+If the user named a path, that is the target. Otherwise use the first of these that is settled:
 
-1. 사용자가 지시한 파일·폴더·저장소
-2. 이 세션의 작업 디렉터리
-3. 사용자가 후보를 여러 개 제시한 경우 — 사용자에게 하나를 고르게 한다
+1. The file, folder, or repository the user pointed at.
+2. The session working directory.
+3. If the user offered several candidates, ask the user to pick one.
 
-**대상으로 삼지 않는 것**
+**Never target:**
 
-- 이 스킬이 들어 있는 폴더와 그 상위 저장소
-- 스킬 문서나 README에 예시로 적힌 경로
-- 같은 작업 공간에 나란히 놓인 다른 저장소
-- 이전 작업에서 쓰다 남긴 폴더
+- The folder this skill lives in, or the repository above it.
+- A path that appears only as an example in a skill or a README.
+- A different repository sitting next to the target in the same workspace.
+- A folder left over from earlier work.
 
-대상이 git 저장소이면 대상 루트는 `git -C <대상> rev-parse --show-toplevel`이 가리키는 경로다. git 저장소가 아니면 대상 폴더 자체가 루트다. **스킬 파일이 놓인 위치는 대상 결정에 쓰지 않는다.**
+For a git repository, the target root is the path returned by `git -C <target> rev-parse --show-toplevel`. Otherwise the target folder itself is the root. **The location of this skill is never an input to this decision.**
 
-#### 1-2. 출력 경로와 분석 단위
+#### 1-2. Output path and analysis unit
 
-- 출력은 `<대상 루트>/agent-guidance/<대상이름>-analysis.md`로 정한다. `agent-guidance/` 폴더가 대상 루트에 없으면 새로 만들지 않고 대상 루트에 쓴다. 사용자가 다른 위치를 말하면 그곳을 쓴다.
-- **분석 단위**(단계, 계층, 모듈, 흐름 중 무엇으로 묶을지)를 정한다. 대상의 성격에 맞춰라. 예: 웹 앱이면 "라우팅 → 상태 → 렌더링", 라이브러리면 "공개 API → 내부 구현 → 테스트", 문서 모음이면 "주제별 장". 단위가 불분명하면 한 번만 질문하고, 답이 없으면 디렉터리 구조 기준으로 정한다.
-- 원문 언어를 따른다. 사용자가 한국어로 말했으면 설명은 한국어, 식별자와 원문 인용은 원래 언어 그대로.
+- Write to `<target root>/agent-guidance/<target-name>-analysis.md`. **Create `agent-guidance/` if it does not exist.** Never fall back to writing in the repository root: an analysis file there is easy to commit by accident.
+- Choose the **analysis unit**: the grouping used for stages (steps, layers, modules, flows). Fit it to the target. For example: a web app → routing, state, rendering; a library → public API, internals, tests; a document set → chapters. If the unit is unclear, ask once; if there is no answer, group by directory structure.
+- Follow the language the user writes in. Keep identifiers and quotations verbatim.
 
-#### 1-3. 근거를 밝히고 확인을 받는다
+#### 1-3. State the evidence and get confirmation
 
-아래 세 가지를 사용자에게 알리고 확인을 받는다. **확인 전에는 파일을 읽지 않는다.**
+Tell the user these three things and wait for confirmation. **Do not read files before confirmation.**
 
-- 대상 경로 (절대 경로)
-- 그 경로를 고른 근거 (사용자 지정 / 세션 작업 디렉터리 / git 원격처럼 실제로 확인한 것)
-- 출력 파일 경로
+- The target path (absolute).
+- Why that path: what you actually checked (the user named it, the session working directory, a git remote).
+- The output file path.
 
-대상을 잘못 추정한 채 파일을 읽으면 그 시간과 비용이 그대로 버려진다. 확인을 받은 뒤에야 2단계로 넘어간다.
+Reading files against a guessed target throws away all of that work. Move to step 2 only after confirmation.
 
-### 2. 전체 인벤토리 작성
-- 분석 범위의 모든 파일을 나열하고 줄 수를 센다 (`wc -l` 또는 동등한 방법).
-- 이 목록이 문서의 **체크리스트**가 된다. 문서가 끝났을 때 목록의 모든 파일이 빠짐없이 다뤄졌는지 대조한다.
-- 파일 하나가 Read 한 번에 들어가지 않으면(대략 300줄 이상) `offset`/`limit`으로 나눠 **끝까지** 읽는다. 앞부분만 보고 쓰면 안 된다.
-- 전체 분량이 크면(대략 3000줄 이상) 단위별로 인벤토리를 나누고, 단위마다 서브에이전트에 **병렬로** 맡긴다(동시 최대 4명). 작업자마다 출력 파일을 따로 준다(최종 출력 옆 `parts/` 폴더, `<두 자리 번호>-<단위>-analysis.md`). 각 작업자에게 템플릿과 이 스킬의 규칙을 그대로 전달한다. 끝나면 번호 순서대로 이어 붙이고, 인벤토리와 파일 목록을 대조해 빠진 단위가 없는지 확인한다. 서브에이전트 도구가 없으면 순차로 하고, 병렬 대신 순차로 돌렸다고 보고에 쓴다.
-- **경계를 넘지 않는다.** 인벤토리에 넣는 경로는 1-1에서 정한 대상 루트 아래에만 둔다. 같은 작업 공간의 다른 저장소, 이 스킬의 저장소, 이전 산출물은 읽지 않는다. 대상 루트 안에서도 뺄 것이 있으면 1-3에서 사용자에게 확인받은 뒤에만 뺀다.
-- **경로는 경로 연산으로 만든다.** `Path(...).resolve()`, `Path.relative_to()`, `os.path.relpath()`를 쓴다. 접두사 길이를 세어 문자열을 자르거나 고정 오프셋으로 잘라 만들지 않는다. 잘라 낸 경로는 원본과 대조할 수 없다.
-- **빈 출력은 조회 실패로 읽는다.** 목록 명령의 출력이 비면 "파일이 없다"가 아니라 "조회가 실패했다"로 본다. 다른 방식으로 한 번 더 실행해 확인하고, 그래도 비면 그 사실과 마지막으로 성공한 조회를 사용자에게 알린다.
-- **개수를 대조한다.** 목록에 나온 파일 수와 실제로 읽은 파일 수를 대조한다. 다르면 빠진 이유를 밝히고 보고한다.
+### 2. Build the full inventory
 
-### 3. 파일별 분류 — 핵심 vs 세부
-각 파일의 내용을 두 부류로 나눈다.
+- List every file in scope and count its lines (`wc -l` or equivalent).
+- This list is the document's **checklist**. When the document is done, compare against it file by file.
+- If a file does not fit in one read (roughly 300+ lines), use `offset`/`limit` and read it **to the end**. Never write from the first part only.
+- If the whole target is large (roughly 3,000+ lines), split the inventory by unit and give each unit to a subagent **in parallel** (at most 4 at a time). If your runtime has no subagent tool, work sequentially and say so in the report. Give each worker its own output file: `<output folder>/parts/<two-digit number>-<unit>-analysis.md`. Pass this skill's rules and the template to every worker. Concatenate in numeric order at the end and compare the result with the inventory.
+- **Never cross the boundary.** Paths in the inventory stay under the target root fixed in 1-1. Do not read sibling repositories, this skill's repository, or earlier outputs. To exclude anything inside the root, get confirmation in 1-3 first.
+- **Build paths with path operations.** Use `Path(...).resolve()`, `Path.relative_to()`, or `os.path.relpath()`. Never build a path by slicing a fixed offset or counting prefix characters.
+- **Treat empty output as a failed lookup.** An empty listing means "the lookup failed", not "there are no files". Retry once another way, then tell the user and name the last successful lookup.
+- **Compare counts.** The number of files in the listing must equal the number actually read. If they differ, say which are missing and why.
 
-**핵심 (본문에 바로 씀)**
-- 그 단위의 규칙, 계약, 타입, 스키마, 핵심 함수, 핵심 절을 직접 정의하는 것
-- 다른 파일이 가져다 쓰는 공개 인터페이스
-- 원문에서 가장 중요하다고 강조되거나 반복 인용되는 문장
-- 이것을 모르면 다른 부분을 이해할 수 없는 것
+### 3. Classify each file — core vs detail
 
-**세부 (`<details>` 토글 안에 씀)**
-- 내부 헬퍼, 보일러플레이트, 반복되는 테이블 행(예: 수십 개 항목의 나열)
-- 참조표, 설정 목록, 에러 메시지 문자열, 예시
-- 이미 핵심에서 다룬 내용의 세부 구현
-- 변경 이력성 디테일이나 특정 상황에서만 필요한 절차
+Split the content of each file into two groups.
 
-**커버리지 규칙**: 원본의 모든 주요 내용은 핵심 또는 세부 중 **반드시 한쪽에** 들어가야 한다. 파일을 읽고도 어디에도 안 들어간 내용이 있으면 빠뜨린 것이다. 세부를 "생략"하지 말고 세부로 옮긴다.
+**Core (written in the body)**
 
-### 4. 핵심 항목 쓰기 (가장 중요한 부분)
-각 핵심 항목은 **제목 1개 + 문단 여러 개**로 쓴다. 한 줄 요약이나 불릿 한 개로 압축하지 않는다.
+- Rules, contracts, types, schemas, key functions, and key sections defined by that unit.
+- Public interfaces other files consume.
+- Sentences the source stresses or repeats.
+- Anything that makes the rest impossible to understand.
 
-- **항목 제목**: 원본의 식별자나 절 제목을 그대로 쓴다. 뒤에 원본 줄 범위를 괄호로 붙인다.
-- **문단은 목적별로 나눈다** (3~6개, 각각 빈 줄로 구분):
-  1. 무엇을 하는지 — 필요하면 5줄 이하의 원문 인용 포함
-  2. 왜 이렇게 설계했는지 — 더 단순한 대안과 비교해서
-  3. 다른 파일/단계와 어떻게 맞물리는지 — 파일명과 단계명을 구체적으로
-  4. 이것이 없으면 어떤 일이 벌어지는지 — 짧은 시나리오 하나
-- **한 문단 = 1~3문장.** 한 문단에 여러 주제를 몰아넣지 않는다.
-- **전문 용어**(idempotent, discriminated union, 캐노니컬 해시 등)는 처음 나올 때 괄호로 풀어 쓴다.
-- **원문 식별자와 원문 문장은 그대로** 쓴다. 번역하거나 바꿔 쓰지 않는다.
-- **줄 번호 참조**를 항상 남긴다 (`(16~34행)` 형식). 독자가 원본에서 바로 찾을 수 있어야 한다.
-- 설명은 설명하듯 친절하게 쓴다. 보고서체 나열 금지.
+**Details (written inside a `<details>` toggle)**
 
-### 5. 세부 항목 쓰기
-- 세부 블록의 각 항목은 **굵은 라벨 + 줄 범위 + 1~3문장**으로 쓴다.
-- 1~3문장 안에 (a) 무엇인지 (b) 왜 핵심이 아니라 세부인지를 함께 담는다.
-- 세부 항목 하나를 여러 문장으로 늘리지 않는다. 더 길게 설명할 내용이면 핵심으로 올린다.
+- Internal helpers, boilerplate, repeated table rows (for example dozens of items).
+- Reference tables, configuration lists, error strings, examples.
+- Implementation detail of something already covered as core.
+- History notes, or procedures needed only in one situation.
 
-### 6. 문서 구조와 제목
-- front matter의 `title`과 인트로는 **문서가 실제로 다루는 범위**를 정확히 적는다. 전체를 다뤘는데 "1~4단계"라고 쓰거나, 일부만 다뤘는데 "전체"라고 쓰면 안 된다.
-- 단계 헤더 → 파일 헤더(`### 파일: \`절대경로\` (N줄)`) → 역할 → 핵심 → 세부 → `---` 순서를 지킨다.
-- 파일 헤더에는 **절대 경로**를 쓴다.
-- 각 파일의 `역할`은 2~4문장으로 쓴다. 짧은 파일이면 "전체가 핵심"이라고 명시하고 세부 블록을 생략해도 된다.
+**Coverage rule:** every important part of the source must land in **either** core or details. Content you read but placed nowhere is missing content. Do not "omit" details; move them to details.
 
-### 7. 저장 전 검증 (필수)
-- **구조와 커버리지 검사**: `scripts/check_analysis_md.py <문서.md> [인벤토리.txt]`를 실행한다. 인벤토리 파일에는 1단계에서 나열한 파일 경로를 한 줄에 하나씩 적는다. 스크립트는 front matter, 파일별 `역할`과 `<details>` 블록, 핵심 항목의 문단 수(2개 미만이면 경고), 인용된 절대 경로의 실제 존재 여부, 인벤토리 파일 누락을 확인한다.
-- **항목 수 대조**: 원본 파일마다 핵심 항목과 세부 항목이 몇 개인지 직접 세어 두고, 문서의 개수와 맞는지 본다. 원본에서 별개인 bullet이나 절이 한 항목으로 묶였으면 분리한다.
-- **제목 범위 확인**: front matter 제목과 인트로가 실제 범위와 일치하는지 본다.
-- **줄 번호 확인**: 줄 번호가 원본에서 해당 내용을 가리키는지 샘플로 확인한다.
-- 스크립트가 통과했다고 해서 내용이 맞다는 뜻은 아니다. 스크립트가 잡지 못하는 의미상의 오류는 직접 읽어서 확인한다. 확인하지 않은 것을 "확인했다"고 쓰지 않는다.
-- **스크립트가 검사하지 않는 것**: `check_analysis_md.py`는 백틱 안에 든 절대 경로의 실존만 검사한다. 상대 경로, 접두사가 잘린 경로, 대상 루트 밖 경로는 검사 대상이 아니다. 인용한 경로가 대상 루트 아래에 있는지, 원본과 같은 경로인지는 직접 확인한다.
+### 4. Write core items (the most important part)
 
-### 8. 보고
-- 저장 경로, 분석한 파일 수, 핵심 항목 수, 세부 항목 수를 짧게 알린다.
-- 검증 중 발견해 고친 것과, 아직 남은 한계가 있으면 명시한다.
-- 대상 경로와 그 경로를 고른 근거를 함께 알린다.
-- 읽지 못한 파일, 판별할 수 없어 남긴 항목, 스킬 문서만으로는 답할 수 없어 남긴 질문은 "미확인 — 사유" 형태로 문서와 보고에 명시한다.
+Each core item is **one heading plus several paragraphs**. Do not compress it to a one-line summary or a single bullet.
 
-## 미확인 항목 처리
+- **Heading:** use the source identifier or section title verbatim, followed by the source line range in parentheses.
+- **Paragraphs, grouped by purpose** (2 to 6, separated by blank lines):
+  1. What it does — include a short quotation of at most five lines when useful.
+  2. Why it was designed this way — compare with a simpler alternative.
+  3. How it fits other files or stages — name them.
+  4. What breaks without it — one short scenario.
+- **One to three sentences per paragraph.** Do not pack several topics into one paragraph.
+- **Expand jargon** (idempotent, discriminated union, canonical hash) in parentheses the first time it appears.
+- **Keep source identifiers and quotations verbatim.** Do not translate or paraphrase them.
+- **Always keep line references** in the form `(lines 12–34)` so a reader can jump to the source.
+- Write in an explanatory voice. No report-style bullet dumps.
 
-- 대상 안에서 읽지 못한 파일, 판별 불가한 항목, 스킬 문서만으로는 답할 수 없는 질문은 문서 안에 "미확인 — 사유"로 남긴다. 지워버리지도, 추측으로 메우지도 않는다.
-- "원문에 명시되지 않음"은 사실을 확인 못 한 경우에 쓴다. 확인하지 않은 것을 확인했다고 쓰지 않는다.
-- 확인을 시도했지만 실패한 조회는 실패한 사실과 마지막으로 성공한 조회를 함께 적는다.
+### 5. Write detail items
 
-## 하지 말아야 할 것
+- Each detail entry is a **bold label + line range + one to three sentences**.
+- In those sentences say (a) what it is and (b) why it is detail rather than core.
+- Do not stretch one detail entry over many sentences. If it needs more, promote it to core.
 
-- 파일을 일부만 읽고 쓰기
-- 핵심 항목을 한 줄 불릿으로만 쓰기
-- 여러 세부 항목을 하나의 노드/불릿으로 묶기 (나중에 마크맵으로 변환할 때 노드가 줄어든다)
-- 원문에 없는 내용을 추측으로 채우기. 모르는 부분은 "원문에 명시되지 않음"이라고 쓴다.
-- 대상과 무관한 일반론으로 채우기
-- 다른 프로젝트의 용어(예: 특정 제품명, 특정 단계명)를 이 대상에 억지로 가져오기
-- 스킬이 들어 있는 폴더나 다른 저장소를 대상 프로젝트로 삼기
-- 근거를 밝히고 확인받기 전에 대상을 추측한 뒤 파일 읽기 시작하기
-- 경로 문자열을 고정 오프셋으로 잘라 만들기
+### 6. Document structure and headings
 
-## 참고 자료
+- The front matter `title` and the intro must state **exactly the range covered**. Do not say "all stages" when you covered part of them, and do not say "stages 1–4" when you covered everything. Add `analysis_format: 2` and `target_root: <absolute target root>`.
+- Order: stage heading → file heading → role → core → details → `---`.
+- Use the exact markers from `references/format.md`.
+- File headings use the **absolute path**.
+- Each file's `Role` is two to four sentences. For a short file, say "all of it is core" and skip the details block.
 
-- 템플릿: `templates/analysis-template.md`
-- 검사 스크립트: `scripts/check_analysis_md.py` — 구조, 경로 존재 여부, 인벤토리 커버리지를 검사한다.
-  사용법: `python scripts/check_analysis_md.py <문서.md> [인벤토리.txt]`
+### 7. Validate before saving (required)
+
+- **Structure and coverage:** run `python <skill folder>/scripts/check_analysis_md.py <document.md> [inventory.txt]`. Put the step-2 file paths in the inventory, one per line. The checker validates the front matter, `Role` and `<details>` per file, core paragraph counts, that cited absolute paths exist and share one root, and inventory coverage and counts.
+- **Item counts:** count core and detail items per source file yourself and compare with the document. If two separate bullets or sections were merged into one item, split them.
+- **Title range:** check that the title and intro match the real range.
+- **Line numbers:** sample a few and confirm they point at the cited content.
+- A passing script does not prove the content is correct. Meaning-level errors the script cannot see must be read and checked. Never report "verified" for something you did not check.
+- **What the checker does not do:** it only checks that absolute paths in backticks exist. Relative paths, sliced paths, and paths outside the target root are your responsibility.
+
+### 8. Report
+
+- Give the saved path, files analysed, core item count, and detail item count.
+- State what you found and fixed during validation, and any limitation that remains.
+- State the target path and the evidence for it.
+- Mark anything unread, undecidable, or unanswered by the skill as `Unverified — <reason>` in both the document and the report.
+
+## Unverified items
+
+- Anything unread, undecidable, or unanswerable inside the target stays in the document as `Unverified — <reason>`. Do not delete it and do not fill it with guesses.
+- Use "not stated in the source" only when you actually checked. Never write that you verified something you did not.
+- When a lookup failed, write the failure and the last successful lookup.
+
+## Do not
+
+- Write from a partial read of a file.
+- Compress a core item into a single bullet.
+- Merge several detail entries into one node or bullet (this shrinks the node count when the document is converted to a mind map).
+- Fill gaps with guesses. Write `Unverified — <reason>` instead.
+- Pad with generalities unrelated to the target.
+- Force terminology from another project onto this one.
+- Treat this skill's folder or another repository as the target.
+- Start reading files before stating the evidence and getting confirmation.
+- Build paths by slicing fixed offsets.
+- Write the analysis file into the repository root.
+
+## References
+
+- Format contract: `references/format.md`
+- Template: `templates/analysis-template.md`
+- Checker: `scripts/check_analysis_md.py` — validates structure, path existence and root, inventory coverage, and counts.
+  Usage: `python scripts/check_analysis_md.py <document.md> [inventory.txt] [--json out.json]`

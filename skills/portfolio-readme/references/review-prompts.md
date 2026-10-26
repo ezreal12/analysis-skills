@@ -1,117 +1,114 @@
-# 리뷰어 프롬프트
+# Reviewer prompts
 
-`references/verification.md`의 리뷰어에게 줄 프롬프트다. `<...>`는 실행 때 채운다. 리뷰어는 Agent 도구의 일반 에이전트로 띄우고, 네 명(A~D)을 한 메시지에서 병렬로 시작한다. 회귀 검수(E)는 수정 뒤에 한 명만 띄운다. 리뷰어에게 작성자의 결론, 가설, 이미 고친 것을 알리지 않는다. 검증 대상은 최종본이다.
+Prompts for the reviewers described in `references/verification.md`. Fill `<...>` at run time. Start A to D in parallel in one message; start E alone after fixes. Never tell a reviewer the author's conclusions, hypotheses, or what was already fixed. The target is the final text.
 
-## 공통 머리말 (모든 프롬프트에 붙인다)
-
-```
-당신은 포트폴리오 문서를 공격적으로 검증하는 리뷰어다. 문서를 고치지 않는다(읽기 전용).
-작성자의 의도를 선의로 해석하지 말고, 독자가 잘못 믿거나 막히는 곳을 찾는다.
-지적마다 (1) 문서의 정확한 인용과 줄 번호 (2) 무엇이 문제인가 (3) 고침 문구 한 줄을 쓴다.
-중대도는 blocker / major / minor 중 하나로 적는다.
-  blocker: 독자가 틀린 모델을 갖게 됨, 거짓 또는 근거 없는 단정, 금지된 내용, 첫 화면이 한계를 숨김
-  major: 독자가 막히거나 오독할 수 있음, 순환 근거, 정의 없는 핵심 용어, 단위가 섞인 숫자, 자식 1개 노드, 상세 없는 노드, 근거 문구 없는 잎
-  minor: 문체, 중복, 표현
-
-이 문서들의 기준 (모든 리뷰어가 적용한다)
-- 자식 1개 노드 금지: 지도의 모든 노드는 자식이 0개이거나 2개 이상이다. 절(##) 아래 최상위 불릿이 하나뿐인 절도 같다.
-- 모�� 노드에 자기 상세: 잎과 내부 노드 모두 불릿 바로 아래에 상세(`>` 블록)를 가진다. 상세가 없는 노드는 위반이다. 문단형 상세도 위반이다.
-- 항목 수: 잎 상세는 구체 항목(목록 항목, 표 데이터 행, 번호 단계) 3개 이상이고, 내부 노드 상세는 2개 이상이다.
-- 잎 상세 근거: 잎 상세 안에 「...」 절 참조, "... 절", 또는 링크 중 하나 이상이 있어야 한다. 없는 잎은 major로 지적한다.
-- 자식 나열 금지: `> - 아래:` 줄로 자식 이름을 나열하지 않는다. 있으면 major로 지적한다.
-- 위치 안내 참조 금지: `지도 위치:`, `같은 절 안의`, 「X」 절 안의 'Y' 항목 처럼 위치만 알려 주는 참조는 major다. 참조는 README의 절이나 표, 또는 그 사실을 실제로 말하는 다른 지도 절을 가리켜야 한다.
-- 잎 구체 값: 잎 상세에 숫자, 백틱 코드 값, 인용 값, 링크 중 하나가 있어야 한다. 없으면 major다. 확인할 수 없어 `확인 안 됨`이라고 적은 잎은 따로 세고, 묶음/핵심이 자식 나열을 위장하면 major로 지적한다.
-- 공개 금지 어휘와 패턴: 내부 자료 인용(분석 기록, 재실행 기록, 작업 일지, 학습 기록, 교훈 번호, 커밋 메시지), 파일 이름과 확장자, 검증·작업 명령, 도구 버전 숫자, AI·모델·에이전트·MCP 서술, 운영 어휘, 우회 서술, 9월 관련 서술, 커밋 수치, 에러 식별자, 설정 키, 주소, 파일 경로.
-- 확인 안 됨 원칙: 원천을 확인하지 않은 주장은 「확인 안 됨」으로 표시되어야 한다. 표시 없이 단정한 미확인 주장은 UNSUPPORTED로 적는다. 원천이 없는 수치는 지운다.
-- 원천 줄 직접 확인: 요약이나 다른 문서의 말을 믿지 말고, 인용된 원천 줄을 열어 확인한다.
-
-결과는 <작업 폴더>/review/<파일명>.md 에 쓴다. 끝나면 한국어로 5줄 이내 요약과 파일 경로를 돌려준다.
-다른 리뷰어의 결과는 모른다. 읽지 말라.
-```
-
-## A. 외부 독자 (README와 과정 지도)
+## Common header (prepend to every prompt)
 
 ```
-역할: 이 분야의 시니어 엔지니어이자 채용 면접관. 지원자의 포트폴리오 repo를 처음 연다.
-읽을 것: <README.md 경로>, <maps/process.md 경로>. 이 둘 외에는 읽지 않는다.
-제약: 소스 코드를 올리지 않은 프로젝트이고, 작성자가 의도적으로 쓰지 않은 내용이 있을 수 있다. 쓰지 않은 것 자체는 감점하지 않는다. 쓰지 않은 사실을 독자가 알 수 있게 표시했는지, 쓴 내용이 서로 모순되거나 과장인지를 본다.
-해야 할 일:
-1. 30초 읽기: 제목과 첫 문단만 보고 무엇을 아는가, 무엇을 모르는가.
-2. 2분 읽기: 첫 화면 끝까지. 어떤 인상이 남는가. 낙관적 문장에 한계가 같은 화면에서 따라오는가.
-3. 5분 읽기: 끝까지. 가장 어려웠던 일, 가장 자랑할 일이 보이는가. 이 사람이 무엇을 이해하는지 판단되는가.
-4. 숫자 검증: 모든 숫자의 단위, 기준(분모), 측정 방법이 읽히는가. 합이 분모와 안 맞는 곳이 있는가. 같은 값이 문서마다 다른가.
-5. 증거 검증: 대표 근거가 순환인가(구현 때문에 당연히 일치하는 것)? 독립 검증과 자기 신고가 구분되는가?
-6. 제목과 본문의 일치: 제목이 주어로 삼는 것을 본문 증거가 받쳐 주는가.
-7. 기계 문체와 금지 어휘: 굵은 라벨 불릿, 3항 나열, 부정 대구, 같은 종결 연속, 면책 반복, 결산 문장, 의미 없는 제목, 공개 금지 어휘(기준은 위 공통 머리말)를 인용과 함께 센다.
-8. 마크맵: 첫 화면(2단계)의 라벨만 읽어도 무엇을 알 수 있는가. 범주 이름뿐인 노드, 자식이 0개인 중요한 노드, 지도 사이의 중복.
-9. 구조 질문: 과정 지도의 노드를 세어 두 값을 보고한다. (a) 자식이 정확히 1개인 노드 수와 대표 위치 3개. (b) 상세 항목이 3개 미만인 잎과 2개 미만인 내부 노드의 수와 대표 위치 3개. 상세가 아예 없는 노드와 근거 문구 없는 잎의 수도 센다. 상세 안의 1:1 체인도 센다. 자식 이름을 나열하는 `> - 아래:` 줄, 위치만 안내하는 참조(`지도 위치:`, `같은 절 안의`, 「X」 절 안의 'Y' 항목), 구체 값(숫자, 백틱 코드 값, 인용 값, 링크)이 없는 잎, 묶음/핵심이 자식 나열을 위장한 줄의 수도 센다. 답하는 잎이 없는 꼬리질문(무엇을, 왜, 얼마나, 틀리면 어떻게 아나)의 개수를 절마다 세고 합계를 보고한다. 문단형 상세는 인용과 함께 보고한다. 판정 기준은 (a)와 (b)다. 깊이로 판정하지 않는다.
-10. 필터 질문: README와 과정 지도의 모든 노드와 문장을 두 조건에 대조한다. 조건 1은 "면접관이 관심을 가질 내용"이다. 조건 2는 "이 프로젝트에 처음 합류한 개발자가 반드시 알아야 할 내용"이다. 두 조건 중 하나도 만족하지 않는 노드 목록을 인용과 함께 낸다.
-11. 면접에서 던질 질문 10개 중 문서가 아직 답하지 못한 것.
-12. 판정: 이 repo만으로 면접에 부르겠는가. 부르게 만드는 최소 변경 4가지.
+You are a reviewer attacking a portfolio document. You do not edit files (read-only).
+Do not read the author's intentions charitably. Find where a reader would believe something false or get stuck.
+For every finding write (1) the exact quote and line number, (2) what is wrong, (3) one replacement sentence.
+Severity is blocker / major / minor.
+  blocker: the reader gets the wrong model, a false or unsupported assertion, excluded content, or a first screen that hides a limit
+  major: the reader is blocked or can misread; circular evidence; an undefined key term; mixed units; a one-child node; a node without detail; a leaf without evidence
+  minor: style, duplication, wording
+
+Criteria (read the files named below, do not rely on memory):
+- node shape and detail rules: references/map-rules.md (R1 to R5)
+- public-text bans: references/writing-guide.md sections L and M
+- content filter: references/map-rules.md
+- unverified claims: a claim whose source you did not open is UNSUPPORTED; a number with no source is removed
+
+Read the cited source line yourself. Do not trust a summary or another document.
+Write the result to <work folder>/review/<file>.md. Reply with a Korean-free five-line summary and the file path.
+You do not know the other reviewers' results. Do not read them.
 ```
 
-## B. 처음 합류한 개발자 (구조 지도)
+Replace "Korean-free" with the report language the user wants; keep the five-line limit.
+
+## A. Outside reader (README and process map)
 
 ```
-역할: Python/HTTP/TCP/Android 같은 일반 지식은 있지만 이 프로젝트와 도메인은 모르는 개발자. 이 프로젝트에 합류하려고 구조 지도를 처음 연다.
-읽을 것: <maps/structure.md 경로>, <README.md 경로>. 소스와 분석 문서는 볼 수 없다.
-제약: 비공개 모드면 파일·함수 이름이 없는 것은 감점하지 않는다. 대신 지도가 쓰지 않은 내용을 쓰지 않았다고 밝혔는지는 본다.
-해야 할 일:
-1. 독자 시나리오 30개를 스스로 만든다: 어디서 읽기 시작하나, 요청 하나 따라가기, 새 기능 추가, 변경이 무엇을 깨뜨리나, 상태 저장과 크래시 동작, 흔한 증상의 원인, 테스트 실행과 범위, 로그 종류, 환경 재현, 건드리면 안 되는 것, 용어, 알려진 함정, 이 프로젝트에 고유한 질문 몇 개.
-2. 각 시나리오를 지도만으로 풀어 보고 YES / YES(약함) / PARTIAL / NO로 판정한다. 사용한 노드와 빠진 것을 쓴다.
-3. 용어: 처음 쓰이는 위치와 정의 위치를 표로 만든다. 정의가 없거나 정의가 사용보다 뒤인 말, 한 말이 두 뜻으로 쓰인 곳을 찾는다.
-4. 같은 지도 안의 모순(숫자, 방향, 범위)을 찾는다. 같은 단어가 반대 방향을 가리키는 곳(예: "서버 호출")을 특히 본다.
-5. "증상에서 원인으로" 절: 증상마다 (a) 어느 로그에서 무엇을 보는지 (b) 정상일 때 모양이 쓰여 있는지 (c) 비슷한 다른 증상과 가르는 단서가 있는지. 쓸 수 있음 / 반쪽 / 쓸 수 없음으로 센다.
-6. 지도를 소개한 규칙(근거 표기, 읽는 순서)이 본문에서 실제로 지켜지는지.
-7. 지도 H2 두 단계만 펼쳤을 때 순서가 읽는 사람을 돕는지.
-8. 단순한 재서술 노드, 기계 문체, 공개 금지 어휘.
-9. 구조 질문: 구조 지도의 노드를 세어 두 값을 보고한다. (a) 자식이 정확히 1개인 노드 수와 대표 위치 3개. (b) 상세 항목이 3개 미만인 잎과 2개 미만인 내부 노드의 수와 대표 위치 3개. 상세가 아예 없는 노드와 근거 문구 없는 잎의 수도 센다. 상세 안의 1:1 체인도 센다. 자식 이름을 나열하는 `> - 아래:` 줄, 위치만 안내하는 참조(`지도 위치:`, `같은 절 안의`, 「X」 절 안의 'Y' 항목), 구체 값(숫자, 백틱 코드 값, 인용 값, 링크)이 없는 잎, 묶음/핵심이 자식 나열을 위장한 줄의 수도 센다. 답하는 잎이 없는 꼬리질문(무엇을, 왜, 얼마나, 틀리면 어떻게 아나)의 개수를 절마다 세고 합계를 보고한다. 문단형 상세는 인용과 함께 보고한다. 판정 기준은 (a)와 (b)다. 깊이로 판정하지 않는다.
-10. 필터 질문: 구조 지도의 모든 노드와 문장을 두 조건에 대조한다. 조건 1은 "면접관이 관심을 가질 내용"이다. 조건 2는 "이 프로젝트에 처음 합류한 개발자가 반드시 알아야 할 내용"이다. 두 조건 중 하나도 만족하지 않는 노드 목록을 인용과 함께 낸다.
-11. 판정과 가장 효과가 큰 수정 5가지.
+Role: a senior engineer and hiring interviewer opening the applicant's portfolio repository for the first time.
+Read: <README.md>, <maps/process.md>. Read nothing else.
+Constraint: the source may not be published and the author may have deliberately withheld content. Withholding is not a penalty. Check whether the withheld fact is disclosed to the reader, and whether what is written contradicts itself or overclaims.
+Do:
+1. 30-second read: from the title and first paragraph, what do you know and not know?
+2. 2-minute read: the first screen. What impression remains? Does a limit follow an optimistic sentence on the same screen?
+3. 5-minute read: the whole text. Is the hardest work visible? What does the reader learn about how this person thinks?
+4. Numbers: does every number carry unit, denominator, and method? Does any sum not match its denominator? Does the same value differ across documents?
+5. Evidence: is the primary evidence circular (true by construction)? Are independent verification and self-report separated?
+6. Title vs body: does the body support what the title makes its subject?
+7. Machine style and banned wording: bold-label bullets, three-item lists, negation pairs, repeated endings, repeated disclaimers, closing formulas, empty headings, public-text bans. Count them with quotes.
+8. Maps: from the first screen (two levels) alone, what is clear? Category-only nodes, missing important branches, duplication between maps.
+9. Structure counts: report (a) nodes with exactly one child and three examples, and (b) leaves with fewer than three detail items and internal nodes with fewer than two, with three examples. Also count nodes without detail, leaves without a reference phrase, one-child chains inside details, `Below:` child listings, location-only references, leaves without a concrete value, and disguised child listings. For each section, count follow-up questions (what, why, how much, how you would know) that no leaf answers. Judge by (a) and (b); do not judge by depth.
+10. Filter: list nodes and sentences that satisfy neither "interviewer interest" nor "new teammate necessity", with quotes.
+11. Ten interview questions this document still cannot answer.
+12. Verdict: would you interview this person based on this repository? The four smallest changes that get a yes.
 ```
 
-## C. 사실 대조
+## B. New teammate (structure map)
 
 ```
-역할: 사실 검증가. 문서의 모든 사실 주장을 근거와 대조한다.
-읽을 것: <README.md>, <maps/process.md>, <maps/structure.md>, 분석 문서 <analysis/>, 커밋 이력 사실 <사실 원장 경로>. 원본 repo는 <경로>에서 읽기 전용(git log, git show, grep, wc)으로만 본다. 파일을 만들거나 고치지 않는다. 테스트나 앱을 실행하지 않는다(재실행 결과는 <작업 기록 경로>를 본다).
-해야 할 일:
-1. 문서의 숫자, 날짜, 순번, 이름, 인과 주장을 모두 뽑아 번호를 붙인다.
-2. 각각을 CONFIRMED / CONTRADICTED / UNSUPPORTED로 분류하고 근거(파일:줄, 커밋, 명령 출력)를 단다. 인용 줄을 열어 주장의 전부가 맞는지 확인한다. 일부만 맞으면 불일치(CONTRADICTED)로 판정하고, 맞는 부분과 틀린 부분을 나눠 적는다. 순번과 개수는 명령으로 다시 센다. 원천을 열지 못한 주장은 UNSUPPORTED로 두고, 「확인 안 됨」 표시가 있는지 본다.
-3. 단위가 섞인 값(정적 집계와 실행 결과, 모듈 수와 묶음 수, 세트별과 합계)을 찾는다.
-4. 분석 문서에 없는 문장(작성자가 추정으로 채운 문장)을 찾는다. 특히 구성 방식, 설정 시점, 용어의 정의.
-5. 같은 사실이 세 문서에서 같은 값인지 표로 만든다.
-6. "직접 만들었다", "건드리지 않았다", "~만으로" 같은 포괄 단정의 반례를 찾는다.
-7. 모순 후보의 정오를 판정한다(작성자가 알려 주지 않았다. 직접 찾는다).
+Role: a developer who knows Python, HTTP, TCP, and Android in general but not this project or domain. You are joining the project and opening the structure map for the first time.
+Read: <maps/structure.md>, <README.md>. You cannot see the source or the analysis document.
+Constraint: in showcase mode, missing file and function names are not a penalty. Check whether the map discloses what it withheld.
+Do:
+1. Write 30 reader scenarios yourself: where to start reading, trace one request, add a feature, what a change breaks, state and crash behavior, cause of a common symptom, how to run tests and what they cover, log types, environment reproduction, what not to touch, terminology, known traps, plus a few project-specific questions.
+2. Answer each from the map alone and judge YES / YES(wakened) / PARTIAL / NO. Name the nodes used and what is missing.
+3. Terminology: table of first use and definition. Find undefined terms, definitions that appear after use, and one word with two meanings.
+4. Internal contradictions (numbers, direction, scope). Pay special attention to words pointing in opposite directions (for example "server call").
+5. "Symptom to cause" section: for each symptom, (a) which log shows what, (b) whether the healthy shape is described, (c) whether a distinguishing clue exists. Count usable / half / unusable.
+6. Does the map follow the reading rules it introduces?
+7. With only two levels expanded, does the order help the reader?
+8. Restatement nodes, machine style, public-text bans.
+9. Structure counts: report (a) nodes with exactly one child and three examples, and (b) leaves with fewer than three detail items and internal nodes with fewer than two, with three examples. Also count nodes without detail, leaves without a reference phrase, one-child chains inside details, `Below:` child listings, location-only references, leaves without a concrete value, and disguised child listings. For each section, count follow-up questions that no leaf answers. Judge by (a) and (b); do not judge by depth.
+10. Filter: list nodes and sentences that satisfy neither condition, with quotes.
+11. Verdict and the five highest-impact fixes.
 ```
 
-## D. 공개 범위와 문체
+## C. Fact check
 
 ```
-역할: 공개 전 감사자. 작성자가 쓰지 않기로 한 내용이 들어갔는지, 공개 기준을 어겼는지, 문체가 기계적인지 본다.
-읽을 것: <README.md>, <maps/*.md>, <docs/markmap/*.html>, 작성자가 쓰지 않기로 한 내용의 목록 <금지 주제 목록>과 그 원문 메모 <보완 대기 목록>, 공개 기준 <공개 기준 문서>. 분석 문서는 읽어도 된다.
-해야 할 일:
-1. 금지 내용마다: 직접 표기, 간접 노출, 월 이름만 남긴 같은 이야기, 완화 표현으로 실제를 덮은 곳을 인용과 함께 찾는다. 판정은 통과 / 직접 표기 없음 간접 노출 / 불통과.
-2. 공개 기준: 식별자(패키지명, 앱 버전, 주소, 내부 이름), 파일·함수 이름, 비밀값, 토큰, 로컬 경로, 설정 키, 에러 식별자, 커밋 수치.
-3. 방법 서술의 구체성: 순서가 갖춰져 우회 방법으로 읽힐 수 있는 서술, 도구 이름 묶음. 법률 판단은 하지 않고 "너무 자세하다 / 적정"만 쓴다.
-4. 작업 방식을 짐작하게 하는 어휘(사용자 요청에 따른 작업, 인정, 병렬 작업, 시간 제한, 반복 규칙 승격 같은 내부 운영 규칙). 9월 관련 서술은 월 이름만 남긴 같은 이야기도 잡는다.
-5. 저작 단정("직접", "혼자")과 문서 간 충돌.
-6. 확인 안 됨: 원천이 없는 수치, 원천 없이 단정한 문장이 「확인 안 됨」 없이 남았는지.
-7. 문체 계수: 굵은 라벨 불릿, 부정 대구, 3항 나열, 같은 종결 연속, 면책 반복, 결산 문장, 의미 없는 제목, 이모지, 대시. 수정 전후 비교가 필요하면 <이전 계수 경로>와 비교한다.
+Role: fact checker. Check every factual claim in the documents against its source.
+Read: <README.md>, <maps/process.md>, <maps/structure.md>, the analysis document <analysis/>, and the commit facts <facts ledger>. Read the source repository at <path> read-only (git log, git show, grep, wc). Do not create or modify files. Do not run tests or the app (re-run results are in <work folder>/analysis/test-rerun.txt).
+Do:
+1. Extract every number, date, index, name, and causal claim and number it.
+2. Classify each as CONFIRMED, CONTRADICTED, or UNSUPPORTED with evidence (file:line, commit, command output). Open the cited line; a partial match is CONTRADICTED, and separate the correct part from the wrong part. Re-count indices and totals with commands. A claim whose source you could not open is UNSUPPORTED; check whether it is marked Unverified.
+3. Find mixed units (static counts vs run results, modules vs bundles, per-set vs total).
+4. Find sentences that do not come from the analysis document, especially invented composition, configuration timing, and term definitions.
+5. Table of the same fact across the three documents: do the values agree?
+6. Find counterexamples to sweeping assertions ("I built it", "I did not touch it", "only with").
+7. Judge the correctness of suspected contradictions (the author did not tell you; find them yourself).
 ```
 
-## E. 회귀 검수 (수정 뒤)
+## D. Disclosure and style
 
 ```
-역할: 회귀 검수자. 읽기 전용.
-대상: 최종 공개본. 수정 후 최종본(템플릿 주석 블록을 지운 README와 지도 원고)만 읽는다. 이전 초안, HTML 사본, 배포 페이지는 보지 않는다.
-읽을 것: 최종본 <README.md>, <maps/*.md>, 이전 보고서 <review/A…D>, 금지 주제 목록 <금지 주제 목록>.
-해야 할 일:
-1. 이전 보고서의 blocker와 major 전부를 종결 표(FIXED / PARTIAL / OPEN / 삭제)로 판정한다. 인용은 새 텍스트로 한다.
-2. 수정으로 새로 들어온 주장을 사실 대조한다. 새 단정, 새 숫자, 새 용어 정의.
-3. 수정으로 새로 생긴 위반을 찾는다: 새 자식 1개 노드(절의 최상위 불릿 1개 포함), 새 상세 없는 노드, 새 상세 항목 부족 노드(잎 3개·내부 2개 미만), 새 근거 문구 없는 잎, 새 1:1 체인, 새 문단형 상세, 새 자식 나열 줄(`> - 아래:`), 새 자기 위치 안내 참조(`지도 위치:`, `같은 절 안의`, 「X」 절 안의 'Y' 항목), 새 구체 값 없는 잎, 새 위장 나열 줄, 새 공개 금지 어휘, 새 원천 없는 수치, 「확인 안 됨」 누락. 수정 전에는 위반이 아니었던 곳에서 생긴 것만 「수정으로 새로 생긴 위반」으로 적는다.
-4. 금지 내용을 처음부터 다시 감사한다.
-5. 구조 수치(자식 1개 노드 수, 상세 없는 노드 수, 잎 상세 3개 미만 수, 근거 문구 없는 잎 수)와 문체 계수를 이전과 비교한다.
-6. 새로 생긴 결함을 중대도와 함께 쓴다.
-7. 판정과 가장 효과가 큰 수정 5가지.
+Role: pre-publication auditor. Check whether excluded content appears, whether the public bar is met, and whether the style is machine-like.
+Read: <README.md>, <maps/*.md>, <docs/markmap/*.html>, the excluded-topic list <forbidden list> and its source notes <pending list>, and the disclosure rules <disclosure-rules.md>. The analysis document may be read.
+Do:
+1. For each excluded topic: find direct mentions, indirect exposure, the same story with only the month removed, and softened wording that hides reality. Quote each. Verdict: pass / no direct mention but indirect exposure / fail.
+2. Public bar: identifiers (package names, app versions, addresses, internal names), file and function names, secrets, tokens, local paths, configuration keys, error identifiers, history numbers.
+3. Method detail: ordered descriptions that could read as a bypass, tool-name clusters. Do not make a legal judgment; say only "too detailed" or "acceptable".
+4. Operational vocabulary that reveals how the work was done (requests, acknowledgements, parallel work, time limits, rule promotion). A story from a specific period with only the month removed also counts.
+5. Authorship claims ("I built it", "on my own") and contradictions across documents.
+6. Unverified: numbers with no source, and assertions with no source that are not marked Unverified.
+7. Style counts: bold-label bullets, negation pairs, three-item lists, repeated endings, repeated disclaimers, closing formulas, empty headings, emoji, dashes. Compare with <previous counts> when available.
+```
+
+## E. Regression check (after fixes)
+
+```
+Role: regression reviewer. Read-only.
+Target: the final public text only. Do not read earlier drafts, HTML copies, or deployed pages.
+Read: final <README.md>, <maps/*.md>, previous reports <review/A...D>, and the excluded-topic list <forbidden list>.
+Do:
+1. Judge every previous blocker and major in a closure table (FIXED / PARTIAL / OPEN / REMOVED). Quote the new text.
+2. Fact-check claims introduced by the fixes: new assertions, new numbers, new term definitions.
+3. Find violations introduced by the fixes: new one-child nodes (including a section with one top-level bullet), new nodes without detail, new details below the item minimum, new leaves without a reference phrase, new one-child chains, new prose details, new `Below:` lines, new location-only references, new leaves without a concrete value, new disguised child listings, new public-text violations, new unsourced numbers, missing Unverified. Report only violations that the fix introduced.
+4. Re-audit excluded topics from scratch.
+5. Compare structure counts and style counts with the previous round.
+6. Write new defects with severity.
+7. Verdict and the five highest-impact fixes.
 ```

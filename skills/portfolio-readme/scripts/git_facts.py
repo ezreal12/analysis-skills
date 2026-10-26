@@ -21,8 +21,7 @@ from pathlib import Path
 
 BOT = re.compile(r"\[bot\]|dependabot|renovate|github-actions|greenkeeper|snyk-bot", re.I)
 FIX = re.compile(
-    r"\b(fix|fixes|fixed|bug|bugfix|hotfix|revert|patch|crash|leak|race|deadlock|timeout|error|issue)\b"
-    r"|수정|버그|오류|장애|해결|핫픽스",
+    r"\b(fix|fixes|fixed|bug|bugfix|hotfix|revert|patch|crash|leak|race|deadlock|timeout|error|issue)\b",
     re.I,
 )
 STACK_FILES = [
@@ -119,17 +118,17 @@ def main():
     tracked = [p for p in git(repo, "ls-files").splitlines() if p.strip()]
 
     L = []
-    L.append(f"# 커밋 이력 사실: {repo.name}\n")
-    L.append("git이 보여 주는 사실만 모았다. 해석해서 쓰기 전에 해당 커밋과 코드를 직접 연다.\n")
-    L.append("## 기본\n")
-    L.append("| 항목 | 값 |\n|---|---|")
+    L.append(f"# Commit history facts: {repo.name}\n")
+    L.append("Only facts git shows. Open the commit and the code before interpreting anything.\n")
+    L.append("## Basics\n")
+    L.append("| Item | Value |\n|---|---|")
     L.append(f"| HEAD | `{head}` ({branch}) |")
     L.append(f"| origin | {remote} |")
-    L.append(f"| 기간 | {dates[0]} ~ {dates[-1]} |")
-    L.append(f"| 커밋 수 (merge·bot 제외) | {len(commits)} |")
-    L.append(f"| 추적 파일 수 | {len(tracked)} |")
-    L.append(f"| 태그 수 | {len(tags)} |")
-    L.append(f"| 작업일 수 (커밋이 있는 날짜) | {len({c['date'][:10] for c in commits})} |\n")
+    L.append(f"| Period | {dates[0]} to {dates[-1]} |")
+    L.append(f"| Commits (merge and bot excluded) | {len(commits)} |")
+    L.append(f"| Tracked files | {len(tracked)} |")
+    L.append(f"| Tags | {len(tags)} |")
+    L.append(f"| Active days (dates with commits) | {len({c['date'][:10] for c in commits})} |\n")
 
     # Branches that are ahead of the analysed one. The real work is not always on the default branch.
     refs = git(repo, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin", "refs/heads", check=False).split()
@@ -140,15 +139,15 @@ def main():
         n = git(repo, "rev-list", "--count", f"HEAD..{r}", check=False).strip()
         if n.isdigit() and int(n) > 0:
             ahead.append((r, int(n), git(repo, "log", "-1", "--format=%cs", r, check=False).strip()))
-    L.append("## HEAD보다 앞선 브랜치\n")
+    L.append("## Branches ahead of HEAD\n")
     if ahead:
-        L.append("**실제 작업이 이 브랜치들에 있을 수 있다. 분석할 브랜치를 사용자에게 확인한 뒤 진행한다.**\n")
-        L.append("| 브랜치 | HEAD에 없는 커밋 | 마지막 커밋 |\n|---|---|---|")
+        L.append("**The real work may be on these branches. Confirm the analysis branch with the user before proceeding.**\n")
+        L.append("| Branch | Commits not in HEAD | Last commit |\n|---|---|---|")
         for r, n, d in sorted(ahead, key=lambda x: -x[1]):
             L.append(f"| `{r}` | {n} | {d} |")
         L.append("")
     else:
-        L.append("없음. 분석 대상은 현재 브랜치뿐이다.\n")
+        L.append("None. The analysed branch is the only one.\n")
 
     # Co-author trailers decide how the contribution may be described.
     trailer = git(repo, "log", "--format=%(trailers:key=Co-Authored-By,valueonly,separator=%x1f)", check=False)
@@ -159,16 +158,15 @@ def main():
         if names:
             n_trailer += 1
             co.update(names)
-    L.append("## 공동 작성자 줄 (Co-Authored-By)\n")
+    L.append("## Co-author trailers (Co-Authored-By)\n")
     if n_trailer:
-        L.append(f"전체 {len(commits)}개 커밋 중 {n_trailer}개에 공동 작성자 줄이 있다. 기여를 \"혼자 작성\"으로 쓸 수 있는지는 "
-                 "이 줄과 사용자 의사에 따라 정한다(SKILL.md의 정직성 규칙).\n")
-        L.append("| 이름 | 커밋 |\n|---|---|")
+        L.append(f"{n_trailer} of {len(commits)} commits have a co-author trailer. Whether the contribution may be described as sole authorship depends on these trailers and the user's decision (SKILL.md honesty rules).\n")
+        L.append("| Name | Commits |\n|---|---|")
         for nm, k in co.most_common(8):
             L.append(f"| {nm} | {k} |")
         L.append("")
     else:
-        L.append("없음.\n")
+        L.append("None.\n")
 
     # authors
     by_author = collections.OrderedDict()
@@ -177,25 +175,25 @@ def main():
         e = by_author.setdefault(key, {"n": 0, "first": c["date"], "last": c["date"]})
         e["n"] += 1
         e["last"] = c["date"]
-    L.append("## 작성자 (bot 제외)\n")
-    L.append("| 작성자 | 커밋 | 첫 커밋 | 마지막 커밋 | --me 일치 |\n|---|---|---|---|---|")
+    L.append("## Authors (bots excluded)\n")
+    L.append("| Author | Commits | First commit | Last commit | --me match |\n|---|---|---|---|---|")
     for (an, ae), e in sorted(by_author.items(), key=lambda kv: -kv[1]["n"]):
-        mine = "예" if any(r.search(f"{an} <{ae}>") for r in me_res) else ""
+        mine = "yes" if any(r.search(f"{an} <{ae}>") for r in me_res) else ""
         L.append(f"| {an} <{ae}> | {e['n']} | {e['first']} | {e['last']} | {mine} |")
-    L.append("")
 
     # my contribution per top-level dir
-    L.append("## 본인 기여 (커밋 기준)\n")
+    # my contribution per top-level dir
+    L.append("## Your contribution (commit basis)\n")
     if not me_res:
-        L.append("--me를 주지 않았다. 위 표에서 본인 식별 패턴을 골라 다시 실행한다.\n")
+        L.append("No --me pattern was given. Pick your identity from the table above and run again.\n")
     else:
         mine = [c for c in commits if is_me(c)]
         if not mine:
-            L.append("--me 패턴과 일치하는 커밋이 없다. 패턴을 확인한다.\n")
+            L.append("No commit matches the --me pattern. Check the pattern.\n")
         else:
             md = sorted(c["date"] for c in mine)
-            L.append(f"- 본인 커밋: {len(mine)} / {len(commits)} ({len(mine) * 100 // len(commits)}%)")
-            L.append(f"- 본인 커밋 기간: {md[0]} ~ {md[-1]}\n")
+            L.append(f"- Your commits: {len(mine)} / {len(commits)} ({len(mine) * 100 // len(commits)}%)")
+            L.append(f"- Your commit period: {md[0]} to {md[-1]}\n")
             all_dir = collections.Counter()
             my_dir = collections.Counter()
             my_lines = collections.Counter()
@@ -208,7 +206,7 @@ def main():
                 if is_me(c):
                     for p, ad, de in c["files"]:
                         my_lines[top_dir(p)] += ad + de
-            L.append("| 영역 | 본인 커밋 / 영역 전체 커밋 | 비율 | 본인 변경 줄 수 (추가+삭제) |\n|---|---|---|---|")
+            L.append("| Area | Your commits / area commits | Share | Your changed lines (added and deleted) |\n|---|---|---|---|")
             for d, n in sorted(all_dir.items(), key=lambda kv: -my_dir[kv[0]]):
                 if my_dir[d] == 0:
                     continue
@@ -217,36 +215,36 @@ def main():
 
     # fix-like commits
     fixes = [c for c in commits if FIX.search(c["subject"])]
-    L.append(f"## 수정 성격 커밋 (제목 기준, {len(fixes)}개 중 최근 40개)\n")
-    L.append("트러블슈팅 후보다. 제목만으로 쓰지 말고 `git show <sha>`로 diff를 확인한다.\n")
+    L.append(f"## Fix-like commits (by subject, latest 40 of {len(fixes)})\n")
+    L.append("Troubleshooting candidates. Do not write from the subject alone; inspect the diff with `git show <sha>`.\n")
     if fixes:
-        L.append("| 날짜 | sha | 작성자 | 제목 | 바뀐 파일 수 |\n|---|---|---|---|---|")
+        L.append("| Date | sha | Author | Subject | Files changed |\n|---|---|---|---|---|")
         for c in sorted(fixes, key=lambda c: c["date"], reverse=True)[:40]:
             subj = c["subject"].replace("|", "\\|")
             L.append(f"| {c['date']} | `{c['sha'][:7]}` | {c['author']} | {subj} | {len(c['files'])} |")
     L.append("")
 
     fix_files = collections.Counter(p for c in fixes for p, _, _ in c["files"])
-    L.append("## 수정 커밋이 몰린 파일 (상위 10)\n")
+    L.append("## Files with the most fix commits (top 10)\n")
     for p, n in fix_files.most_common(10):
-        L.append(f"- `{p}`: 수정 성격 커밋 {n}개")
+        L.append(f"- `{p}`: {n} fix-like commits")
     L.append("")
 
     churn = collections.Counter(p for c in commits for p, _, _ in c["files"])
-    L.append("## 변경이 많은 파일 (커밋 수 상위 20)\n")
+    L.append("## Most changed files (top 20 by commit count)\n")
     for p, n in churn.most_common(20):
-        L.append(f"- `{p}`: {n}개 커밋")
+        L.append(f"- `{p}`: {n} commits")
     L.append("")
 
     # TODO / FIXME
     todo = git(repo, "grep", "-n", "-I", "-w", "-E", "TODO|FIXME|HACK|XXX", check=False)
     todo_lines = [ln for ln in todo.splitlines() if ln.strip()]
     per_file = collections.Counter(ln.split(":", 1)[0] for ln in todo_lines)
-    L.append(f"## TODO·FIXME·HACK·XXX ({len(todo_lines)}개)\n")
+    L.append(f"## TODO / FIXME / HACK / XXX ({len(todo_lines)})\n")
     for p, n in per_file.most_common(20):
-        L.append(f"- `{p}`: {n}개")
+        L.append(f"- `{p}`: {n}")
     if todo_lines:
-        L.append("\n<details><summary>전체 줄 (최대 80개)</summary>\n")
+        L.append("\n<details><summary>All lines (up to 80)</summary>\n")
         for ln in todo_lines[:80]:
             L.append(f"- `{ln.strip()[:200]}`")
         L.append("\n</details>")
@@ -254,16 +252,15 @@ def main():
 
     # stack / CI / tests
     names = {Path(p).name for p in tracked}
-    L.append("## 스택·실행 단서 파일\n")
+    L.append("## Stack and run clues\n")
     found = [f for f in STACK_FILES if f in names]
-    L.append("- " + (", ".join(f"`{f}`" for f in found) if found else "(없음)"))
+    L.append("- " + (", ".join(f"`{f}`" for f in found) if found else "(none)"))
     ci = [p for p in tracked if p.startswith(".github/workflows/") or p.startswith(".circleci/")]
-    L.append("- CI: " + (", ".join(f"`{p}`" for p in ci) if ci else "(GitHub Actions·CircleCI 설정 없음)"))
+    L.append("- CI: " + (", ".join(f"`{p}`" for p in ci) if ci else "(no GitHub Actions or CircleCI configuration)"))
     tests = [p for p in tracked if TEST_PATH.search(p)]
     test_dirs = collections.Counter(top_dir(p) for p in tests)
-    L.append(f"- 테스트로 보이는 파일: {len(tests)}개"
-             + (" — " + ", ".join(f"`{d}` {n}개" for d, n in test_dirs.most_common(8)) if tests else ""))
-    L.append("")
+    L.append(f"- Test-like files: {len(tests)}"
+             + (" — " + ", ".join(f"`{d}`: {n}" for d, n in test_dirs.most_common(8)) if tests else ""))
 
     text = "\n".join(L) + "\n"
     if a.out:
